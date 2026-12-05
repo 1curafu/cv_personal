@@ -82,12 +82,31 @@ reset to the branch, so nothing is lost and the new work starts clean.
    (Lighthouse, 60 fps drag), OG images per language, sitemap.
 9. **Review.** Vercel preview link, Playwright run, PR to `main` for Mykhailo.
 
+## Phase 1 notes (done 5 Dec 2026)
+
+- Old app sections, `LangContext`, `useLang`, `lib/translations.ts` and the periwinkle theme
+  are deleted (still in git history and in `old-wip.patch`). `app/api/contact` is kept.
+- `proxy.ts` sends `/` and any path without a language to the cookie `atelier-lang`, then
+  `Accept-Language` (`uk` → `ua`), else `en`. Root layout is `app/[lang]/layout.tsx`
+  (`dynamicParams = false`); `app/global-not-found.tsx` handles every other 404.
+- Dictionaries `i18n/{en,de,ru,ua}.ts` were generated once from the v11 mockup and are now
+  edited by hand. `en.ts` is the reference shape (`Dict`); a Jest test fails if another
+  language misses or adds a key. Text may hold `<em>`/`<i>`: render with `<Rich>` or `rich()`.
+- `content/cv.ts` holds facts (links, dates, levels); words live in the dictionaries.
+- UI in `components/ui`: `ThreadLink` (`dir`, `feature`), `FactsLine`, `IconButton`
+  (paper tooltip), `LangMenu`, `Toast` (`useToast`), `Rich`. Header in `components/site`.
+  All styles are in `app/globals.css` (tokens, thread, facts, tooltip, menu, slip).
+- `/[lang]/kit` shows every UI piece (noindex, not linked): use it to review and in e2e.
+- `/[lang]` shows the header and the static title card; `/[lang]/simple` and `/[lang]/cv`
+  are placeholders until phases 2 and 3.
+- Checks: `npx tsc --noEmit`, `npx eslint .`, `npx jest` (38 tests), `npx next build`.
+
 ## Checklist
 
 - [x] Mockup v10, then v11, published and saved in `redesign/mockups/atelier`
 - [x] Spec, content and plan written
 - [x] Mockup fixes from 5 Dec (SPEC 11) and guidance (SPEC 12) in mockup v11
-- [ ] Phase 1 Foundation
+- [x] Phase 1 Foundation (see notes below)
 - [ ] Phase 2 Simple version
 - [ ] Phase 3 Plain CV and PDF
 - [ ] Phase 4 Desk

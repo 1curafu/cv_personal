@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.join(__dirname),
   },
+  experimental: {
+    // The root layout lives in app/[lang], so unmatched URLs need their own 404 page.
+    globalNotFound: true,
+  },
 };
 
 export default nextConfig;

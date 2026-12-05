@@ -1,0 +1,59 @@
+import type { Metadata } from 'next'
+import { Cormorant_Garamond, Manrope } from 'next/font/google'
+import { notFound } from 'next/navigation'
+import { ThemeProvider } from 'next-themes'
+import { ToastProvider } from '@/components/ui/Toast'
+import { getDictionary, htmlLang, isLocale, locales } from '@/i18n'
+import '../globals.css'
+
+const cormorant = Cormorant_Garamond({
+  subsets: ['latin', 'cyrillic'],
+  weight: ['500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-cormorant',
+  display: 'swap',
+})
+
+const manrope = Manrope({
+  subsets: ['latin', 'cyrillic'],
+  variable: '--font-manrope',
+  display: 'swap',
+})
+
+/** Only the four languages exist; anything else is a 404. */
+export const dynamicParams = false
+export const generateStaticParams = () => locales.map(lang => ({ lang }))
+
+export async function generateMetadata({ params }: LayoutProps<'/[lang]'>): Promise<Metadata> {
+  const { lang } = await params
+  if (!isLocale(lang)) return {}
+  const t = await getDictionary(lang)
+  return {
+    title: { default: t.ui.metaTitle, template: `%s · ${t.ui.metaTitle}` },
+    description: t.ui.metaDesc,
+    alternates: {
+      canonical: `/${lang}`,
+      languages: Object.fromEntries(locales.map(l => [htmlLang(l), `/${l}`])),
+    },
+  }
+}
+
+export default async function RootLayout({ children, params }: LayoutProps<'/[lang]'>) {
+  const { lang } = await params
+  if (!isLocale(lang)) notFound()
+  const t = await getDictionary(lang)
+  return (
+    <html lang={htmlLang(lang)} suppressHydrationWarning className={`${cormorant.variable} ${manrope.variable}`}>
+      <body>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} themes={['dark', 'light']}>
+          <ToastProvider>
+            <a href={`/${lang}/simple`} className="skip thread">
+              {t.ui.skip}
+            </a>
+            {children}
+          </ToastProvider>
+        </ThemeProvider>
+      </body>
+    </html>
+  )
+}
