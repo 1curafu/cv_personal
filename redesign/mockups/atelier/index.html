@@ -1206,7 +1206,8 @@ sizeSheet()
 const small = () => vw <= 860
 const cam = { x: 0, y: 0, s: 1 }
 // stop only the desk's own camera moves, never the scroll story's tweens of the same object
-const camStop = () => hasG && gsap.getTweensOf(cam).forEach(t => { for (let p = t; p; p = p.parent) if (p.data === 'story') return; t.kill() })
+const camFly = { t: 0 }
+const camStop = () => hasG && (gsap.killTweensOf(camFly), gsap.getTweensOf(cam).forEach(t => { for (let p = t; p; p = p.parent) if (p.data === 'story') return; t.kill() }))
 let mvT
 function apply() { world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.s})`; if (live) { world.classList.add('mv'); clearTimeout(mvT); mvT = setTimeout(() => world.classList.remove('mv'), 260) } mini(); live && loupeWake(); if (typeof lampTick === 'function') shadowDirty = true }
 const fit = (r, a, f = 1) => { const s = Math.min(a.w * f / r.w, a.h * f / r.h); return { s, x: a.x + a.w / 2 - (r.x + r.w / 2) * s, y: a.y + a.h / 2 - (r.y + r.h / 2) * s } }
@@ -1401,14 +1402,20 @@ panel.addEventListener('click', e => {
 }
 
 let flying = false
-function flyTo(c, d = 1.25) {
+function flyTo(c, d) {
   if (!hasG || reduce) { Object.assign(cam, c); apply(); return }
   camStop(); flying = true
-  const mid = Math.min(cam.s, c.s) * .82
-  gsap.timeline({ onUpdate: apply, onComplete: () => { flying = false }, onInterrupt: () => { flying = false } })
-    .to(cam, { s: mid, duration: d * .45, ease: 'power2.inOut' }, 0)
-    .to(cam, { x: c.x, y: c.y, duration: d, ease: 'expo.inOut' }, 0)
-    .to(cam, { s: c.s, duration: d * .55, ease: 'power2.inOut' }, d * .45)
+  const fx = vw / 2, fy = vh / 2
+  const ax = (fx - cam.x) / cam.s, ay = (fy - cam.y) / cam.s, bx = (fx - c.x) / c.s, by = (fy - c.y) / c.s
+  const l0 = Math.log(cam.s), l1 = Math.log(c.s)
+  const dist = Math.hypot(bx - ax, by - ay) * Math.min(cam.s, c.s)
+  const lift = Math.min(.12, dist / 10000)
+  if (d == null) d = Math.min(1.1, .55 + dist / 2600 + Math.abs(l1 - l0) * .25)
+  camFly.t = 0
+  gsap.to(camFly, { t: 1, duration: d, ease: 'power3.inOut', onUpdate() {
+    const k = camFly.t, s = Math.exp(l0 + (l1 - l0) * k) * (1 - lift * Math.sin(Math.PI * k))
+    cam.s = s; cam.x = fx - (ax + (bx - ax) * k) * s; cam.y = fy - (ay + (by - ay) * k) * s; apply()
+  }, onComplete: () => { Object.assign(cam, c); apply(); flying = false }, onInterrupt: () => { flying = false } })
 }
 const camFor = (ids, full) => {
   const area = full ? { x: 0, y: 0, w: vw, h: vh } : small() ? { x: 0, y: 56, w: vw, h: vh * .42 - 56 } : { x: 0, y: 70, w: vw - 480, h: vh - 140 }

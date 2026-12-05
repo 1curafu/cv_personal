@@ -76,7 +76,15 @@ the mockup) and the URL changes to `/de`, `/ru`, `/ua`.
   November", "2026 June" → "2026 now". The ruler under it fills when the era changes
   (CSS transition), not with a separate scrubbed tween.
 - Desk camera: pan by drag, wheel and pinch zoom, arrow keys pan, `+` and `−` zoom, `0`
-  shows the whole desk. Fly-to uses a zoom-out, move, zoom-in curve.
+  shows the whole desk.
+- Fly-to goes **straight** to the object (feedback of 5 Dec: the old flight swung to the
+  side, up to 1900 px, and then came back). Do not tween `x`, `y` and `scale` separately.
+  Tween one progress value `t` (0 to 1, `power3.inOut`) and each frame: the world point
+  in the middle of the screen moves on a straight line from start to end, the scale is
+  interpolated in log space (`exp(lerp(ln s0, ln s1, t))`), and `x = vw/2 - wx*s`,
+  `y = vh/2 - wy*s`. A long trip may lift the camera a little: scale × `(1 − lift·sin(πt))`,
+  lift at most 0.12. Duration about 0.55 to 1.1 s, longer for longer trips. See `flyTo`
+  in the mockup.
 - `prefers-reduced-motion`: no story, the desk appears directly, no physics, no shaking.
 
 ## 4. Desk objects and what they open
