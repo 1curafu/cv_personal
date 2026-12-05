@@ -1,10 +1,10 @@
 import Link from 'next/link'
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 
-/** `↗` leaves the site, `→` stays inside, `↓` downloads, `↵` submits. */
-export type ThreadDir = 'external' | 'internal' | 'download' | 'submit'
+/** `↗` leaves the site, `→` stays inside, `←` goes back, `↓` downloads, `↵` submits. */
+export type ThreadDir = 'external' | 'internal' | 'back' | 'download' | 'submit'
 
-const ARROW: Record<ThreadDir, string> = { external: '↗', internal: '→', download: '↓', submit: '↵' }
+const ARROW: Record<ThreadDir, string> = { external: '↗', internal: '→', back: '←', download: '↓', submit: '↵' }
 
 type Common = {
   children: ReactNode

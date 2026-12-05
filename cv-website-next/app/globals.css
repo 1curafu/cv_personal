@@ -127,6 +127,8 @@ a.skip:focus-visible {
 }
 .thread[data-dir="external"] { --ax: 2px; --ay: -2px; }
 .thread[data-dir="download"] { --ax: 0; --ay: 3px; }
+.thread[data-dir="back"] { --ax: -3px; }
+.thread[data-dir="back"] .arrow { order: -1; }
 .thread:active { translate: 0 1px; }
 .thread:focus-visible { outline-offset: 4px; }
 .thread[aria-disabled="true"],

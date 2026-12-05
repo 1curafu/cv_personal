@@ -31,6 +31,17 @@ describe('ThreadLink', () => {
     expect(a).toHaveAttribute('rel', 'noopener noreferrer')
     expect(a).toHaveTextContent('↗')
   })
+  it('marks a way back with ←, inside the tab', () => {
+    render(
+      <ThreadLink href="/en" dir="back">
+        Back
+      </ThreadLink>,
+    )
+    const a = screen.getByRole('link', { name: /Back/ })
+    expect(a).toHaveAttribute('data-dir', 'back')
+    expect(a).not.toHaveAttribute('target')
+    expect(a).toHaveTextContent('←')
+  })
   it('keeps inside links in the tab with →', () => {
     render(<ThreadLink href="/de/cv">CV</ThreadLink>)
     const a = screen.getByRole('link', { name: /CV/ })

@@ -510,6 +510,116 @@ const en = {
       "drag": "Drag"
     }
   },
+  "cvdoc": {
+    "mk": [
+      "Curriculum vitae",
+      "December 2026"
+    ],
+    "role": "Fullstack developer & founder of Fitcheck",
+    "place": "Rapperswil-Jona, Switzerland",
+    "labels": {
+      "profile": "Profile",
+      "now": "Now",
+      "experience": "Experience",
+      "projects": "Projects",
+      "education": "Education",
+      "skills": "Skills",
+      "languages": "Languages",
+      "references": "References"
+    },
+    "summary": "Fullstack developer with 2+ years of experience building simple, focused, effective products with React, TypeScript and Next.js, and native apps in Swift and Kotlin. Founder of Fitcheck, an AI outfit stylist that is live on the web and on iOS. Mostly worked independently so far, and eager to grow within a team.",
+    "now": {
+      "title": "Founder, Fitcheck",
+      "date": "2026 – now",
+      "text": "An AI stylist that builds outfits from the clothes you already own: snap a piece, pick the occasion, get three looks for the weather. Web and iOS (Swift) live, Android (Kotlin) in progress. Next.js and TypeScript, about 400k lines of code."
+    },
+    "exp": {
+      "title": "Intern, Collana AG",
+      "date": "April 2026",
+      "text": "Two weeks on an intern project. Secured a full internship for my final IMS year, 2027/2028."
+    },
+    "edu": [
+      [
+        "Informatikmittelschule (IMS), BWZ Rapperswil",
+        "Aug 2023 – now",
+        "Application development with the BM: theory and hands-on practice. Final year as a full intern at Collana AG, 2027/2028."
+      ],
+      [
+        "Full Python course",
+        "2022 – 2023",
+        "An intensive course built around Django, then a first real project."
+      ],
+      [
+        "German integration course, BWZ Rapperswil",
+        "Aug 2022 – Jul 2023",
+        ""
+      ],
+      [
+        "Secondary school, Fastiv Lyceum No. 1, Ukraine",
+        "2015 – 2022",
+        ""
+      ],
+      [
+        "Primary school, Fastiv Lyceum No. 1, Ukraine",
+        "2011 – 2015",
+        ""
+      ]
+    ],
+    "skills": [
+      [
+        "Languages",
+        "TypeScript, JavaScript, Swift, Kotlin, Python, C#, SQL"
+      ],
+      [
+        "Frontend",
+        "React, Next.js, Tailwind, HTML & CSS, responsive UI; Angular basics"
+      ],
+      [
+        "Apps",
+        "iOS and macOS in Swift, Android in Kotlin"
+      ],
+      [
+        "Backend",
+        "REST APIs, Supabase, auth & data"
+      ],
+      [
+        "Tools",
+        "Git, Bash"
+      ]
+    ],
+    "langs": [
+      [
+        "Ukrainian",
+        "native"
+      ],
+      [
+        "German",
+        "advanced"
+      ],
+      [
+        "English",
+        "advanced"
+      ],
+      [
+        "Russian",
+        "advanced"
+      ],
+      [
+        "French",
+        "basic"
+      ]
+    ],
+    "refs": "Two teachers from BWZ Rapperswil, available on request.",
+    "ui": {
+      "back": "Back to the atelier",
+      "pdf": "Download PDF",
+      "print": "Print",
+      "making": "Making the PDF…",
+      "fail": "The PDF could not be made this time. Use Print instead, it works just as well.",
+      "saved": "The PDF is ready.",
+      "title": "CV"
+    }
+  },
   "ui": {
     "skip": "Skip to the simple version",
     "lightsOff": "Turn the lights off",

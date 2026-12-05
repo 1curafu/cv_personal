@@ -512,6 +512,116 @@ const de: Dict = {
       "drag": "Ziehen"
     }
   },
+  "cvdoc": {
+    "mk": [
+      "Lebenslauf",
+      "Dezember 2026"
+    ],
+    "role": "Fullstack-Entwickler und Gründer von Fitcheck",
+    "place": "Rapperswil-Jona, Schweiz",
+    "labels": {
+      "profile": "Profil",
+      "now": "Aktuell",
+      "experience": "Erfahrung",
+      "projects": "Projekte",
+      "education": "Ausbildung",
+      "skills": "Kenntnisse",
+      "languages": "Sprachen",
+      "references": "Referenzen"
+    },
+    "summary": "Fullstack-Entwickler mit über zwei Jahren Erfahrung. Ich baue einfache, fokussierte und wirksame Produkte mit React, TypeScript und Next.js sowie native Apps in Swift und Kotlin. Gründer von Fitcheck, einem KI-Outfit-Stylisten, der im Web und auf iOS live ist. Bisher meist selbstständig gearbeitet, jetzt motiviert, in einem Team zu wachsen.",
+    "now": {
+      "title": "Gründer, Fitcheck",
+      "date": "2026 – heute",
+      "text": "Ein KI-Stylist, der Outfits aus den Kleidern zusammenstellt, die man schon hat: Teil fotografieren, Anlass wählen, drei Looks passend zum Wetter erhalten. Web und iOS (Swift) live, Android (Kotlin) in Arbeit. Next.js und TypeScript, rund 400k Zeilen Code."
+    },
+    "exp": {
+      "title": "Praktikant, Collana AG",
+      "date": "April 2026",
+      "text": "Zwei Wochen an einem Praktikumsprojekt. Ein volles Praktikum für mein letztes IMS-Jahr 2027/2028 ist zugesagt."
+    },
+    "edu": [
+      [
+        "Informatikmittelschule (IMS), BWZ Rapperswil",
+        "Aug. 2023 – heute",
+        "Applikationsentwicklung mit BM: Theorie und Praxis. Letztes Jahr als volles Praktikum bei der Collana AG, 2027/2028."
+      ],
+      [
+        "Python-Vollkurs",
+        "2022 – 2023",
+        "Ein intensiver Kurs rund um Django, danach ein erstes echtes Projekt."
+      ],
+      [
+        "Deutsch-Integrationskurs, BWZ Rapperswil",
+        "Aug. 2022 – Juli 2023",
+        ""
+      ],
+      [
+        "Sekundarschule, Lyzeum Nr. 1 Fastiw, Ukraine",
+        "2015 – 2022",
+        ""
+      ],
+      [
+        "Primarschule, Lyzeum Nr. 1 Fastiw, Ukraine",
+        "2011 – 2015",
+        ""
+      ]
+    ],
+    "skills": [
+      [
+        "Sprachen",
+        "TypeScript, JavaScript, Swift, Kotlin, Python, C#, SQL"
+      ],
+      [
+        "Frontend",
+        "React, Next.js, Tailwind, HTML & CSS, responsive UI; Grundlagen in Angular"
+      ],
+      [
+        "Apps",
+        "iOS und macOS mit Swift, Android mit Kotlin"
+      ],
+      [
+        "Backend",
+        "REST-APIs, Supabase, Auth & Daten"
+      ],
+      [
+        "Tools",
+        "Git, Bash"
+      ]
+    ],
+    "langs": [
+      [
+        "Ukrainisch",
+        "Muttersprache"
+      ],
+      [
+        "Deutsch",
+        "fortgeschritten"
+      ],
+      [
+        "Englisch",
+        "fortgeschritten"
+      ],
+      [
+        "Russisch",
+        "fortgeschritten"
+      ],
+      [
+        "Französisch",
+        "Grundkenntnisse"
+      ]
+    ],
+    "refs": "Zwei Lehrpersonen des BWZ Rapperswil, auf Anfrage.",
+    "ui": {
+      "back": "Zurück ins Atelier",
+      "pdf": "PDF herunterladen",
+      "print": "Drucken",
+      "making": "PDF wird erstellt…",
+      "fail": "Das PDF konnte diesmal nicht erstellt werden. Drucken funktioniert genauso gut.",
+      "saved": "Das PDF ist bereit.",
+      "title": "Lebenslauf"
+    }
+  },
   "ui": {
     "skip": "Zur einfachen Version springen",
     "lightsOff": "Licht aus",

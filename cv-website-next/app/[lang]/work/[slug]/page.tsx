@@ -52,7 +52,9 @@ export default async function ProjectPage({ params }: PageProps<'/[lang]/work/[s
           <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-ink-2">
             {c.piece} {two(i + 1)} {c.of} {two(projects.length)}
           </p>
-          <ThreadLink href={`/${lang}/simple#ch2`}>{c.back}</ThreadLink>
+          <ThreadLink href={`/${lang}/simple#ch2`} dir="back">
+            {c.back}
+          </ThreadLink>
         </div>
 
         <p className="mt-10 text-[11px] font-extrabold uppercase tracking-[0.2em] text-acc">

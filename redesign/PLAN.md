@@ -126,6 +126,20 @@ reset to the branch, so nothing is lost and the new work starts clean.
 - Not yet: theme circle reveal (next-themes switches instantly), the "Issue 01" header
   link of the mockup (the brand goes to the atelier instead).
 
+## Phase 3 notes (done 5 Dec 2026)
+
+- `/[lang]/cv` is the plain CV: one sheet of paper, labels in a margin column, in all four
+  languages (new `cvdoc` keys). Data: `content/cvDoc.ts` builds it from the dictionary and
+  `content/cv.ts`, and takes an optional `Tailored` note for phase 7 (a section for the
+  company, second; project order; file name gets the company).
+- PDF: `lib/pdf.ts` with jsPDF 4.2.1, made in the browser on click. Fonts are embedded TTFs
+  from `public/fonts` (OFL), so Cyrillic works. An entry never splits across pages; the
+  section label repeats on the new page. File: `Mykhailo-Khimich-CV-<lang>.pdf`.
+- Print: only the sheet, A4, two columns kept (CSS in `components/cv/cv.css`).
+- `ThreadLink dir="back"` puts `←` before the label (CV page, project pages).
+- No domain on the CV or in the PDF until Mykhailo buys one (asked 5 Dec; suggested
+  khimich.dev, khimich.ch or mykhailokhimich.com). Add it to metadata, PDF and links then.
+
 ## Checklist
 
 - [x] Mockup v10, then v11, published and saved in `redesign/mockups/atelier`
@@ -133,7 +147,7 @@ reset to the branch, so nothing is lost and the new work starts clean.
 - [x] Mockup fixes from 5 Dec (SPEC 11) and guidance (SPEC 12) in mockup v11
 - [x] Phase 1 Foundation (see notes below)
 - [x] Phase 2 Simple version (see notes below)
-- [ ] Phase 3 Plain CV and PDF
+- [x] Phase 3 Plain CV and PDF
 - [ ] Phase 4 Desk
 - [ ] Phase 5 Story
 - [ ] Phase 6 Interactions
