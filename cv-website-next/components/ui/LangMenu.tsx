@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { LANG_COOKIE, localeNames, locales, swapLocale, type Locale } from '@/i18n/locales'
+import { saveScroll } from '@/lib/keepScroll'
 
 type How = 'key' | 'pointer'
 
@@ -57,7 +58,10 @@ export default function LangMenu({ current, label }: { current: Locale; label: s
   const pick = (l: Locale, via: How) => {
     remember(l)
     close(via)
-    if (l !== current) router.push(swapLocale(pathname || '/', l), { scroll: false })
+    if (l === current) return
+    const to = swapLocale(pathname || '/', l)
+    saveScroll(to)
+    router.push(to, { scroll: false })
   }
 
   const onMenuKey = (e: KeyboardEvent<HTMLDivElement>) => {

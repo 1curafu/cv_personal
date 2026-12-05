@@ -9,6 +9,7 @@ import { useGSAP } from '@gsap/react'
 import Lenis from 'lenis'
 import { COMMITS as commitMeta } from './chapters'
 import { SLOTS } from './drawings'
+import { restoreScroll, takeScroll } from '@/lib/keepScroll'
 
 gsap.registerPlugin(ScrollTrigger, SplitText, Draggable, useGSAP)
 
@@ -461,6 +462,9 @@ export default function MagazineShell({ children }: { children: ReactNode }) {
         redraw()
         layoutPieces(el)
         ScrollTrigger.refresh()
+        // a language switch keeps the reader's place
+        const y = takeScroll()
+        if (y != null) restoreScroll(y)
       }
       if (document.readyState === 'complete') requestAnimationFrame(onLoad)
       else addEventListener('load', onLoad, { once: true })

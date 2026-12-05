@@ -13,7 +13,7 @@ const ADDR = 'cv-personal-hazel.vercel.app'
 export default function SheetCover({ t }: { t: Dict }) {
   const c = t.mag.cover
   return (
-    <div className="site e4 vis" aria-hidden="true">
+    <div className="site e4" aria-hidden="true">
       <div className="chrome">
         <span className="dots">
           <i />

@@ -27,7 +27,7 @@ export default function Panel({
   title: string
   close: string
   onClose: () => void
-  onGo: (key: OpenKey) => void
+  onGo: (key: OpenKey | 'replay') => void
   children: ReactNode
 }) {
   const el = useRef<HTMLElement>(null)
@@ -167,7 +167,7 @@ export default function Panel({
         const g = (e.target as Element).closest<HTMLElement>('[data-go]')
         if (!g || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return
         e.preventDefault()
-        onGo(g.dataset.go as OpenKey)
+        onGo(g.dataset.go as OpenKey | 'replay')
       }}
     >
       <svg className="clip" viewBox="0 0 96 44" aria-hidden="true">

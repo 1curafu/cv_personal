@@ -645,6 +645,38 @@ const en = {
     "plainCv": "Plain CV",
     "lang": "Language"
   },
+  "y2k": {
+    "uc": "UNDER CONSTRUCTION",
+    "mq": "*** Welcome to my homepage!!! *** Thanks for visiting *** Please sign my guestbook *** New: my first project is coming soon ***",
+    "menu": "Menu",
+    "links": [
+      "Home",
+      "About me",
+      "Projects",
+      "Guestbook",
+      "Links"
+    ],
+    "alt": "portrait.jpg",
+    "made": "Made with Notepad",
+    "hello": "Hello and welcome!!! My name is Mykhailo. I just finished a full Python course and this is my very first web page.",
+    "place": "Rapperswil-Jona, Switzerland",
+    "mail": "E-mail me",
+    "proj": "My projects",
+    "soon": "Coming soon!!!",
+    "neu": "NEW!",
+    "sk": "My skills",
+    "skl": [
+      "Python (Django)",
+      "HTML (learning)",
+      "CSS (next!)"
+    ],
+    "gb": "Guestbook",
+    "name": "Name:",
+    "submit": "Submit",
+    "last": "Last entry: \"cool site!!\" — mom",
+    "visitor": "You are visitor №",
+    "best": "Best viewed in 1024×768 · Last updated: 2022"
+  },
   "ui": {
     "skip": "Skip to the simple version",
     "lightsOff": "Turn the lights off",

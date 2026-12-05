@@ -1,16 +1,18 @@
 import { notFound } from 'next/navigation'
 import Header from '@/components/site/Header'
+import Hud from '@/components/story/Hud'
+import ReplayButton from '@/components/story/ReplayButton'
+import SheetPages from '@/components/story/SheetPages'
 import TitleCard from '@/components/story/TitleCard'
 import Desk from '@/components/desk/Desk'
 import DeskItems from '@/components/desk/DeskItems'
-import SheetCover from '@/components/desk/SheetCover'
 import { renderPanels } from '@/components/desk/panels'
 import { plain } from '@/components/ui/Rich'
 import { projects } from '@/content/cv'
 import { getDictionary, isLocale } from '@/i18n'
 import '@/components/desk/desk.css'
 
-/** The atelier: the title card, then the desk. Phase 5 puts the growing story between them. */
+/** The atelier: the title card, the story of the page growing up, then the desk (SPEC 1). */
 export default async function Page({ params }: PageProps<'/[lang]'>) {
   const { lang } = await params
   if (!isLocale(lang)) notFound()
@@ -18,9 +20,8 @@ export default async function Page({ params }: PageProps<'/[lang]'>) {
   const pno = Object.fromEntries(Object.entries(t.pno).map(([k, v]) => [k, plain(v)])) as typeof t.pno
   return (
     <>
-      <Header lang={lang} t={t} />
+      <Header lang={lang} t={t} extra={<ReplayButton label={t.tip.story} />} />
       <main>
-        <TitleCard t={t} />
         <Desk
           lang={lang}
           slugs={projects.map(p => p.slug)}
@@ -35,9 +36,12 @@ export default async function Page({ params }: PageProps<'/[lang]'>) {
             close: t.close,
             nav: t.nav,
             pno,
+            eras: t.eras,
           }}
           items={<DeskItems t={t} />}
-          sheet={<SheetCover t={t} />}
+          sheet={<SheetPages t={t} />}
+          title={<TitleCard t={t} />}
+          hud={<Hud t={t} />}
           panels={renderPanels(t, lang)}
         />
       </main>

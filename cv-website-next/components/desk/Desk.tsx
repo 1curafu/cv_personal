@@ -6,6 +6,8 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { clamp, fit, flight, zoomAround, type Cam, type Rect } from '@/lib/camera'
 import { GROUPS, H, ITEMS, NAV, PNO, THREAD, W, type NavKey, type OpenKey, type PanelKey } from './layout'
 import Panel from './Panel'
+import { buildStory, finalState, type Story } from '@/components/story/story'
+import { takeScroll } from '@/lib/keepScroll'
 
 export type DeskLabels = {
   label: string
@@ -18,6 +20,8 @@ export type DeskLabels = {
   close: string
   nav: Record<NavKey, string>
   pno: Record<PanelKey, string>
+  /** Era names and lines for the HUD. */
+  eras: string[][]
 }
 
 type Props = {
@@ -29,6 +33,9 @@ type Props = {
   /** The grown page in the middle. */
   sheet: ReactNode
   panels: Record<PanelKey, ReactNode>
+  /** The title card over the stage, and the making-of HUD. */
+  title: ReactNode
+  hud: ReactNode
 }
 
 /** Sheet width on the desk; the page itself is one viewport, scaled down to this. */
@@ -45,7 +52,7 @@ const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-
  * wheel or pinch to zoom, arrows and + − 0 on the keyboard. A click flies straight to the
  * object and opens its panel; polaroids open their project pages.
  */
-export default function Desk({ lang, slugs, labels, items, sheet, panels }: Props) {
+export default function Desk({ lang, slugs, labels, items, sheet, panels, title, hud }: Props) {
   const router = useRouter()
   const stage = useRef<HTMLElement>(null)
   const world = useRef<HTMLDivElement>(null)
@@ -71,6 +78,14 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels }: Prop
   const [mini, setMini] = useState<{ id: string; r: Rect; a: boolean }[]>([])
   const rootEl = useRef<HTMLDivElement>(null)
   const sized = useRef(false)
+  /** The desk takes input only once the story has laid the page on it. */
+  const live = useRef(false)
+  const story = useRef<Story | null>(null)
+  const eraN = useRef(-1)
+  const labelsRef = useRef(labels)
+  useEffect(() => {
+    labelsRef.current = labels
+  }, [labels])
 
   useEffect(() => {
     openRef.current = open
@@ -153,6 +168,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels }: Prop
       vp.style.width = `${(view.current.w / c.s) * MS}px`
       vp.style.height = `${(view.current.h / c.s) * MS}px`
     }
+    if (!live.current) return
     if (pctEl.current) pctEl.current.textContent = `${Math.round((c.s / camDesk().s) * 100)}%`
     setIdle(false)
     // while you drag, the tape and the loupe follow a few times a second
@@ -185,7 +201,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels }: Prop
     (to: Cam, done?: () => void) => {
       stop()
       if (reduced()) {
-        cam.current = { ...to }
+        Object.assign(cam.current, { ...to })
         apply()
         done?.()
         return
@@ -198,11 +214,11 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels }: Prop
         duration: f.duration,
         ease: 'power3.inOut',
         onUpdate: () => {
-          cam.current = f.at(p.t)
+          Object.assign(cam.current, f.at(p.t))
           apply()
         },
         onComplete: () => {
-          cam.current = { ...to }
+          Object.assign(cam.current, { ...to })
           apply()
           flying.current = false
           done?.()
@@ -217,7 +233,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels }: Prop
     (to: Cam, duration = 0.6) => {
       stop()
       if (reduced()) {
-        cam.current = { ...to }
+        Object.assign(cam.current, { ...to })
         apply()
         return
       }
@@ -228,7 +244,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels }: Prop
         duration,
         ease: 'power3.out',
         onUpdate: () => {
-          cam.current = { s: from.s + (to.s - from.s) * p.t, x: from.x + (to.x - from.x) * p.t, y: from.y + (to.y - from.y) * p.t }
+          Object.assign(cam.current, { s: from.s + (to.s - from.s) * p.t, x: from.x + (to.x - from.x) * p.t, y: from.y + (to.y - from.y) * p.t })
           apply()
         },
       })
@@ -242,7 +258,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels }: Prop
       const to = clampCam(zoomAround(cam.current, sx, sy, lim))
       if (instant) {
         stop()
-        cam.current = to
+        Object.assign(cam.current, to)
         apply()
       } else ease(to)
     },
@@ -251,7 +267,12 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels }: Prop
 
   // ---------- opening things
   const go = useCallback(
-    (key: OpenKey | 'overview') => {
+    (key: OpenKey | 'overview' | 'replay') => {
+      if (key === 'replay') {
+        setOpen(null)
+        scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' })
+        return
+      }
       if (key === 'overview') {
         setOpen(null)
         setNav('overview')
@@ -286,6 +307,59 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels }: Prop
     [camDesk, camFor, flyTo, labels.nav, labels.page, lang, rectOf, router, slugs],
   )
 
+  // ---------- the story's HUD and the switch to the live desk
+  const setEra = useCallback((n: number, quiet = false) => {
+    const r = rootEl.current
+    if (!r || (n === eraN.current && !quiet)) return
+    eraN.current = n
+    const q = (s: string) => r.querySelector<HTMLElement>(s)
+    const yc = q('.hud .ycol')
+    const mc = q('.hud .mcol')
+    const rf = q('.hud .rf')
+    if (yc) yc.style.transform = `translateY(${-n}em)`
+    if (mc) mc.style.transform = `translateY(${-n * 1.2}em)`
+    if (rf) rf.style.transform = `scaleX(${n * 0.2})`
+    r.querySelectorAll('.hud .ruler li').forEach((li, i) => li.classList.toggle('on', i <= n))
+    const tEl = q('.hud .eraT')
+    const dEl = q('.hud .eraD')
+    const swap = () => {
+      const e = labelsRef.current.eras[n]
+      if (tEl) tEl.textContent = e[0]
+      if (dEl) dEl.textContent = e[1]
+    }
+    if (quiet || reduced()) return swap()
+    gsap.timeline().to([tEl, dEl], { opacity: 0, y: -10, duration: 0.2 }).add(swap).to([tEl, dEl], { opacity: 1, y: 0, duration: 0.4, stagger: 0.05 })
+  }, [])
+
+  const setLive = useCallback(
+    (on: boolean) => {
+      live.current = on
+      const r = rootEl.current
+      r?.classList.toggle('live', on)
+      if (world.current) world.current.inert = !on
+      if (stage.current) {
+        if (on) stage.current.dataset.curLabel = labelsRef.current.drag
+        else delete stage.current.dataset.curLabel
+      }
+      if (on) {
+        setNav('overview')
+        setPlace(labelsRef.current.nav.overview)
+        apply()
+      } else {
+        setOpen(null)
+        tween.current?.kill()
+        tween.current = null
+        flying.current = false
+      }
+    },
+    [apply],
+  )
+
+  // a new language re-renders the pages: put the story's classes back
+  useEffect(() => {
+    story.current?.update()
+  }, [lang])
+
   // ---------- size, first frame
   useEffect(() => {
     const size = () => {
@@ -308,13 +382,43 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels }: Prop
           .map(i => ({ id: i.id, r: rectOf([i.id]), a: i.id === 'fc' }))
           .concat([{ id: 'sheet', r: sheetBox.current, a: true }]),
       )
-      cam.current = first || wasDesk ? camDesk() : clampCam(cam.current)
+      if (first) return
+      if (live.current) Object.assign(cam.current, wasDesk ? camDesk() : clampCam(cam.current))
       apply()
     }
     size()
-    rootEl.current?.classList.add('ready')
+    const root = rootEl.current
+    if (root && stage.current) {
+      const ctx = {
+        root,
+        stage: stage.current,
+        cam: cam.current,
+        apply,
+        camDesk,
+        setEra,
+        setLive,
+        small,
+        camEvo: (f: number) => {
+          const { w, h } = view.current
+          const area = small() ? { x: w * 0.04, y: 60, w: w * 0.92, h: h - 60 - 236 } : { x: w * 0.33, y: 76, w: w * 0.64, h: h - 120 }
+          return fit(sheetBox.current, area, f)
+        },
+      }
+      if (reduced()) finalState(ctx)
+      else story.current = buildStory(ctx)
+      const y = takeScroll()
+      if (y != null) {
+        if (story.current) story.current.jump(y)
+        else scrollTo({ top: y, behavior: 'instant' })
+      }
+    }
+    root?.classList.add('ready')
     addEventListener('resize', size)
-    return () => removeEventListener('resize', size)
+    return () => {
+      removeEventListener('resize', size)
+      story.current?.kill()
+      story.current = null
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once; size() reads refs
   }, [])
 
@@ -329,7 +433,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels }: Prop
 
     const down = (e: PointerEvent) => {
       const t = e.target as Element
-      if (e.button !== 0 || t.closest('.deskui, .panel, .item[data-open], .sheet, .nopan')) return
+      if (!live.current || e.button !== 0 || t.closest('.deskui, .panel, .item[data-open], .sheet, .nopan')) return
       ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY })
       el.setPointerCapture(e.pointerId)
       stop()
@@ -357,7 +461,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels }: Prop
       pan.t = now
       pan.lx = e.clientX
       pan.ly = e.clientY
-      cam.current = clampCam({ s: cam.current.s, x: pan.cx + e.clientX - pan.x, y: pan.cy + e.clientY - pan.y })
+      Object.assign(cam.current, clampCam({ s: cam.current.s, x: pan.cx + e.clientX - pan.x, y: pan.cy + e.clientY - pan.y }))
       apply()
     }
     const up = (e: PointerEvent) => {
@@ -375,7 +479,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels }: Prop
       }
     }
     const wheel = (e: WheelEvent) => {
-      if ((e.target as Element).closest('.panel, .deskui')) return
+      if (!live.current || (e.target as Element).closest('.panel, .deskui')) return
       // the page scrolls until the desk fills the screen, and back up from its top edge
       if (Math.abs(el.getBoundingClientRect().top) > 2) return
       const c = cam.current
@@ -387,7 +491,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels }: Prop
         return
       }
       stop()
-      cam.current = clampCam({ s: cam.current.s, x: cam.current.x - e.deltaX, y: cam.current.y - e.deltaY })
+      Object.assign(cam.current, clampCam({ s: cam.current.s, x: cam.current.x - e.deltaX, y: cam.current.y - e.deltaY }))
       apply()
     }
     el.addEventListener('pointerdown', down)
@@ -395,19 +499,13 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels }: Prop
     el.addEventListener('pointerup', up)
     el.addEventListener('pointercancel', up)
     el.addEventListener('wheel', wheel, { passive: false })
-    // on a phone a swipe pans the desk only once it fills the screen; before that it scrolls the page
-    const touch = () => {
-      el.style.touchAction = Math.abs(el.getBoundingClientRect().top) > 2 ? 'pan-y' : 'none'
-    }
-    touch()
-    addEventListener('scroll', touch, { passive: true })
+
     return () => {
       el.removeEventListener('pointerdown', down)
       el.removeEventListener('pointermove', move)
       el.removeEventListener('pointerup', up)
       el.removeEventListener('pointercancel', up)
       el.removeEventListener('wheel', wheel)
-      removeEventListener('scroll', touch)
       delete root.dataset.cur
     }
   }, [apply, clampCam, ease, zoomTo])
@@ -423,7 +521,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels }: Prop
         }
         return
       }
-      if (t.closest('input, textarea, select, [role="menu"], .panel') || e.metaKey || e.ctrlKey || e.altKey) return
+      if (!live.current || t.closest('input, textarea, select, [role="menu"], .panel') || e.metaKey || e.ctrlKey || e.altKey) return
       if ((e.key === 'Enter' || e.key === ' ') && t.matches('.item[data-open]')) {
         e.preventDefault()
         go(t.dataset.open as OpenKey)
@@ -488,8 +586,8 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels }: Prop
   }, [])
 
   return (
-    <div ref={rootEl} className="desk live">
-      <section ref={stage} className="stage" aria-label={labels.label} data-cur-label={labels.drag} onClick={onClick} onPointerMove={onMove}>
+    <div ref={rootEl} className="desk">
+      <section ref={stage} className="stage" aria-label={labels.label} onClick={onClick} onPointerMove={onMove}>
         <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
           <filter id="rough">
             <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves={2} seed={4} />
@@ -514,11 +612,18 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels }: Prop
               {sheet}
             </div>
             <svg className="dthread" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-              <path d={THREAD} fill="none" stroke="#B86A47" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="16 9" opacity=".9" />
+              <defs>
+                <mask id="desk-tmask" maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
+                  <path className="tmask" d={THREAD} fill="none" stroke="#fff" strokeWidth="14" strokeLinecap="round" />
+                </mask>
+              </defs>
+              <path d={THREAD} fill="none" stroke="#B86A47" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="16 9" opacity=".9" mask="url(#desk-tmask)" />
             </svg>
             {items}
           </div>
         </div>
+        {title}
+        {hud}
 
         <nav className="deskui tapenav" aria-label={labels.sections}>
           <div ref={tape} className="tp-in">

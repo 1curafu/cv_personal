@@ -647,6 +647,38 @@ const de: Dict = {
     "plainCv": "Einfacher Lebenslauf",
     "lang": "Sprache"
   },
+  "y2k": {
+    "uc": "BAUSTELLE",
+    "mq": "*** Willkommen auf meiner Homepage!!! *** Danke für den Besuch *** Bitte trag dich ins Gästebuch ein *** Neu: mein erstes Projekt kommt bald ***",
+    "menu": "Menü",
+    "links": [
+      "Start",
+      "Über mich",
+      "Projekte",
+      "Gästebuch",
+      "Links"
+    ],
+    "alt": "portrait.jpg",
+    "made": "Gemacht mit Notepad",
+    "hello": "Hallo und willkommen!!! Ich heisse Mykhailo. Ich habe gerade einen Python-Vollkurs abgeschlossen, und das ist meine allererste Webseite.",
+    "place": "Rapperswil-Jona, Schweiz",
+    "mail": "Schreib mir",
+    "proj": "Meine Projekte",
+    "soon": "Kommt bald!!!",
+    "neu": "NEU!",
+    "sk": "Meine Kenntnisse",
+    "skl": [
+      "Python (Django)",
+      "HTML (lerne ich)",
+      "CSS (als Nächstes!)"
+    ],
+    "gb": "Gästebuch",
+    "name": "Name:",
+    "submit": "Absenden",
+    "last": "Letzter Eintrag: «coole Seite!!» — Mama",
+    "visitor": "Du bist Besucher Nr.",
+    "best": "Am besten in 1024×768 · Zuletzt aktualisiert: 2022"
+  },
   "ui": {
     "skip": "Zur einfachen Version springen",
     "lightsOff": "Licht aus",

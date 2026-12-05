@@ -56,6 +56,9 @@ export function renderPanels(t: Dict, lang: Locale): Record<PanelKey, ReactNode>
           <ThreadLink href={`/${lang}/simple`} feature>
             {t.sheet.open}
           </ThreadLink>
+          <ThreadLink data-go="replay" dir="back">
+            {t.sheet.again}
+          </ThreadLink>
         </Acts>
       </>
     ),

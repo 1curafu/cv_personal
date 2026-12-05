@@ -159,6 +159,32 @@ reset to the branch, so nothing is lost and the new work starts clean.
   form already calls it and says plainly when it fails), tailored CV, latest commit (7).
 - The browser bar on the grown page shows the real address until a domain is bought.
 
+## Phase 5 notes (done 5 Dec 2026)
+
+- `/[lang]` now opens with the story (`components/story/`): `TitleCard`, `Hud` (year with
+  month, era title, ruler), `SheetPages` (the 2022 page, translated, new `y2k` keys; the
+  real screenshots of the old sites in `public/eras/`, desktop and phone crops; the 2026
+  cover). `story.ts` holds the whole timeline, ported from the mockup: title leaves, CRT
+  power-on, seam wipe, circle wipe, stepped render with the exploded components,
+  lights-out circle, then the landing on the desk (tilt, mat, items drop in, phone flips,
+  thread draws, desk UI).
+- One ScrollTrigger pins the stage for 8 screens with `scrub: 0.7`. The desk wakes
+  (`live`) from the timeline's own progress, not from the scroll, so it never wakes before
+  the camera lands. Scrolling back to the top shows the title card again and puts the
+  desk to sleep (inert, no camera input). Camera tweens are `fromTo` with function values,
+  and the camera object is only mutated (`Object.assign`), never replaced.
+- Reduced motion: no story; the finished page lies on the desk from the start
+  (`finalState`).
+- The header has a replay button (↺) that scrolls back to the start; the sheet panel has
+  the same as a thread link.
+- A language switch keeps the reader's place, in the story and in the simple version
+  (`lib/keepScroll.ts`; the new language is a new page, so the story is rebuilt and jumps
+  straight to the saved position).
+- Known, for phase 8: in dev only, switching language logs React's "script tag" warning
+  from `next-themes` (its inline script re-rendered on the client). Not in production.
+- Checks: `tsc`, `eslint`, `jest` (75 tests), `next build`; Playwright runs of the story on
+  desktop and phone, in four languages, reduced motion, language switch mid-story.
+
 ## Checklist
 
 - [x] Mockup v10, then v11, published and saved in `redesign/mockups/atelier`
@@ -168,7 +194,7 @@ reset to the branch, so nothing is lost and the new work starts clean.
 - [x] Phase 2 Simple version (see notes below)
 - [x] Phase 3 Plain CV and PDF
 - [x] Phase 4 Desk
-- [ ] Phase 5 Story
+- [x] Phase 5 Story
 - [ ] Phase 6 Interactions
 - [ ] Phase 7 AI and live data
 - [ ] Phase 8 Polish
