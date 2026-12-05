@@ -82,8 +82,8 @@ em {
   outline-offset: 3px;
 }
 
-/* Skip link: hidden until focused. */
-.skip {
+/* Skip link: hidden until focused (a.skip beats .thread, which sets position: relative). */
+a.skip {
   position: fixed;
   left: 16px;
   top: 12px;
@@ -91,7 +91,7 @@ em {
   translate: 0 -200%;
   transition: translate var(--d1) var(--eo);
 }
-.skip:focus-visible {
+a.skip:focus-visible {
   translate: 0 0;
 }
 
@@ -343,3 +343,16 @@ em {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ── Needle cursor (components/cursor/NeedleCursor.tsx) ── */
+.cur { position: fixed; left: 0; top: 0; z-index: 100; width: 0; height: 0; pointer-events: none; }
+.cur .ndl { position: absolute; left: 0; top: 0; width: 34px; height: 34px; transform-origin: 0 0; transition: transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45)); }
+.cur .tag { position: absolute; left: 30px; top: 24px; padding: 3px 10px 3px 16px; border-radius: 3px 11px 11px 3px; background: var(--paper); color: var(--paper-ink); font: 800 10px/1.5 var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap; opacity: 0; transform: scale(0.5) rotate(-10deg); transform-origin: 0 50%; transition: opacity 0.2s, transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); box-shadow: 0 5px 12px rgba(0, 0, 0, 0.35); }
+.cur .tag::before { content: ""; position: absolute; left: 6px; top: 50%; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%; background: var(--paper-ink); opacity: 0.45; }
+.cur.big .tag { opacity: 1; transform: rotate(-4deg); }
+.cur.big .ndl { transform: rotate(-8deg) scale(1.08); }
+html[data-cur="grab"] .cur .ndl { transform: rotate(14deg) scale(0.9); }
+html[data-cur="grab"] .cur .tag { opacity: 0; }
+.thrc { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 99; pointer-events: none; }
+html.cur-on, html.cur-on * { cursor: none !important; }
+html.cur-on input, html.cur-on textarea { cursor: text !important; }

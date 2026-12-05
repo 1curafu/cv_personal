@@ -358,6 +358,160 @@ const de: Dict = {
       "ask": "frag mich was"
     }
   },
+  "mag": {
+    "issue": "Ausgabe",
+    "issueLine": [
+      "Ausgabe 01 · Dezember 2026",
+      "Die Entwickler-Ausgabe",
+      "Rapperswil-Jona"
+    ],
+    "contents": "Inhalt",
+    "close": "Schliessen",
+    "inside": "In dieser Ausgabe",
+    "page": "S.",
+    "toc": [
+      [
+        "Das Produkt",
+        "Fitcheck"
+      ],
+      [
+        "Die Kollektion",
+        "ausgewählte Arbeiten"
+      ],
+      [
+        "Das Interview",
+        ""
+      ],
+      [
+        "Das Archiv",
+        "git log"
+      ],
+      [
+        "Das Werkzeug",
+        ""
+      ],
+      [
+        "Lass uns reden",
+        ""
+      ]
+    ],
+    "cover": {
+      "kick": "Das Produkt · Seite 04",
+      "l": "Die App mit <i>400k</i> Zeilen",
+      "ls": "Fitcheck, ein KI-Stylist aus deinem eigenen Kleiderschrank. Seite 04.",
+      "mid": "Mykhailo Khimich, Fullstack-Entwickler und Gründer",
+      "r": "Vom Python-Kurs <i>zum Gründer</i>",
+      "rs": "Der ganze Weg als git log. Seite 22.",
+      "bar": [
+        "Offen für",
+        "Projekte"
+      ]
+    },
+    "openers": [
+      [
+        "Das <i>Produkt</i>",
+        "Eine App, jeden Tag, jeder Kleiderschrank."
+      ],
+      [
+        "Die <i>Kollektion</i>",
+        "Ausgewählte Arbeiten, 2025 — 2026. Auf der Stange wie eine neue Saison."
+      ],
+      [
+        "Das <i>Interview</i>",
+        "Über Code, Handwerk und was als Nächstes kommt."
+      ],
+      [
+        "Das <i>Archiv</i>",
+        "git log --graph, seit 2022."
+      ],
+      [
+        "Das <i>Werkzeug</i>",
+        "Jedes Tool mit einem Etikett wie ein Kleidungsstück."
+      ]
+    ],
+    "fcKicker": "Fitcheck · mein Startup · 2026",
+    "phone": {
+      "wx": "☀ 18° · Arbeit",
+      "cap": "Look 1 · Arbeit",
+      "capP": "Leichte Schichten für einen milden, sonnigen Tag.",
+      "today": "Heute",
+      "looks": "3 Looks",
+      "platforms": "Plattformen",
+      "plat": "Web · iOS"
+    },
+    "rail": {
+      "head": "Ausgewählte <em>Arbeiten</em>",
+      "count": "03 Stücke · 2025 — 2026",
+      "infoK": "Die Kollektion · 2025 — 2026",
+      "infoB": "Drei Stücke, <em>alle von Grund auf gebaut.</em>",
+      "infoP": "Jedes Etikett öffnet die ganze Geschichte: was es ist, der Stack und die Links.",
+      "moreK": "Noch in der Werkstatt",
+      "moreB": "Mehr Stücke im <em>Archiv.</em>",
+      "hint": "Scrollen bewegt die Stange · Bügel anstossen · Klick öffnet",
+      "open": "Öffnen"
+    },
+    "iv": {
+      "caption": "Rapperswil-Jona, 2026",
+      "fact": "Steckbrief",
+      "dl": [
+        [
+          "Wohnort",
+          "Rapperswil-Jona, CH"
+        ],
+        [
+          "Erfahrung",
+          "2+ Jahre, Fullstack"
+        ],
+        [
+          "Fokus",
+          "Fullstack-Web- und Mobile-Apps"
+        ],
+        [
+          "Sprachen",
+          "UA · DE · EN · RU · FR"
+        ]
+      ],
+      "photo": "Mykhailo Khimich"
+    },
+    "tk": {
+      "core": "Kern-Stack",
+      "level": "Niveau 1 — 5",
+      "drag": "Zieh die Etiketten herum"
+    },
+    "back": {
+      "kicker": "Rückseite · Leserbriefe",
+      "talk": "Lass uns reden.",
+      "copy": "Kopieren",
+      "copied": "E-Mail kopiert",
+      "dear": "Liebe Redaktion,",
+      "subject": "Ein Brief von der Website",
+      "sending": "Wird gesendet…",
+      "sent": "Gesendet. Ich antworte meist innerhalb eines Tages.",
+      "error": "Das hat nicht geklappt. Schreib bitte an die E-Mail links.",
+      "colophon": [
+        "Ausgabe 01 · Gedruckt in Rapperswil-Jona, Schweiz",
+        "© 2026 Mykhailo Khimich",
+        "Zurück zum Cover"
+      ]
+    },
+    "case": {
+      "piece": "Stück",
+      "of": "von",
+      "project": "Das Projekt",
+      "stack": "Stack",
+      "links": "Links",
+      "live": "Live-Seite",
+      "code": "Quellcode",
+      "prev": "Vorheriges",
+      "next": "Nächstes",
+      "back": "Zurück zur Kollektion"
+    },
+    "cur": {
+      "open": "Öffnen",
+      "visit": "Besuchen",
+      "drag": "Ziehen"
+    }
+  },
   "ui": {
     "skip": "Zur einfachen Version springen",
     "lightsOff": "Licht aus",

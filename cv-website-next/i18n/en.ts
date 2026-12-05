@@ -356,6 +356,160 @@ const en = {
       "ask": "ask me anything"
     }
   },
+  "mag": {
+    "issue": "Issue",
+    "issueLine": [
+      "Issue 01 · December 2026",
+      "The Developer Issue",
+      "Rapperswil-Jona"
+    ],
+    "contents": "Contents",
+    "close": "Close",
+    "inside": "Inside this issue",
+    "page": "p.",
+    "toc": [
+      [
+        "The Product",
+        "Fitcheck"
+      ],
+      [
+        "The Collection",
+        "selected work"
+      ],
+      [
+        "The Interview",
+        ""
+      ],
+      [
+        "The Archive",
+        "git log"
+      ],
+      [
+        "The Toolkit",
+        ""
+      ],
+      [
+        "Let's talk",
+        ""
+      ]
+    ],
+    "cover": {
+      "kick": "The Product · page 04",
+      "l": "The app with <i>400k</i> lines",
+      "ls": "Fitcheck, an AI stylist built from your own closet. Page 04.",
+      "mid": "Mykhailo Khimich, fullstack developer & founder",
+      "r": "From a Python course <i>to founder</i>",
+      "rs": "The whole journey as a git log. Page 22.",
+      "bar": [
+        "Available",
+        "for work"
+      ]
+    },
+    "openers": [
+      [
+        "The <i>Product</i>",
+        "One app, every day, every wardrobe."
+      ],
+      [
+        "The <i>Collection</i>",
+        "Selected work, 2025 — 2026. Hung on the rail like a new season."
+      ],
+      [
+        "The <i>Interview</i>",
+        "On code, craft and what comes next."
+      ],
+      [
+        "The <i>Archive</i>",
+        "git log --graph, since 2022."
+      ],
+      [
+        "The <i>Toolkit</i>",
+        "Every tool, tagged like a garment."
+      ]
+    ],
+    "fcKicker": "Fitcheck · my startup · 2026",
+    "phone": {
+      "wx": "☀ 18° · Work",
+      "cap": "Look 1 · Work",
+      "capP": "Light layers for a mild, sunny day.",
+      "today": "Today",
+      "looks": "3 looks",
+      "platforms": "Platforms",
+      "plat": "Web · iOS"
+    },
+    "rail": {
+      "head": "Selected <em>work</em>",
+      "count": "03 pieces · 2025 — 2026",
+      "infoK": "The collection · 2025 — 2026",
+      "infoB": "Three pieces, <em>all made from scratch.</em>",
+      "infoP": "Every tag opens the full story: what it is, the stack and the links.",
+      "moreK": "Still in the workshop",
+      "moreB": "More pieces in <em>the archive.</em>",
+      "hint": "Scroll to move the rail · push a hanger · click to open",
+      "open": "Open"
+    },
+    "iv": {
+      "caption": "Rapperswil-Jona, 2026",
+      "fact": "Fact file",
+      "dl": [
+        [
+          "Based in",
+          "Rapperswil-Jona, CH"
+        ],
+        [
+          "Experience",
+          "2+ years, fullstack"
+        ],
+        [
+          "Focus",
+          "Fullstack web and mobile apps"
+        ],
+        [
+          "Languages",
+          "UA · DE · EN · RU · FR"
+        ]
+      ],
+      "photo": "Mykhailo Khimich"
+    },
+    "tk": {
+      "core": "Core stack",
+      "level": "level 1 — 5",
+      "drag": "Drag the tags around"
+    },
+    "back": {
+      "kicker": "Back cover · letters to the editor",
+      "talk": "Let's talk.",
+      "copy": "Copy",
+      "copied": "Email copied",
+      "dear": "Dear editor,",
+      "subject": "A letter from the website",
+      "sending": "Sending…",
+      "sent": "Sent. I usually reply within a day.",
+      "error": "That did not go through. Please write to the email on the left.",
+      "colophon": [
+        "Issue 01 · Printed in Rapperswil-Jona, Switzerland",
+        "© 2026 Mykhailo Khimich",
+        "Back to the cover"
+      ]
+    },
+    "case": {
+      "piece": "Piece",
+      "of": "of",
+      "project": "The project",
+      "stack": "Stack",
+      "links": "Links",
+      "live": "Live site",
+      "code": "Source code",
+      "prev": "Previous",
+      "next": "Next",
+      "back": "Back to the collection"
+    },
+    "cur": {
+      "open": "Open",
+      "visit": "Visit",
+      "drag": "Drag"
+    }
+  },
   "ui": {
     "skip": "Skip to the simple version",
     "lightsOff": "Turn the lights off",

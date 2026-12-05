@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Cormorant_Garamond, Manrope } from 'next/font/google'
 import { notFound } from 'next/navigation'
 import { ThemeProvider } from 'next-themes'
+import NeedleCursor from '@/components/cursor/NeedleCursor'
 import { ToastProvider } from '@/components/ui/Toast'
 import { getDictionary, htmlLang, isLocale, locales } from '@/i18n'
 import '../globals.css'
@@ -51,6 +52,7 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
               {t.ui.skip}
             </a>
             {children}
+            <NeedleCursor labels={t.mag.cur} />
           </ToastProvider>
         </ThemeProvider>
       </body>

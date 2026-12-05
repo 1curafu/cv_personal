@@ -78,8 +78,13 @@ reset to the branch, so nothing is lost and the new work starts clean.
 6. **Interactions.** Needle cursor, drag physics and throws, printer, scissors, lamp cord,
    chalk hints, easter egg 2022, Three.js cloth, sounds.
 7. **AI and live data.** `/api/ask`, `/api/tailor`, `/api/commit`, contact form.
-8. **Polish.** Reduced motion, keyboard, focus, mobile bottom sheets, performance pass
-   (Lighthouse, 60 fps drag), OG images per language, sitemap.
+8. **Polish and full audit** (asked for by Mykhailo on 5 Dec: do not skip). Polish the
+   whole site **and** the simple version, then a full audit of both, on desktop and phone,
+   in all four languages and both themes: visual details and spacing, every animation
+   (no jumps, no sideways camera, scroll back to the start), cursor everywhere, texts and
+   translations, links, forms, keyboard and focus, reduced motion, console errors,
+   Lighthouse (performance, accessibility, SEO), 60 fps drag, OG images per language,
+   sitemap. Write the findings and fixes into this file.
 9. **Review.** Vercel preview link, Playwright run, PR to `main` for Mykhailo.
 
 ## Phase 1 notes (done 5 Dec 2026)
@@ -101,13 +106,33 @@ reset to the branch, so nothing is lost and the new work starts clean.
   are placeholders until phases 2 and 3.
 - Checks: `npx tsc --noEmit`, `npx eslint .`, `npx jest` (38 tests), `npx next build`.
 
+## Phase 2 notes (done 5 Dec 2026)
+
+- `/[lang]/simple` is the magazine, fully translated (new `mag` keys in the dictionaries).
+  Markup: `components/simple/Magazine.tsx` (server). Motion: `MagazineShell.tsx` (client,
+  GSAP ScrollTrigger, SplitText, Draggable, Lenis, matter-js loaded on demand), ported
+  from the mockup. Styles: `components/simple/magazine.css`, every rule scoped to `.mag`.
+- Chapter links (contents, back to the cover) never race: a long jump fades out, cuts to
+  about a screen before the chapter and glides the rest (feedback of 5 Dec). Pinned
+  chapters are measured by their pin spacer.
+- Hangers link to real project pages `/[lang]/work/[slug]` (prev/next, live and source
+  links) instead of the mockup's overlay; the desk will open the same pages.
+- The contents page is portalled to `.mag` so it covers the page under the header.
+- `NeedleCursor` is in the root layout (one cursor everywhere); it appears on the first
+  mouse move only. Labels from `t.mag.cur`.
+- The contact form posts to the existing `/api/contact` (needs `RESEND_API_KEY` and
+  `MAIL_TO` on Vercel).
+- Fixed: the skip link took 33 px at the top of every page (`.thread` overrode `fixed`).
+- Not yet: theme circle reveal (next-themes switches instantly), the "Issue 01" header
+  link of the mockup (the brand goes to the atelier instead).
+
 ## Checklist
 
 - [x] Mockup v10, then v11, published and saved in `redesign/mockups/atelier`
 - [x] Spec, content and plan written
 - [x] Mockup fixes from 5 Dec (SPEC 11) and guidance (SPEC 12) in mockup v11
 - [x] Phase 1 Foundation (see notes below)
-- [ ] Phase 2 Simple version
+- [x] Phase 2 Simple version (see notes below)
 - [ ] Phase 3 Plain CV and PDF
 - [ ] Phase 4 Desk
 - [ ] Phase 5 Story
