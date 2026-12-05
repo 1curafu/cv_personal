@@ -664,6 +664,82 @@ body.live.night .item:not(.decor):hover .in{filter:drop-shadow(var(--sx,0px) cal
   .thrc{display:none}
 }
 
+
+/* ===== v11 ===== */
+/* guidance */
+.tourtag{position:fixed;left:22px;top:70px;z-index:60;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 12px;border:0;border-radius:2px 12px 12px 2px;background:#EDE6D8;color:#0E0E10;font:700 12px/1 Manrope,sans-serif;letter-spacing:.02em;cursor:pointer;rotate:-2deg;box-shadow:0 1px 1px rgba(0,0,0,.25),0 14px 24px -12px rgba(0,0,0,.6);transition:rotate var(--d2) var(--eo),translate var(--d2) var(--eo)}
+.tourtag i{width:7px;height:7px;border-radius:50%;background:#0E0E10;opacity:.5}
+.tourtag small{font-weight:600;color:rgba(14,14,16,.5)}
+.tourtag:hover{rotate:0deg;translate:2px 0}
+.tourtag:focus-visible{outline:1.5px dashed var(--acc);outline-offset:3px}
+body:not(.live) .tourtag{opacity:0;pointer-events:none}
+.tourcap{position:fixed;left:50%;bottom:86px;z-index:75;width:min(560px,calc(100vw - 32px));translate:-50% 0;padding:16px 20px 18px;display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:4px 16px;background:#EDE6D8;color:#0E0E10;border-radius:3px 3px 16px 3px;rotate:-.6deg;box-shadow:0 1px 1px rgba(0,0,0,.25),0 24px 40px -18px rgba(0,0,0,.7)}
+.tourcap[hidden]{display:none}
+.tourcap .tc-n{font:italic 600 18px 'Cormorant Garamond',serif;color:#9A5236}
+.tourcap p{margin:0;font:500 clamp(19px,1.8vw,24px)/1.2 'Cormorant Garamond',serif}
+.tourcap .act{font-size:12.5px;color:#0E0E10}
+.tourcap .tc-bar{grid-column:1/-1;height:1.5px;margin-top:8px;background:rgba(14,14,16,.12);overflow:hidden}
+.tourcap .tc-bar i{display:block;height:100%;background:#9A5236;transform-origin:0 50%;transform:scaleX(0)}
+.nudge{position:fixed;inset:0;width:100vw;height:100vh;z-index:40;pointer-events:none;opacity:0;visibility:hidden}
+.nudge.on{visibility:visible}
+.nudge path{fill:none;stroke:var(--ink);opacity:.85;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.nudge text{font:italic 500 24px 'Cormorant Garamond',serif;fill:var(--ink);opacity:0}
+@media(max-width:860px){.tourtag{top:62px;left:14px;padding:7px 12px 7px 10px;font-size:11px}.tourcap{bottom:78px;grid-template-columns:auto 1fr}.tourcap .act{grid-column:1/-1;justify-self:start}}
+
+/* the 2026 page = the magazine cover */
+.e4 .pg.cov{position:relative;display:block;padding:0;overflow:hidden;background:#0E0E10;color:#EDE6D8}
+.cov .c-iss{position:absolute;left:4.5vw;right:4.5vw;top:3.4vh;display:flex;justify-content:space-between;font:700 11px/1.4 Manrope,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(237,230,216,.8)}
+.cov .c-mast{position:absolute;z-index:2;left:0;right:0;top:7vh;text-align:center;font:600 clamp(80px,19.5vw,330px)/.8 'Cormorant Garamond',serif;letter-spacing:-.04em;white-space:nowrap;color:#EDE6D8}
+.cov .c-ph{position:absolute;left:50%;top:21vh;width:min(28vw,380px);height:min(52vh,520px);transform:translateX(-50%);object-fit:cover;object-position:center 22%;box-shadow:0 40px 80px -40px rgba(0,0,0,.9)}
+.cov .c-l,.cov .c-r{position:absolute;z-index:2;bottom:6vh;max-width:30ch}
+.cov .c-l{left:4.5vw}
+.cov .c-r{right:4.5vw;text-align:right;display:grid;justify-items:end}
+.cov b{display:block;font:500 clamp(24px,2.8vw,44px)/1.02 'Cormorant Garamond',serif}
+.cov b i{color:#d28a63}
+.cov .c-l>span,.cov .c-r>span{display:block;margin-top:8px;font-size:13px;color:rgba(237,230,216,.8)}
+.cov .c-wx{margin:0 0 10px!important;font-weight:600}
+.cov .c-m{position:absolute;left:0;right:0;bottom:4vh;text-align:center;font:italic 500 clamp(15px,1.2vw,19px) 'Cormorant Garamond',serif;color:rgba(237,230,216,.85)}
+.cov .c-bc{display:flex!important;align-items:flex-end;gap:12px;margin-top:16px!important;font:700 11px/1.3 Manrope,sans-serif!important;letter-spacing:.16em;text-transform:uppercase;text-align:left}
+.cov .c-bc svg{width:110px;height:40px}
+@media(max-width:860px){
+  .cov .c-iss .hs{display:none}
+  .cov .c-mast{top:7vh;font-size:21vw}
+  .cov .c-ph{top:17vh;width:56vw;height:40vh}
+  .cov .c-l,.cov .c-r{display:none}
+  .cov .c-m{bottom:5vh;padding:0 6vw}
+}
+
+/* thread links: a stitched line that sews itself shut on hover (no pills anywhere) */
+.act{text-decoration:none;padding:5px 0 9px;background:linear-gradient(var(--acc),var(--acc)) 0 100%/0% 1.5px no-repeat,linear-gradient(90deg,color-mix(in srgb,var(--acc) 75%,transparent) 0 6px,transparent 6px 10px) 0 100%/10px 1.5px repeat-x;transition:background-size .4s var(--eo)}
+.act:hover,.act:focus-visible{background-size:100% 1.5px,10px 1.5px;text-decoration:none}
+.act:active{translate:0 1px}
+.act:focus-visible{outline:1.5px dashed var(--acc);outline-offset:4px}
+.sugg button{text-decoration:none;background:linear-gradient(90deg,rgba(14,14,16,.35) 0 3px,transparent 3px 6px) 0 100%/6px 1px repeat-x;padding-bottom:2px}
+.sugg button:hover{background:linear-gradient(var(--acc),var(--acc)) 0 100%/100% 1px no-repeat}
+/* header icons: no filled circle, a small dot under the hovered one */
+.ib{border-radius:0}
+.ib:hover{background:transparent}
+.ib::after{content:'';position:absolute;left:50%;bottom:3px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--acc);transform:scale(0);transition:transform var(--d1) var(--eo)}
+.ib:hover::after,.ib:focus-visible::after,.ib[aria-pressed=true]::after{transform:scale(1)}
+
+/* language menu */
+.lmenu{position:relative;margin-right:4px}
+.lm-btn{display:flex;align-items:center;gap:6px;height:40px;padding:0 8px;border:0;background:transparent;color:var(--ink);font:700 11px/1 Manrope,sans-serif;letter-spacing:.14em;cursor:pointer}
+.lm-btn svg{width:9px;height:6px;fill:none;stroke:currentColor;stroke-width:1.5;transition:transform var(--d2) var(--eo)}
+.lm-btn[aria-expanded=true] svg{transform:rotate(180deg)}
+.lm-btn:focus-visible{outline:1.5px dashed var(--acc);outline-offset:2px}
+.lm-card{position:absolute;right:-6px;top:46px;z-index:80;width:212px;padding:16px 10px 10px;display:grid;background:#EDE6D8;color:#0E0E10;border-radius:3px 3px 14px 3px;transform-origin:50% 0;rotate:0deg;box-shadow:0 1px 1px rgba(0,0,0,.25),0 24px 40px -18px rgba(0,0,0,.7)}
+.lm-card[hidden]{display:none}
+body.lm-open header.top{z-index:96}
+.lm-card .pin{position:absolute;left:50%;top:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#B86A47;box-shadow:inset 0 -2px 3px rgba(0,0,0,.3),0 3px 4px rgba(0,0,0,.35)}
+.lm-card button{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:7px 10px 8px;border:0;background:transparent;color:#0E0E10;cursor:pointer;text-align:left;border-radius:2px}
+.lm-card b{font:500 22px/1.1 'Cormorant Garamond',serif;background:linear-gradient(90deg,#9A5236 0 5px,transparent 5px 9px) 0 100%/9px 1.5px repeat-x;background-size:0 0;padding-bottom:3px}
+.lm-card small{font:700 10px/1 Manrope,sans-serif;letter-spacing:.14em;color:rgba(14,14,16,.45)}
+.lm-card button:hover,.lm-card button:focus-visible{background:rgba(14,14,16,.06);outline:none}
+.lm-card button.on b{background-size:9px 1.5px;color:#0E0E10}
+.lm-card button.on small{color:#9A5236}
+@media(max-width:860px){.lm-btn{padding:0 4px}.lm-card{right:-60px}}
+
 /* ===== v10 ===== */
 .lng{display:flex;align-items:center;margin-right:6px}
 .lng button{position:relative;padding:8px 6px;border:0;background:transparent;color:var(--ink2);font:700 11px/1 Manrope,sans-serif;letter-spacing:.1em;cursor:pointer;transition:color var(--d1) var(--eo)}
@@ -680,7 +756,7 @@ html[lang=ru] .ttl .big,html[lang=uk] .ttl .big{font-size:clamp(44px,7.4vw,140px
 html[lang=de] .ttl .big{font-size:clamp(50px,8.6vw,160px)}
 .simple{position:fixed;inset:0;z-index:95;display:grid;grid-template-rows:auto 1fr;background:var(--bg)}
 .simple[hidden]{display:none}
-body.sm-open #cur,body.sm-open .lamp{display:none}
+body.sm-open #cur,body.sm-open .lamp,body.sm-open .cord,body.sm-open .thrc,body.sm-open .notes,body.sm-open .slip{display:none}
 .simple .sm-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px clamp(14px,3vw,28px);border-bottom:1px solid var(--line);background:var(--bg)}
 .simple .sm-t{font:500 20px/1 'Cormorant Garamond',serif;color:var(--ink2)}
 .simple iframe{width:100%;height:100%;border:0;display:block;background:#0E0E10}
@@ -692,6 +768,9 @@ body.sm-open #cur,body.sm-open .lamp{display:none}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
 <div class="cur" id="cur"><svg class="ndl" viewBox="0 0 34 34" aria-hidden="true"><defs><linearGradient id="ng" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf8f2"/><stop offset=".55" stop-color="#bdb6aa"/><stop offset="1" stop-color="#8e877b"/></linearGradient></defs><path d="M1 1 L25.2 23.6 Q28.6 27.4 26.8 28.6 Q25.6 30.2 22.4 26.4 Z" fill="url(#ng)"/><ellipse cx="25" cy="26.6" rx="2.3" ry=".75" transform="rotate(46 25 26.6)" fill="#0E0E10" opacity=".75"/></svg><span class="tag">Drag</span><svg class="scs" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#EDE6D8" stroke-width="4"><circle cx="14" cy="18" r="9"/><circle cx="14" cy="46" r="9"/></g><path d="M21 23 L60 40 L58 43 L22 29Z M21 41 L60 24 L58 21 L22 35Z" fill="#c9c2b8"/></svg></div>
+<button class="tourtag deskui" id="tourTag" type="button"><i aria-hidden="true"></i><span id="tourT">Show me around</span><small>40 s</small></button>
+<div class="tourcap" id="tourCap" role="status" aria-live="polite" hidden><span class="tc-n" id="tcN"></span><p id="tcT"></p><button class="act" type="button" id="tcSkip">Skip<span aria-hidden="true">→</span></button><b class="tc-bar" aria-hidden="true"><i id="tcBar"></i></b></div>
+<svg class="nudge" id="nudge" aria-hidden="true"></svg>
 <div class="slip" id="toast" role="status" aria-live="polite"><i class="pin" aria-hidden="true"></i><span id="toastT"></span><b class="bar" aria-hidden="true"></b></div>
 <svg class="cutline" id="cutline" aria-hidden="true"><line stroke="#B86A47" stroke-width="2.5" stroke-dasharray="8 6" stroke-linecap="round"/></svg>
 
@@ -699,7 +778,8 @@ body.sm-open #cur,body.sm-open .lamp{display:none}
   <span class="brand">Atelier <i>Khimich</i></span>
   <div class="tb">
     <button class="ib" id="soundBtn" type="button" aria-pressed="false" aria-label="Sound" data-tip="Sound: off"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
-    <span class="lng" id="lng" role="group" aria-label="Language"><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="de" lang="de">DE</button><button type="button" data-l="ru" lang="ru">RU</button><button type="button" data-l="ua" lang="uk">UA</button></span>
+    <div class="lmenu" id="lmenu"><button class="lm-btn" id="lmBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="lng" aria-label="Language"><span id="lmCur">EN</span><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+      <div class="lm-card" id="lng" role="menu" aria-label="Language" hidden><i class="pin" aria-hidden="true"></i><button type="button" role="menuitemradio" data-l="en" lang="en"><b>English</b><small>EN</small></button><button type="button" role="menuitemradio" data-l="de" lang="de"><b>Deutsch</b><small>DE</small></button><button type="button" role="menuitemradio" data-l="ru" lang="ru"><b>Русский</b><small>RU</small></button><button type="button" role="menuitemradio" data-l="ua" lang="uk"><b>Українська</b><small>UA</small></button></div></div>
     <button class="ib" id="plainBtn" type="button" aria-label="Simple version" data-tip="Simple version"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h7l3.5 3.5v11.5h-10.5z"/><path d="M12 2.5v3.5h3.5M8 9.5h5M8 12.5h5M8 15.5h3"/></svg></button>
     <button class="ib" id="storyBtn" type="button" aria-label="Replay the story" data-tip="Replay the story"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.6 10.4a5.6 5.6 0 1 0 1.8-4.3"/><path d="M5.8 2.6l.6 3.6 3.6-.6"/></svg></button>
   </div>
@@ -831,7 +911,7 @@ const I18N = {
     ask: { h: 'Ask anything <em>about me.</em>', p: 'A real AI answers, but only from what is on this desk: projects, story, skills, Fitcheck. If it doesn\'t know, it says so.', label: 'Your question', ph: 'Does he know Next.js?', btn: 'Ask', try: 'Try', sugg: ['What is Fitcheck?', 'Which languages does he speak?', 'Is he open to work?', 'Does he know Docker?'], empty: 'The answer appears here, and on the sticky note on the desk.', note: ['Ask the atelier ✦', 'Q. Anything about Mykhailo?', 'Click and ask. A real AI answers from what is on this desk.'] },
     cv: { h: 'The CV, <em>on paper.</em>', p: 'Everything from this desk on A4 paper, for HR and for printing.', spec: [['Format', 'A4 · PDF'], ['Language', 'English'], ['Updated', 'December 2026']], for: 'Prepared for', anyone: 'Anyone who asks', pdf: 'Download PDF', plain: 'Plain version', write: 'Write me', th: 'Print it <em>for a company</em>', tp: 'Type a company or a role. The AI rewrites the summary and picks what matters to them, from the facts on this desk only. The printer prints the new copy.', tl: 'Company or role', tph: 'Collana AG, or junior frontend developer', tb: 'Print' },
     contact: { h: 'Let\'s <em>talk.</em>', p: 'Have a project, a role, or just a question? Drop me a line, I usually reply within a day.', based: 'Based in', basedV: 'Rapperswil-Jona, Switzerland', name: 'Your name', mail: 'Email', msg: 'Message', send: 'Send the letter', env: 'To: Mykhailo — write me' },
-    sheet: { h: 'It grew up <em>with me.</em>', p: 'The page you just scrolled through starts as a joke from 2022. Then come my real CV sites, straight from git history, until it becomes this atelier.', again: 'Watch it grow again' },
+    sheet: { h: 'It grew up <em>with me.</em>', p: 'The page you just scrolled through starts as a joke from 2022. Then come my real CV sites, straight from git history, until it becomes this atelier.', again: 'Watch it grow again', open: 'Open the simple version' },
     simple: { back: 'Back to the atelier', title: 'Simple version' },
   },
   de: {
@@ -857,7 +937,7 @@ const I18N = {
     ask: { h: 'Frag mich <em>alles.</em>', p: 'Eine echte KI antwortet, aber nur mit dem, was auf diesem Tisch liegt: Projekte, Weg, Skills, Fitcheck. Wenn sie es nicht weiss, sagt sie es.', label: 'Deine Frage', ph: 'Kann er Next.js?', btn: 'Fragen', try: 'Probier', sugg: ['Was ist Fitcheck?', 'Welche Sprachen spricht er?', 'Ist er offen für Jobs?', 'Kann er Docker?'], empty: 'Die Antwort erscheint hier und auf dem Zettel auf dem Tisch.', note: ['Frag das Atelier ✦', 'F. Etwas über Mykhailo?', 'Klicken und fragen. Eine echte KI antwortet mit dem, was auf dem Tisch liegt.'] },
     cv: { h: 'Das CV <em>auf Papier.</em>', p: 'Alles von diesem Tisch auf A4, für HR und zum Ausdrucken.', spec: [['Format', 'A4 · PDF'], ['Sprache', 'Englisch'], ['Stand', 'Dezember 2026']], for: 'Erstellt für', anyone: 'Alle, die fragen', pdf: 'PDF herunterladen', plain: 'Schlichte Version', write: 'Schreib mir', th: 'Für eine Firma <em>drucken</em>', tp: 'Gib eine Firma oder eine Rolle ein. Die KI schreibt das Profil um und wählt, was für sie zählt, nur aus den Fakten auf diesem Tisch. Der Drucker druckt die neue Kopie.', tl: 'Firma oder Rolle', tph: 'Collana AG oder Junior Frontend Developer', tb: 'Drucken' },
     contact: { h: 'Lass uns <em>reden.</em>', p: 'Ein Projekt, eine Stelle oder nur eine Frage? Schreib mir, ich antworte meist innerhalb eines Tages.', based: 'Wohnort', basedV: 'Rapperswil-Jona, Schweiz', name: 'Dein Name', mail: 'E-Mail', msg: 'Nachricht', send: 'Brief senden', env: 'An: Mykhailo — schreib mir' },
-    sheet: { h: 'Sie ist <em>mit mir gewachsen.</em>', p: 'Die Seite, durch die du gerade gescrollt hast, beginnt als Witz von 2022. Dann kommen meine echten CV-Seiten aus der Git-Geschichte, bis daraus dieses Atelier wird.', again: 'Nochmal wachsen sehen' },
+    sheet: { h: 'Sie ist <em>mit mir gewachsen.</em>', p: 'Die Seite, durch die du gerade gescrollt hast, beginnt als Witz von 2022. Dann kommen meine echten CV-Seiten aus der Git-Geschichte, bis daraus dieses Atelier wird.', again: 'Nochmal wachsen sehen', open: 'Einfache Version öffnen' },
     simple: { back: 'Zurück ins Atelier', title: 'Einfache Version' },
   },
   ru: {
@@ -883,7 +963,7 @@ const I18N = {
     ask: { h: 'Спроси что угодно <em>обо мне.</em>', p: 'Отвечает настоящий ИИ, но только по тому, что лежит на этом столе: проекты, путь, навыки, Fitcheck. Если не знает, так и скажет.', label: 'Твой вопрос', ph: 'Знает ли он Next.js?', btn: 'Спросить', try: 'Например', sugg: ['Что такое Fitcheck?', 'На каких языках он говорит?', 'Он ищет работу?', 'Знает ли он Docker?'], empty: 'Ответ появится здесь и на стикере на столе.', note: ['Спроси ателье ✦', 'В. Что угодно о Михаиле?', 'Нажми и спроси. Отвечает настоящий ИИ по тому, что на столе.'] },
     cv: { h: 'CV <em>на бумаге.</em>', p: 'Всё с этого стола на листе A4, для HR и для печати.', spec: [['Формат', 'A4 · PDF'], ['Язык', 'Английский'], ['Обновлено', 'Декабрь 2026']], for: 'Для кого', anyone: 'Для всех', pdf: 'Скачать PDF', plain: 'Простая версия', write: 'Написать мне', th: 'Напечатать <em>для компании</em>', tp: 'Впиши компанию или должность. ИИ перепишет профиль и выберет то, что важно им, только из фактов на этом столе. Принтер напечатает новую копию.', tl: 'Компания или должность', tph: 'Collana AG или junior frontend developer', tb: 'Печать' },
     contact: { h: 'Давай <em>поговорим.</em>', p: 'Есть проект, вакансия или просто вопрос? Напиши мне, обычно отвечаю в течение дня.', based: 'Где', basedV: 'Рапперсвиль-Йона, Швейцария', name: 'Твоё имя', mail: 'Email', msg: 'Сообщение', send: 'Отправить письмо', env: 'Кому: Михаилу — напиши мне' },
-    sheet: { h: 'Он рос <em>вместе со мной.</em>', p: 'Страница, которую ты пролистал, начинается с шутки 2022 года. Дальше идут мои настоящие сайты-резюме из истории git, пока она не становится этим ателье.', again: 'Посмотреть ещё раз' },
+    sheet: { h: 'Он рос <em>вместе со мной.</em>', p: 'Страница, которую ты пролистал, начинается с шутки 2022 года. Дальше идут мои настоящие сайты-резюме из истории git, пока она не становится этим ателье.', again: 'Посмотреть ещё раз', open: 'Открыть простую версию' },
     simple: { back: 'Назад в ателье', title: 'Простая версия' },
   },
   ua: {
@@ -909,7 +989,7 @@ const I18N = {
     ask: { h: 'Запитай будь-що <em>про мене.</em>', p: 'Відповідає справжній ШІ, але лише з того, що лежить на цьому столі: проєкти, шлях, навички, Fitcheck. Якщо не знає, так і скаже.', label: 'Твоє питання', ph: 'Чи знає він Next.js?', btn: 'Запитати', try: 'Наприклад', sugg: ['Що таке Fitcheck?', 'Якими мовами він говорить?', 'Чи шукає він роботу?', 'Чи знає він Docker?'], empty: 'Відповідь з’явиться тут і на стікері на столі.', note: ['Запитай ательє ✦', 'П. Будь-що про Михайла?', 'Натисни й запитай. Відповідає справжній ШІ з того, що на столі.'] },
     cv: { h: 'CV <em>на папері.</em>', p: 'Усе з цього столу на аркуші A4, для HR і для друку.', spec: [['Формат', 'A4 · PDF'], ['Мова', 'Англійська'], ['Оновлено', 'Грудень 2026']], for: 'Для кого', anyone: 'Для всіх', pdf: 'Завантажити PDF', plain: 'Проста версія', write: 'Написати мені', th: 'Надрукувати <em>для компанії</em>', tp: 'Впиши компанію або посаду. ШІ перепише профіль і вибере те, що важливо їм, лише з фактів на цьому столі. Принтер надрукує нову копію.', tl: 'Компанія або посада', tph: 'Collana AG або junior frontend developer', tb: 'Друк' },
     contact: { h: 'Давай <em>поговоримо.</em>', p: 'Є проєкт, вакансія чи просто питання? Напиши мені, зазвичай відповідаю протягом дня.', based: 'Де', basedV: 'Рапперсвіль-Йона, Швейцарія', name: 'Твоє ім’я', mail: 'Email', msg: 'Повідомлення', send: 'Надіслати лист', env: 'Кому: Михайлу — напиши мені' },
-    sheet: { h: 'Він ріс <em>разом зі мною.</em>', p: 'Сторінка, яку ти щойно прогорнув, починається з жарту 2022 року. Далі мої справжні сайти-резюме з історії git, поки вона не стає цим ательє.', again: 'Подивитися ще раз' },
+    sheet: { h: 'Він ріс <em>разом зі мною.</em>', p: 'Сторінка, яку ти щойно прогорнув, починається з жарту 2022 року. Далі мої справжні сайти-резюме з історії git, поки вона не стає цим ательє.', again: 'Подивитися ще раз', open: 'Відкрити просту версію' },
     simple: { back: 'Назад в ательє', title: 'Проста версія' },
   },
 }
@@ -932,7 +1012,7 @@ const NOTES_EVO = [
   ['CV · март 2025', 'Настоящий первый сайт из истории git. Шов прокрашивает его слева направо, потом страница сама прокручивается.'],
   ['Редизайн · ноябрь 2025', 'Версия на Bootstrap из того же репозитория. Расходится кругом, тоже прокручивается.'],
   ['Next.js · июнь 2026', 'Сайт с Vercel рендерится сверху вниз, мелом размечаются его настоящие компоненты, и он раскладывается на части.'],
-  ['Ателье', 'Свет гаснет из угла, и включается новая главная: редакционная, без карточек и плашек.'],
+  ['Ателье', 'Свет гаснет из угла, и включается обложка журнала, та же, что открывает простая версия. История кончается там, где начинается простой сайт.'],
 ]
 const NOTES_DESK = [
   ['desk', 'Стол', 'Тащи мышкой или пальцем, стрелки и +/− тоже работают. На курсоре имя вещи, клик её открывает. Эта заметка сама переключается на то, что ты сейчас делаешь.'],
@@ -953,6 +1033,8 @@ const NOTES_DESK = [
   ['lang', 'Языки', 'EN, DE, RU, UA в шапке. Для примера переведены титр, история, лента, курсор, подсказки, стикеры, панели и страницы проектов. Выбор запоминается.'],
   ['sound', 'Звук', 'Теперь это настоящие записи (CC0): ткань, бумага, ножницы, шнурок, принтер, мел.'],
   ['sheet', 'Эта страница', 'Страница, которая выросла в начале, лежит в центре стола. Кнопка ↺ в шапке показывает историю снова.'],
+  ['tour', 'Экскурсия', 'Ярлык «Show me around» слева сверху: камера сама пролетает Fitcheck, работы, CV и контакты, по строке на остановку. Любой клик или Esc её прерывает.'],
+  ['nudge', 'Подсказка мелом', 'Если секунд 6 ничего не делать, мелом рисуется стрелка к тому, что ещё не открыто. Не больше трёх за визит.'],
   ['egg', 'Пасхалка', 'Набери 2022 на клавиатуре или тапни пять раз по логотипу.'],
 ]
 const NOTE_KEYS = NOTES_DESK.map(n => n[0])
@@ -1011,14 +1093,15 @@ const SITES = (() => {
     shot('v2'),
     // June 2026 · the Next.js site, cut along its real components
     `<div class="pg slices"><div class="stk">${SL.map(([n, y, h]) => `<div class="sl" data-c="${n.replace(/</g, '&lt;').replace(/>/g, '&gt;')}" style="--y0:${y};--h:${h}"></div>`).join('')}</div></div>`,
-    // now · the atelier's own front page
-    `<div class="pg">
-      <header class="f-top"><span class="f-mark">Atelier <i>Khimich</i></span><nav><a href="#stage">Index</a><a href="#stage">Fitcheck</a><a href="#stage">Work</a><a href="#stage">Contact</a></nav></header>
-      <h1 class="f-name"><span>Mykhailo</span><span><em>Khimich</em></span></h1>
-      <figure class="f-ph"><img class="bu" src="portrait.webp" alt="" draggable="false"><figcaption>Fig. 1 — the author, Rapperswil, 2026</figcaption></figure>
-      <p class="f-intro">Fullstack developer and founder. I build simple, focused, effective things — right now <a href="#stage">Fitcheck</a>, an AI stylist for the clothes you already own.</p>
-      <ol class="f-idx"><li><span>Fitcheck</span><i></i><span>2026</span></li>${P.map(p => `<li><span>${p.name}</span><i></i><span>${p.year}</span></li>`).join('')}</ol>
-      <footer class="f-foot"><a href="#stage">Write me →</a><span>mykhailo.khimich@icloud.com</span><span>47.23° N · 8.82° E</span></footer></div>`,
+    // now · the cover of the simple version: the story ends where the magazine starts
+    `<div class="pg cov">
+      <div class="c-iss"><span>Issue 01 · December 2026</span><span class="hs">The Developer Issue</span><span class="hs">Rapperswil-Jona</span></div>
+      <div class="c-mast" aria-hidden="true">KHIMICH</div>
+      <img class="c-ph bu" src="portrait.webp" alt="" draggable="false">
+      <div class="c-l"><span class="c-wx">Rapperswil-Jona · today 8° · partly cloudy</span><b>The app with <i>400k</i> lines</b><span>Fitcheck, an AI stylist built from your own closet. Page 04.</span></div>
+      <div class="c-m">Mykhailo Khimich, fullstack developer &amp; founder</div>
+      <div class="c-r"><b>From a Python course <i>to founder</i></b><span>The whole journey as a git log. Page 22.</span><span class="c-bc"><svg viewBox="0 0 120 46" aria-hidden="true">${Array.from({ length: 34 }, (_, k) => `<rect x="${k * 3.5}" y="0" width="${[1, 2, 1, 1.5, 2.5][k % 5]}" height="${k % 7 === 0 ? 46 : 40}" fill="#EDE6D8"/>`).join('')}</svg><span>Available<br>for work</span></span></div>
+    </div>`,
   ]
   sh.insertAdjacentHTML('afterbegin', pages.map((h, n) => `<div class="site e${n}${n === 0 ? ' vis' : ''}"${n ? ' aria-hidden="true"' : ''}>${chrome(n)}${h}</div>`).join(''))
   const all = [...sh.querySelectorAll('.site')]
@@ -1189,8 +1272,8 @@ function setLive(b) {
   b ? showNote(NOTES_DESK, 0) : showNote(NOTES_EVO, noteEvo)
   if (!b && document.activeElement && document.activeElement.closest && document.activeElement.closest('#world')) document.activeElement.blur()
   drags.forEach(d => b ? d.enable() : d.disable())
-  if (!b) { camStop(); closePanel(true); scOn && toggleScissors(false); $('#cur') && $('#cur').classList.remove('big') }
-  else { miniItems(); typeLatest(); shadowDirty = true; setTimeout(hints, 900); setNav('overview'); loupeWake() }
+  if (!b) { camStop(); typeof endTour === 'function' && endTour(); closePanel(true); scOn && toggleScissors(false); $('#cur') && $('#cur').classList.remove('big') }
+  else { miniItems(); typeLatest(); shadowDirty = true; setTimeout(hints, 900); setNav('overview'); loupeWake(); idleReset() }
 }
 let noteSet = null, noteI = -1, noteEvo = 0
 function showNote(set, i) {
@@ -1265,7 +1348,7 @@ const PANELS = {
     ${spec([['Email', '<a href="mailto:mykhailo.khimich@icloud.com">mykhailo.khimich@icloud.com</a>'], ['LinkedIn', '<a href="https://www.linkedin.com/in/mykhailo-khimich/" target="_blank" rel="noopener">in/mykhailo-khimich</a>'], ['GitHub', '<a href="https://github.com/1curafu" target="_blank" rel="noopener">github.com/1curafu</a>'], [T.contact.based, T.contact.basedV]])}
     <form class="letter" id="cform"><label>${T.contact.name}<input name="n" autocomplete="name"></label><label>${T.contact.mail}<input name="e" type="email" autocomplete="email"></label><label>${T.contact.msg}<textarea name="m" rows="4"></textarea></label><button class="act" type="submit" style="justify-self:start">${T.contact.send}<span aria-hidden="true">→</span></button><p id="fmsg" role="status" class="meta"></p></form>`,
   sheet: () => `<h2>${T.sheet.h}</h2><p>${T.sheet.p}</p>
-    ${spec(ERAS.map((e, i) => [i === 0 ? '2022' : i === 4 ? T.ruler[4] : T.mo[i] + ' 202' + e.y, T.eras[i][0]]))}${acts([actb(T.sheet.again, 'id="replay"', '↺')])}`,
+    ${spec(ERAS.map((e, i) => [i === 0 ? '2022' : i === 4 ? T.ruler[4] : T.mo[i] + ' 202' + e.y, T.eras[i][0]]))}${acts([actb(T.sheet.open, 'data-simple', '→'), actb(T.sheet.again, 'id="replay"', '↺')])}`,
 }
 let pOpen = null, pState = 'half'
 const sheetY = s => s === 'full' ? 0 : Math.round(panel.offsetHeight * .45)
@@ -1298,6 +1381,7 @@ $('#pclose').addEventListener('click', () => closePanel())
 panel.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (g) return go(g.dataset.go)
   if (e.target.closest('[data-plain]')) return openPlain()
+  if (e.target.closest('[data-simple]')) return openSimple()
   if (e.target.closest('[data-pdf]')) return downloadPDF()
 })
 // on a phone the panel is a bottom sheet: drag the top to make it taller, or flick it away
@@ -1332,7 +1416,7 @@ const camFor = (ids, full) => {
   c.x = area.x + area.w / 2 - (r.x + r.w / 2) * c.s; c.y = area.y + area.h / 2 - (r.y + r.h / 2) * c.s; return c
 }
 function go(key) {
-  eraseHints(); setNav(key); noteFor(key)
+  eraseHints(); setNav(key); noteFor(key); visit(key)
   $('#lpName').textContent = T.nav[key] || T.nav.overview
   if (key === 'overview') { closePanel(); flyTo(clampCam(camDesk())); return }
   if (key === 'scissors') { toggleScissors(); return }
@@ -1842,7 +1926,7 @@ function setLang(l, quiet) {
   LANG = l; T = I18N[l]
   try { localStorage.setItem('atelier-lang', l) } catch (e) {}
   document.documentElement.lang = l === 'ua' ? 'uk' : l
-  $$('#lng button').forEach(b => { const a = b.dataset.l === l; b.classList.toggle('on', a); b.setAttribute('aria-pressed', String(a)) })
+  $$('#lng button').forEach(b => { const a = b.dataset.l === l; b.classList.toggle('on', a); b.setAttribute('aria-checked', String(a)) }); $('#lmCur').textContent = l.toUpperCase()
   $('#ttl .k').textContent = T.ttl.k; $('#tl1').textContent = T.ttl.l1; $('#tl2a').textContent = T.ttl.l2; $('#ttl .ugly').textContent = T.ttl.ugly; $('#ttl .sub').textContent = T.ttl.sub
   $('#shint').textContent = T.ttl.hint; $('#hud > .k').textContent = T.ttl.hud
   $$('#ruler li').forEach((li, i) => li.textContent = T.ruler[i])
@@ -1865,10 +1949,33 @@ function setLang(l, quiet) {
   // whatever is open is redrawn in the new language
   if (pOpen) { const k = pOpen; pbody.innerHTML = PANELS[k](); $('#pno').innerHTML = `<i>No. ${PNO[k][0]}</i><span>${PNO[k][1]}</span>`; wirePanel() }
   if (pjI >= 0) { pjsc.innerHTML = pjHTML(pjI) }
-  navFix()
+  navFix(); tourLang()
   if (!quiet) { snd.thud(.2); noteFor('lang') }
 }
-$$('#lng button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.l)))
+// the menu unfolds like a paper tag pinned under the header
+const lmBtn = $('#lmBtn'), lmCard = $('#lng'); let lmOpen = false
+function lmToggle(on = !lmOpen, focus) {
+  if (on === lmOpen) return; lmOpen = on; lmBtn.setAttribute('aria-expanded', String(on))
+  if (on) {
+    lmCard.hidden = false; document.body.classList.add('lm-open'); snd.touch(.4)
+    hasG && !reduce && gsap.fromTo(lmCard, { opacity: 0, y: -10, rotation: -4, scaleY: .7 }, { opacity: 1, y: 0, rotation: -1.2, scaleY: 1, duration: .45, ease: 'back.out(1.6)' })
+    const cur = lmCard.querySelector('.on') || lmCard.querySelector('button'); setTimeout(() => cur.focus({ preventScroll: true, focusVisible: focus === 'key' }), 30)
+  } else {
+    const done = () => { lmCard.hidden = true; document.body.classList.remove('lm-open') }
+    hasG && !reduce ? gsap.to(lmCard, { opacity: 0, y: -8, rotation: -3, duration: .2, ease: 'power2.in', onComplete: done }) : done()
+    focus && lmBtn.focus({ preventScroll: true, focusVisible: focus === 'key' })
+  }
+}
+lmBtn.addEventListener('click', e => { e.stopPropagation(); lmToggle(undefined, e.detail === 0 ? 'key' : 'pointer') })
+$$('#lng button').forEach(b => b.addEventListener('click', e => { setLang(b.dataset.l); lmToggle(false, e.detail === 0 ? 'key' : 'pointer') }))
+document.addEventListener('pointerdown', e => { if (lmOpen && !e.target.closest('#lmenu')) lmToggle(false) })
+lmCard.addEventListener('keydown', e => {
+  const items = $$('#lng button'), i = items.indexOf(document.activeElement)
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus() }
+  else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); items[e.key === 'Home' ? 0 : items.length - 1].focus() }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); lmToggle(false, 'key') }
+  else if (e.key === 'Tab') lmToggle(false)
+})
 
 $('#plBack').addEventListener('click', closePlain)
 $('#plPdf').addEventListener('click', downloadPDF)
@@ -2009,7 +2116,7 @@ function hints() {
   try { if (localStorage.getItem('atelier-hints')) return } catch (e) {}
   if (hintsOn || $('#chalk')) return; hintsOn = true
   const H = [
-    { d: 'M1392 452 C 1470 488, 1620 490, 1702 446 M1676 432 l27 14 -25 16 M1418 434 l-27 17 28 12', t: T.hints[0], x: 1430, y: 418 },
+    { d: 'M1392 452 C 1470 488, 1620 490, 1702 446 M1676 432 l27 14 -25 16 M1418 434 l-27 17 28 12', t: small() ? GD().phone[0] : T.hints[0], t2: small() ? GD().phone[1] : '', x: small() ? 1360 : 1430, y: 418 },
     { d: 'M2700 1380 C 2690 1420, 2650 1440, 2598 1452 M2622 1432 l-26 20 30 6', t: T.hints[1], t2: T.hints[2], x: 2640, y: 1316 },
     { d: 'M1918 1918 C 1898 1940, 1872 1946, 1850 1940 M1872 1924 l-23 15 24 10', t: T.hints[3], x: 1926, y: 1908 },
   ]
@@ -2089,7 +2196,7 @@ function setNav(key, force) {
 
 // ---------- keyboard: Esc closes, arrows pan, + and − zoom, 0 shows the whole desk
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (simpleOpen) return closeSimple(); if (plainOpen) return closePlain(); if (pjI >= 0) return closeProject(); if (pOpen) return closePanel(); if (scOn) return toggleScissors(false); return }
+  if (e.key === 'Escape') { if (lmOpen) return lmToggle(false, 'key'); if (simpleOpen) return closeSimple(); if (plainOpen) return closePlain(); if (pjI >= 0) return closeProject(); if (pOpen) return closePanel(); if (scOn) return toggleScissors(false); return }
   const t = e.target
   if (t.matches && t.matches('input, textarea, select')) return
   if (plainOpen || simpleOpen) return
@@ -2113,6 +2220,84 @@ const deepLink = () => { const m = location.hash.match(/^#\/work\/(\w+)/); retur
 const navFix = () => { const on = $('#dnav button.on'); on && setNav(on.dataset.go, true) }
 fontsReady.then(navFix); addEventListener('resize', navFix)
 setLang(LANG, true)
+
+
+// ---------- guidance: what to do next, without notes on the screen
+var GUIDE = {
+  en: { tag: 'Show me around', skip: 'Skip', phone: ['one finger to move,', 'pinch to zoom'], tour: ['Fitcheck: my own startup, an AI stylist for the clothes you already own.', 'Three projects. Each polaroid opens its own page.', 'The printer prints my CV. Download the PDF, or print it for your company.', 'And the envelope: write me, I usually reply within a day.'],
+    nudge: { fc: 'my startup is here', work: 'three projects, open one', cv: 'my CV prints here', contact: 'write me a letter', skills: 'touch the fabric', ask: 'ask me anything' } },
+  de: { tag: 'Zeig mir den Tisch', skip: 'Überspringen', phone: ['ein Finger zum Bewegen,', 'zwei zum Zoomen'], tour: ['Fitcheck: mein eigenes Startup, ein KI-Stylist für die Kleider, die du schon hast.', 'Drei Projekte. Jedes Polaroid öffnet eine eigene Seite.', 'Der Drucker druckt mein CV. Als PDF laden oder für deine Firma drucken.', 'Und der Umschlag: schreib mir, ich antworte meist innerhalb eines Tages.'],
+    nudge: { fc: 'hier ist mein Startup', work: 'drei Projekte, öffne eins', cv: 'hier kommt mein CV raus', contact: 'schreib mir einen Brief', skills: 'fass den Stoff an', ask: 'frag mich was' } },
+  ru: { tag: 'Показать стол', skip: 'Пропустить', phone: ['одним пальцем тащи,', 'двумя приближай'], tour: ['Fitcheck: мой собственный стартап, ИИ-стилист для вещей, которые у тебя уже есть.', 'Три проекта. Каждый полароид открывает свою страницу.', 'Принтер печатает моё CV. Скачай PDF или напечатай под свою компанию.', 'И конверт: напиши мне, обычно отвечаю в течение дня.'],
+    nudge: { fc: 'здесь мой стартап', work: 'три проекта, открой любой', cv: 'здесь печатается CV', contact: 'напиши мне письмо', skills: 'потрогай ткань', ask: 'спроси что угодно' } },
+  ua: { tag: 'Показати стіл', skip: 'Пропустити', phone: ['одним пальцем тягни,', 'двома наближай'], tour: ['Fitcheck: мій власний стартап, ШІ-стиліст для речей, які в тебе вже є.', 'Три проєкти. Кожен полароїд відкриває свою сторінку.', 'Принтер друкує моє CV. Завантаж PDF або надрукуй під свою компанію.', 'І конверт: напиши мені, зазвичай відповідаю протягом дня.'],
+    nudge: { fc: 'тут мій стартап', work: 'три проєкти, відкрий будь-який', cv: 'тут друкується CV', contact: 'напиши мені листа', skills: 'торкнись тканини', ask: 'запитай будь-що' } },
+}
+const GD = () => GUIDE[LANG] || GUIDE.en
+const visited = new Set()
+function visit(key) { visited.add(/^p\d$/.test(key) ? 'work' : key === 'oldcv' || key === 'scissors' ? key : key) }
+// a chalk arrow to something not opened yet, after six quiet seconds, at most three a visit
+const nudgeSvg = $('#nudge'); let idleT = 0, nudges = 0, nudgeOn = false
+const NUDGE_ORDER = ['fc', 'work', 'cv', 'contact', 'skills', 'ask']
+function busy() { return !live || pOpen || pjI >= 0 || plainOpen || simpleOpen || scOn || tourOn || flying || hintsOn }
+function idleReset() {
+  clearTimeout(idleT); if (nudgeOn) nudgeOff()
+  if (nudges >= 3) return
+  idleT = setTimeout(() => { if (busy()) return idleReset(); const k = NUDGE_ORDER.find(k => !visited.has(k)); k && nudgeTo(k) }, 6000)
+}
+function nudgeTo(key) {
+  const r = rectOf(GROUPS[key]), sx = cam.x + (r.x + r.w / 2) * cam.s, sy = cam.y + (r.y + r.h * .2) * cam.s
+  const m = 70, tx = Math.max(m, Math.min(vw - m, sx)), ty = Math.max(90, Math.min(vh - 120, sy))
+  // the arrow starts a little away from the target, towards the middle of the screen
+  const dx = vw / 2 - tx, dy = vh / 2 - ty, d = Math.hypot(dx, dy) || 1, len = Math.min(150, d * .7)
+  const x0 = tx + dx / d * len, y0 = ty + dy / d * len, mx = (x0 + tx) / 2 - dy / d * 30, my = (y0 + ty) / 2 + dx / d * 30
+  const ang = Math.atan2(ty - my, tx - mx), hx = tx - Math.cos(ang) * 6, hy = ty - Math.sin(ang) * 6
+  const wing = s => `${hx - Math.cos(ang + s) * 20},${hy - Math.sin(ang + s) * 20}`
+  const label = GD().nudge[key], left = x0 > vw * .6
+  nudgeSvg.setAttribute('viewBox', `0 0 ${vw} ${vh}`)
+  nudgeSvg.innerHTML = `<path pathLength="1" d="M${x0},${y0} Q${mx},${my} ${hx},${hy} M${wing(.5)} L${hx},${hy} L${wing(-.5)}"/><text x="${x0 + (left ? -10 : 10)}" y="${y0 + (dy > 0 ? 34 : -16)}" text-anchor="${left ? 'end' : 'start'}">${esc(label)}</text>`
+  nudges++; nudgeOn = true; snd.chalk()
+  if (!hasG || reduce) { nudgeSvg.classList.add('on'); return }
+  gsap.set(nudgeSvg, { opacity: 1 }); nudgeSvg.classList.add('on')
+  gsap.fromTo('#nudge path', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .9, ease: 'power2.inOut' })
+  gsap.fromTo('#nudge text', { opacity: 0, x: -8 }, { opacity: .9, x: 0, duration: .6, delay: .5, ease: EASE.out })
+  noteFor('nudge')
+}
+function nudgeOff() { nudgeOn = false; if (!hasG || reduce) { nudgeSvg.classList.remove('on'); return } gsap.to(nudgeSvg, { opacity: 0, duration: .4, onComplete: () => { nudgeSvg.classList.remove('on'); nudgeSvg.innerHTML = '' } }) }
+let lastMove = 0
+;['pointerdown', 'wheel', 'keydown'].forEach(ev => addEventListener(ev, () => live && idleReset(), { passive: true }))
+addEventListener('pointermove', () => { const n = performance.now(); if (live && n - lastMove > 400) { lastMove = n; idleReset() } }, { passive: true })
+
+// a forty-second tour: the camera flies to four places, one line each
+const tourTag = $('#tourTag'), tourCap = $('#tourCap'); let tourOn = false, tourTl = null
+const TOUR = ['fc', 'work', 'cv', 'contact']
+function tour() {
+  if (tourOn) return endTour(); tourOn = true; eraseHints(); closePanel(true); nudgeOff(); noteFor('tour')
+  tourCap.hidden = false; $('#tcSkip').firstChild.textContent = GD().skip
+  let i = -1
+  const step = () => {
+    i++; if (i >= TOUR.length || !tourOn) return endTour(true)
+    const k = TOUR[i]; visit(k); setNav(k); flyTo(camFor(GROUPS[k], true), 1.6)
+    $('#tcN').textContent = `${i + 1} / ${TOUR.length}`; $('#tcT').textContent = GD().tour[i]; snd.touch(.3)
+    if (hasG && !reduce) { gsap.fromTo('#tcT', { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .5, delay: .9, ease: EASE.out }); tourTl = gsap.fromTo('#tcBar', { scaleX: 0 }, { scaleX: 1, duration: 7.5, ease: 'none', onComplete: step }) }
+    else tourTl = { kill: () => clearTimeout(to) }, to = setTimeout(step, 7500)
+  }
+  let to = 0
+  if (hasG && !reduce) gsap.fromTo(tourCap, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: EASE.out })
+  step()
+}
+function endTour(done) {
+  if (!tourOn) return; tourOn = false; tourTl && tourTl.kill()
+  const hide = () => { tourCap.hidden = true }
+  hasG && !reduce ? gsap.to(tourCap, { y: 30, opacity: 0, duration: .35, ease: 'power2.in', onComplete: hide }) : hide()
+  if (done) go('overview')
+}
+tourTag.addEventListener('click', tour)
+$('#tcSkip').addEventListener('click', () => endTour(true))
+stage.addEventListener('pointerdown', () => tourOn && endTour(), { passive: true })
+addEventListener('keydown', e => { if (tourOn && e.key === 'Escape') { e.stopImmediatePropagation(); endTour(true) } }, true)
+function tourLang() { if (!GUIDE) return; const el = document.getElementById('tourT'); if (el) el.textContent = (GUIDE[LANG] || GUIDE.en).tag }
+tourLang()
 
 window.__atelier = { get live() { return live }, get night() { return isNight() }, lampWorld, snd, reduce }
 

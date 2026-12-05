@@ -5,8 +5,8 @@ This is the agreed design for the new site. The working mockup is in
 for example `npx serve redesign/mockups/atelier`). The simple version is
 [`mockups/atelier/boring.html`](mockups/atelier/boring.html).
 
-Where this file and the mockup differ, this file wins: it already includes the feedback
-from 5 December 2026 that the mockup does not have yet (see "Open fixes" at the end).
+Where this file and the mockup differ, this file wins. The mockup is v11: it already has
+the fixes from the feedback of 5 December 2026 (section 11) and the guidance (section 12).
 
 ## 1. Idea
 
@@ -161,13 +161,33 @@ the site or in the public PDF.
 - Images: AVIF/WebP via `next/image`, blur-up placeholders.
 - Targets: LCP under 2.5 s on 4G, no layout shift, 60 fps while dragging on a mid phone.
 
-## 11. Open fixes (feedback of 5 December 2026, not yet in the mockup)
+## 11. Fixes of 5 December 2026 (done in mockup v11)
 
-1. Simple version overlay: the lamp cord shows over it, and the cursor disappears (the
-   atelier hides its needle and the magazine has its own dot). Hide the cord, keep one
-   cursor.
-2. The 2026 era page should be the magazine cover (section 1).
-3. Replace every pill and chip with the thread style (section 2.1), on both versions.
-4. Language switch becomes the paper menu (section 2.2).
-5. Hangers on the rail shake too much (section 8).
-6. Full bug pass over both versions.
+1. Simple version overlay: lamp, cord, notes and slips are hidden while it is open
+   (`body.sm-open`), and the magazine uses the same needle cursor as the atelier.
+2. The 2026 era page is the magazine cover (masthead KHIMICH, portrait, cover lines,
+   barcode), so the story ends where the simple version starts.
+3. Every pill and chip is replaced by the thread style (section 2.1) on both versions;
+   facts are one line with hairline separators.
+4. The language switch is the paper menu (section 2.2): full names, keyboard (arrows,
+   Home, End, Esc, Tab), focus ring only for keyboard use, sits above the notes tab.
+5. Hangers: damping `v += -a*0.03; v *= 0.9`, angle clamped to ±0.07 rad, push force
+   clamped to ±0.004. No magnetic buttons on the rail.
+6. Bug pass: language menu layering on phones, magazine header gets a solid band so titles
+   do not show through it, no console errors on desktop or phone, PDF checked.
+
+## 12. Guidance for visitors
+
+Plain hints, never a modal. All texts in the four languages.
+
+- **First visit:** chalk hints on the desk (drag, zoom, click), as before. They go away on
+  the first interaction.
+- **Idle nudge:** after 6 s without input on the desk, a chalk arrow and a short line point
+  to the nearest place the visitor has not opened yet (Fitcheck first). At most 3 times per
+  visit, never while something is open, dragging or flying.
+- **Show me around:** a 30-second tour of 4 stops (Fitcheck, projects, printer, envelope),
+  7.5 s each, with a caption card (step number, text, Skip, progress bar). Any input or
+  Esc ends it.
+- **Phone:** one chalk line under the desk ("one finger to move, pinch to zoom"),
+  shown once.
+- The review notes in the mockup are for Mykhailo only and are not part of the site.

@@ -84,9 +84,9 @@ reset to the branch, so nothing is lost and the new work starts clean.
 
 ## Checklist
 
-- [x] Mockup v10 published and saved in `redesign/mockups/atelier`
+- [x] Mockup v10, then v11, published and saved in `redesign/mockups/atelier`
 - [x] Spec, content and plan written
-- [ ] Mockup fixes from 5 Dec (SPEC 11) applied to the mockup
+- [x] Mockup fixes from 5 Dec (SPEC 11) and guidance (SPEC 12) in mockup v11
 - [ ] Phase 1 Foundation
 - [ ] Phase 2 Simple version
 - [ ] Phase 3 Plain CV and PDF
