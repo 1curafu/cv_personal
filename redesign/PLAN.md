@@ -185,6 +185,64 @@ reset to the branch, so nothing is lost and the new work starts clean.
 - Checks: `tsc`, `eslint`, `jest` (75 tests), `next build`; Playwright runs of the story on
   desktop and phone, in four languages, reduced motion, language switch mid-story.
 
+## Handoff (5 Dec 2026, end of phase 5): what to do next, in order
+
+State: phases 1 to 5 are done and pushed (last commit 2f5eae6). Everything below is open.
+Read this section, then the phase notes above, then SPEC.md for each feature. The mockup in
+`redesign/mockups/atelier` has a working version of every feature below: port from it,
+the same way phases 2, 4 and 5 did.
+
+Before you start:
+- `cd cv-website-next && npm ci`, then `npx next dev`. Checks: `npx tsc --noEmit`,
+  `npx eslint .`, `npx jest`, `npx next build`. Kill an old `next start` before a new one,
+  or the stale server serves 500s for the new chunks.
+- Rules: the repo is public. Never put address, phone, birth date, nationality or the
+  references' contacts on the site or in the PDF. No domain anywhere until Mykhailo names
+  one he bought. Every text in all four dictionaries (`en` is the reference shape; the
+  test fails on a missing key). No purple, no pills, no chips, no bento.
+- Desk gotchas: mutate the camera with `Object.assign(cam.current, …)`, never replace it
+  (the story timeline holds the object). Input handlers return early unless
+  `live.current`. `desk.css` is generated from the mockup; add new rules only in the
+  hand-made part at its end.
+
+Phase 6, interactions (`components/desk/`, SPEC sections on each):
+1. Drag and throw items: GSAP Draggable on `.item` (not the sheet), inertia on release,
+   keep inside the world, z-order on pick-up. A click without movement still opens.
+2. Printer: the CV item prints a sheet (paper slides out), then offers the PDF
+   (`useCvPdf`). Reuse `PdfButton`.
+3. Scissors and the old CV: scissors follow the dashed line and cut the old CV
+   (`ITEMS` already holds both as decor; `SCISSORS` art in `art.ts`).
+4. Lamp cord: pull to switch theme with a circular reveal from the lamp (also do the
+   circle reveal for the header theme button, everywhere).
+5. Guidance: chalk hints, idle nudge after ~8 s, "Show me around" tour, phone chalk hint
+   (SPEC 12).
+6. Needle cursor details over the desk (labels already work via `data-cur-label`).
+7. Easter egg: typing "2022" brings back the 2022 page.
+8. Three.js cloth swatches, `next/dynamic`, render on demand, DOM fallback stays.
+9. Sounds: CC0 samples (mockup `snd/`) into `public/snd`, `lib/sound.ts`, off by
+   default with a toggle; respect reduced motion.
+
+Phase 7, AI and live data (`app/api/`):
+1. `/api/ask`: Claude API with `@anthropic-ai/sdk`, the facts of `content/cv.ts` and the
+   dictionary as the only context, short answers, rate limit per IP, key
+   `ANTHROPIC_API_KEY` in Vercel env. The Ask form already posts `{question, lang}`.
+2. `/api/tailor`: company + job text in, a `Tailored` note out (`content/cvDoc.ts` takes it);
+   UI "print for a company" on the CV panel and `/[lang]/cv`.
+3. `/api/commit`: latest commit of the repo from the GitHub API, cached 10 min, shown on
+   the Pattern item (no "live" pill: a plain line).
+4. Contact form: `/api/contact` (Resend) needs `RESEND_API_KEY` and `MAIL_TO` on Vercel.
+
+Phase 8, polish and full audit (asked for by Mykhailo, do not skip): see the phase list
+above. Also fix the dev-only "script tag" warning from `next-themes`, add OG images per
+language, sitemap and robots, Lighthouse on both versions, 60 fps drag, and write the
+findings into this file.
+
+Phase 9: Vercel preview link, Playwright e2e in `e2e/` (story, desk, panels, project page,
+PDF, language switch, simple version, reduced motion), PR to `main` for Mykhailo's review.
+
+Open questions for Mykhailo: Swift level 3 and Kotlin level 2 (guessed), the domain (if
+bought), the original CV photo if the PDF needs a sharper one.
+
 ## Checklist
 
 - [x] Mockup v10, then v11, published and saved in `redesign/mockups/atelier`
