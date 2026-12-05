@@ -84,7 +84,7 @@ the mockup) and the URL changes to `/de`, `/ru`, `/ua`.
   interpolated in log space (`exp(lerp(ln s0, ln s1, t))`), and `x = vw/2 - wx*s`,
   `y = vh/2 - wy*s`. A long trip may lift the camera a little: scale × `(1 − lift·sin(πt))`,
   lift at most 0.12. Duration about 0.55 to 1.1 s, longer for longer trips. See `flyTo`
-  in the mockup.
+  in the mockup and `flight()` in `cv-website-next/lib/camera.ts` (tested).
 - `prefers-reduced-motion`: no story, the desk appears directly, no physics, no shaking.
 
 ## 4. Desk objects and what they open
