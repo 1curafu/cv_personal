@@ -198,7 +198,7 @@ Before you start:
   or the stale server serves 500s for the new chunks.
 - Rules: the repo is public. Never put address, phone, birth date, nationality or the
   references' contacts on the site or in the PDF. No domain anywhere until Mykhailo names
-  one he bought. Every text in all four dictionaries (`en` is the reference shape; the
+  one that was bought. Every text in all four dictionaries (`en` is the reference shape; the
   test fails on a missing key). No purple, no pills, no chips, no bento.
 - Desk gotchas: mutate the camera with `Object.assign(cam.current, …)`, never replace it
   (the story timeline holds the object). Input handlers return early unless
