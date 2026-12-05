@@ -38,3 +38,30 @@ export function flight(a: Cam, b: Cam, view: { w: number; h: number }): Flight {
   }
   return { at, duration }
 }
+
+export type Rect = { x: number; y: number; w: number; h: number }
+
+/** The camera that shows rectangle `r` (desk pixels) centred in screen area `a`, filling a share `f` of it. */
+export function fit(r: Rect, a: Rect, f = 1): Cam {
+  const s = Math.min((a.w * f) / r.w, (a.h * f) / r.h)
+  return { s, x: a.x + a.w / 2 - (r.x + r.w / 2) * s, y: a.y + a.h / 2 - (r.y + r.h / 2) * s }
+}
+
+/**
+ * Keeps the desk on screen: at most `pad` px of empty floor shows past an edge, and a desk
+ * smaller than the screen is centred.
+ */
+export function clamp(c: Cam, view: { w: number; h: number }, world: { w: number; h: number }, pad = 140): Cam {
+  const ws = world.w * c.s
+  const hs = world.h * c.s
+  const x = ws + pad * 2 < view.w ? (view.w - ws) / 2 : Math.min(pad, Math.max(view.w - ws - pad, c.x))
+  const y = hs + pad * 2 < view.h ? (view.h - hs) / 2 : Math.min(pad, Math.max(view.h - hs - pad, c.y))
+  return { s: c.s, x, y }
+}
+
+/** Zoom to scale `s` keeping the desk point under screen point (sx, sy) where it is. */
+export function zoomAround(c: Cam, sx: number, sy: number, s: number): Cam {
+  const wx = (sx - c.x) / c.s
+  const wy = (sy - c.y) / c.s
+  return { s, x: sx - wx * s, y: sy - wy * s }
+}

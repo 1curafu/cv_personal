@@ -620,6 +620,31 @@ const en = {
       "title": "CV"
     }
   },
+  "desk": {
+    "label": "The atelier desk",
+    "sections": "Desk sections",
+    "zoom": "zoom",
+    "zin": "Zoom in",
+    "zout": "Zoom out",
+    "openX": "Open",
+    "me": "me, 2026",
+    "cut": "✂  cut along the line",
+    "printer": "PRINT CV",
+    "oldcv": [
+      "CURRICULUM VITAE",
+      "Mykhailo Khimich · CV_final_v3_REAL.doc",
+      "<b>Objective:</b> To obtain a challenging position in a dynamic company where I can utilize my skills.",
+      "<b>Skills:</b> Microsoft Word, Internet, team player, hard-working, motivated.",
+      "<b>Hobbies:</b> computers, travelling, reading.",
+      "<b>References:</b> available upon request.",
+      "OLD"
+    ],
+    "sheet": "This page grew up on the desk. Open the simple version",
+    "askWait": "Thinking…",
+    "askFail": "The atelier could not answer right now. Try again in a minute, or write me directly.",
+    "plainCv": "Plain CV",
+    "lang": "Language"
+  },
   "ui": {
     "skip": "Skip to the simple version",
     "lightsOff": "Turn the lights off",

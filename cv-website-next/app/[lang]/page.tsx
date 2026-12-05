@@ -1,18 +1,45 @@
 import { notFound } from 'next/navigation'
 import Header from '@/components/site/Header'
 import TitleCard from '@/components/story/TitleCard'
+import Desk from '@/components/desk/Desk'
+import DeskItems from '@/components/desk/DeskItems'
+import SheetCover from '@/components/desk/SheetCover'
+import { renderPanels } from '@/components/desk/panels'
+import { plain } from '@/components/ui/Rich'
+import { projects } from '@/content/cv'
 import { getDictionary, isLocale } from '@/i18n'
+import '@/components/desk/desk.css'
 
-/** The atelier. Phase 1: header and the title card; the story and the desk come next. */
+/** The atelier: the title card, then the desk. Phase 5 puts the growing story between them. */
 export default async function Page({ params }: PageProps<'/[lang]'>) {
   const { lang } = await params
   if (!isLocale(lang)) notFound()
   const t = await getDictionary(lang)
+  const pno = Object.fromEntries(Object.entries(t.pno).map(([k, v]) => [k, plain(v)])) as typeof t.pno
   return (
     <>
       <Header lang={lang} t={t} />
       <main>
         <TitleCard t={t} />
+        <Desk
+          lang={lang}
+          slugs={projects.map(p => p.slug)}
+          labels={{
+            label: t.desk.label,
+            sections: t.desk.sections,
+            zoom: t.desk.zoom,
+            zin: t.desk.zin,
+            zout: t.desk.zout,
+            drag: t.cur.drag,
+            page: t.cur.page,
+            close: t.close,
+            nav: t.nav,
+            pno,
+          }}
+          items={<DeskItems t={t} />}
+          sheet={<SheetCover t={t} />}
+          panels={renderPanels(t, lang)}
+        />
       </main>
     </>
   )

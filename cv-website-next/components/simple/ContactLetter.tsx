@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
+import ThreadLink from '@/components/ui/ThreadLink'
 
 type Labels = {
   dear: string
@@ -14,8 +15,11 @@ type Labels = {
   error: string
 }
 
-/** "Dear editor": the contact form, sent through /api/contact (Resend). */
-export default function ContactLetter({ labels }: { labels: Labels }) {
+/**
+ * "Dear editor": the contact form, sent through /api/contact (Resend). The magazine shows it
+ * as a letter; on the desk (`desk`) it sits on the tracing-paper panel with a thread button.
+ */
+export default function ContactLetter({ labels, desk }: { labels: Labels; desk?: boolean }) {
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
 
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -43,10 +47,12 @@ export default function ContactLetter({ labels }: { labels: Labels }) {
   }
 
   return (
-    <form className="form" onSubmit={submit}>
-      <p className="k" style={{ margin: 0 }}>
-        {labels.dear}
-      </p>
+    <form className={desk ? 'letter' : 'form'} onSubmit={submit}>
+      {!desk && (
+        <p className="k" style={{ margin: 0 }}>
+          {labels.dear}
+        </p>
+      )}
       <label>
         {labels.name}
         <input name="name" autoComplete="name" required maxLength={120} />
@@ -59,10 +65,16 @@ export default function ContactLetter({ labels }: { labels: Labels }) {
         {labels.msg}
         <textarea name="message" rows={4} required maxLength={5000} />
       </label>
-      <button className="btn" type="submit" disabled={state === 'sending'}>
-        {state === 'sending' ? labels.sending : labels.send} <span aria-hidden="true">↵</span>
-      </button>
-      <p role="status" style={{ margin: 0, fontWeight: 700 }}>
+      {desk ? (
+        <ThreadLink type="submit" disabled={state === 'sending'} className="justify-self-start">
+          {state === 'sending' ? labels.sending : labels.send}
+        </ThreadLink>
+      ) : (
+        <button className="btn" type="submit" disabled={state === 'sending'}>
+          {state === 'sending' ? labels.sending : labels.send} <span aria-hidden="true">↵</span>
+        </button>
+      )}
+      <p role="status" className={desk ? 'meta' : undefined} style={{ margin: 0, fontWeight: 700 }}>
         {state === 'sent' ? labels.sent : state === 'error' ? labels.error : ''}
       </p>
     </form>

@@ -140,6 +140,25 @@ reset to the branch, so nothing is lost and the new work starts clean.
 - No domain on the CV or in the PDF until Mykhailo buys one (asked 5 Dec; suggested
   khimich.dev, khimich.ch or mykhailokhimich.com). Add it to metadata, PDF and links then.
 
+## Phase 4 notes (done 5 Dec 2026)
+
+- `/[lang]` is the title card, then the desk (`components/desk/`). Items are rendered on the
+  server (`DeskItems.tsx`, positions in `layout.ts`), the camera in `Desk.tsx` (client),
+  panels in `panels.tsx` (server) shown on `Panel.tsx`. Styles: `desk.css`, generated from
+  the mockup by a script and scoped to `.desk`; hand additions at its end.
+- Camera: drag with momentum, wheel pans, ctrl+wheel and pinch zoom, arrows, `+` `−` `0`,
+  straight flights (`lib/camera.ts`: `flight`, `fit`, `clamp`, `zoomAround`, tested).
+  The page scrolls to the desk and back up from its top edge; on phones a swipe pans the
+  desk only once it fills the screen.
+- Tape nav and loupe follow the camera while dragging; minimap click flies there.
+- Panels: tracing paper on a clip (desktop), bottom sheet with drag and flick (phone),
+  focus trap, Esc, focus returns to the object. Polaroids and the Work list fly, then open
+  `/[lang]/work/[slug]`.
+- Not yet (later phases): story and growing page (5); printer printing, scissors and old
+  CV, lamp cord, cloth, drag and throw, chalk hints, tour, sounds (6); `/api/ask` (the Ask
+  form already calls it and says plainly when it fails), tailored CV, latest commit (7).
+- The browser bar on the grown page shows the real address until a domain is bought.
+
 ## Checklist
 
 - [x] Mockup v10, then v11, published and saved in `redesign/mockups/atelier`
@@ -148,7 +167,7 @@ reset to the branch, so nothing is lost and the new work starts clean.
 - [x] Phase 1 Foundation (see notes below)
 - [x] Phase 2 Simple version (see notes below)
 - [x] Phase 3 Plain CV and PDF
-- [ ] Phase 4 Desk
+- [x] Phase 4 Desk
 - [ ] Phase 5 Story
 - [ ] Phase 6 Interactions
 - [ ] Phase 7 AI and live data

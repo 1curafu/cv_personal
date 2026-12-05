@@ -622,6 +622,31 @@ const de: Dict = {
       "title": "Lebenslauf"
     }
   },
+  "desk": {
+    "label": "Der Ateliertisch",
+    "sections": "Bereiche des Tisches",
+    "zoom": "Zoom",
+    "zin": "Hineinzoomen",
+    "zout": "Herauszoomen",
+    "openX": "Öffnen",
+    "me": "ich, 2026",
+    "cut": "✂  entlang der Linie schneiden",
+    "printer": "CV DRUCKEN",
+    "oldcv": [
+      "LEBENSLAUF",
+      "Mykhailo Khimich · CV_final_v3_ECHT.doc",
+      "<b>Ziel:</b> Eine herausfordernde Position in einem dynamischen Unternehmen, in der ich meine Fähigkeiten einsetzen kann.",
+      "<b>Kenntnisse:</b> Microsoft Word, Internet, Teamplayer, fleissig, motiviert.",
+      "<b>Hobbys:</b> Computer, Reisen, Lesen.",
+      "<b>Referenzen:</b> auf Anfrage.",
+      "ALT"
+    ],
+    "sheet": "Diese Seite ist auf dem Tisch erwachsen geworden. Die einfache Version öffnen",
+    "askWait": "Einen Moment…",
+    "askFail": "Das Atelier kann gerade nicht antworten. Versuch es in einer Minute noch einmal oder schreib mir direkt.",
+    "plainCv": "Einfacher Lebenslauf",
+    "lang": "Sprache"
+  },
   "ui": {
     "skip": "Zur einfachen Version springen",
     "lightsOff": "Licht aus",

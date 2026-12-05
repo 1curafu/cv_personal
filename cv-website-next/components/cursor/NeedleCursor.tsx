@@ -5,8 +5,11 @@ import gsap from 'gsap'
 
 export type CursorLabels = { open: string; visit: string; drag: string }
 
-/** Things the needle reacts to. `data-cur="drag"` (or any label key) overrides the guess. */
-const HOT = 'a[href], button, [data-cur], canvas, label, summary'
+/**
+ * Things the needle reacts to. `data-cur="drag"` (or any label key) overrides the guess;
+ * `data-cur-label` gives the tag's text directly (desk items name themselves).
+ */
+const HOT = 'a[href], button, [data-cur], [data-cur-label], canvas, label, summary'
 
 /**
  * The atelier cursor (SPEC 5): a sewing needle with a terracotta thread that trails
@@ -136,8 +139,10 @@ export default function NeedleCursor({ labels }: { labels: CursorLabels }) {
       const t = e.target instanceof Element ? e.target.closest(HOT) : null
       let text = ''
       if (t) {
+        const own = (t as HTMLElement).dataset.curLabel
         const want = (t as HTMLElement).dataset.cur as keyof CursorLabels | undefined
-        if (want && want in lab.current) text = lab.current[want]
+        if (own) text = own
+        else if (want && want in lab.current) text = lab.current[want]
         else if (t.matches('a[href^="http"], a[href^="mailto"]')) text = lab.current.visit
         else if (t.matches('canvas')) text = lab.current.drag
         else text = lab.current.open
