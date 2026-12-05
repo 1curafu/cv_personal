@@ -1,0 +1,98 @@
+# Implementation plan
+
+Status lives in the checklist at the bottom. Whoever continues (another account, another
+session) starts here: read [README.md](README.md), [SPEC.md](SPEC.md) and
+[CONTENT.md](CONTENT.md), open the mockup, then pick the first unchecked step.
+
+Branch: `claude/project-thread-hqs636`. Nothing is merged to `main` until Mykhailo approves.
+
+## Stack
+
+- Next.js 16 (App Router) + React 19 + TypeScript, Tailwind CSS 4 (kept, confirmed).
+- GSAP 3.15 with ScrollTrigger and Draggable (`@gsap/react` `useGSAP` for cleanup).
+- Three.js 0.187 only for the cloth swatches, loaded with `next/dynamic` when the desk is ready.
+- Fonts with `next/font/google`: Cormorant Garamond (500, 600, 700, italics) and Manrope
+  (400 to 800), latin + cyrillic. Remove Unbounded and JetBrains Mono.
+- Resend for the contact form (already in the repo, `app/api/contact`). The API key stays
+  in Vercel env vars, never in git.
+- AI (Ask the atelier, tailor the CV): a route handler calling the Claude API with the
+  official `@anthropic-ai/sdk`, the facts from `content/cv.ts` as the only context,
+  short answers, rate limit per IP, key in env vars.
+- PDF: jsPDF on the client, as in the mockup (margin column layout, A4, two pages).
+- Tests: Jest for logic, Playwright smoke tests in `e2e/` (story, desk, panels, project
+  page, PDF download, language switch, simple version, reduced motion).
+
+## Routes
+
+| Route | What |
+| --- | --- |
+| `/` | Redirects to the visitor's language (cookie, then `Accept-Language`, else `en`). |
+| `/[lang]` | The atelier: story, then the desk. `lang` is `en`, `de`, `ru` or `ua` (`<html lang="uk">` for ua). |
+| `/[lang]/work/[slug]` | Project page (vela, trails, sky). Opens over the desk with a FLIP when navigated from a polaroid; a full page when opened directly. |
+| `/[lang]/simple` | The simple version (magazine). |
+| `/[lang]/cv` | The plain typographic CV with print CSS. |
+| `/api/ask`, `/api/tailor` | AI routes. |
+| `/api/commit` | Latest commit from the GitHub API, cached for 10 minutes. |
+| `/api/contact` | Existing Resend route. |
+
+## Folder layout (new)
+
+```
+cv-website-next/
+  app/[lang]/layout.tsx, page.tsx, simple/page.tsx, cv/page.tsx, work/[slug]/page.tsx
+  app/api/ask/route.ts, tailor/route.ts, commit/route.ts, contact/route.ts
+  content/cv.ts            one source of truth (CONTENT.md)
+  i18n/en.ts de.ts ru.ts ua.ts, i18n/index.ts (dictionary + types)
+  components/ui/           ThreadLink, FeatureLink, FactsLine, IconButton, LangMenu, Tooltip, Toast
+  components/cursor/       NeedleCursor (thread physics, tag)
+  components/story/        TitleCard, EraSheet, Hud (year + month roll, ruler), Story (ScrollTrigger)
+  components/desk/         Desk (camera), DeskItem, items/*, TapeNav, Loupe, ChalkHints, LampCord, Scissors, Printer
+  components/panels/       Panel (tracing paper / bottom sheet), one file per panel
+  components/cloth/        Cloth (three, lazy)
+  components/simple/       magazine sections
+  lib/sound.ts             sample player (see SPEC 6), public/snd/*.mp3
+  lib/pdf.ts               jsPDF CV
+  public/eras/             v1-d/m, v2-d/m, v3-d/m screenshots, the 2026 cover
+```
+
+## Existing uncommitted work
+
+The working tree on the branch has uncommitted changes in `cv-website-next` from an earlier
+attempt in this session (Hero, Showcase, motion/ etc.). They are not part of this design.
+Before phase 1 they are saved as a patch in `redesign/old-wip.patch` and the tree is
+reset to the branch, so nothing is lost and the new work starts clean.
+
+## Phases
+
+1. **Foundation.** Fonts, colour tokens and the motion constants in `globals.css` (`@theme`),
+   light/dark with `next-themes`, `[lang]` routing with the four dictionaries, `content/cv.ts`.
+   Thread buttons, facts line, language menu, tooltip, toast. Delete the old sections.
+2. **Simple version first** (`/[lang]/simple`): the magazine, fully translated, with the new
+   buttons and the gentler rail. It gives a complete, fast, SEO-friendly site early.
+3. **Plain CV and PDF** (`/[lang]/cv`, jsPDF).
+4. **Desk, static.** World 3600 × 2400, camera (pan, zoom, keys), all items in place, tape
+   nav, loupe, panels, project pages with FLIP and real URLs.
+5. **Story.** Title card, the 2022 page, era screenshots with their wipes, HUD with month
+   roll, the 2026 cover, landing on the desk. Scroll back to the start must work
+   (see the camera fix: only kill non-story camera tweens; story tweens use `fromTo`).
+6. **Interactions.** Needle cursor, drag physics and throws, printer, scissors, lamp cord,
+   chalk hints, easter egg 2022, Three.js cloth, sounds.
+7. **AI and live data.** `/api/ask`, `/api/tailor`, `/api/commit`, contact form.
+8. **Polish.** Reduced motion, keyboard, focus, mobile bottom sheets, performance pass
+   (Lighthouse, 60 fps drag), OG images per language, sitemap.
+9. **Review.** Vercel preview link, Playwright run, PR to `main` for Mykhailo.
+
+## Checklist
+
+- [x] Mockup v10 published and saved in `redesign/mockups/atelier`
+- [x] Spec, content and plan written
+- [ ] Mockup fixes from 5 Dec (SPEC 11) applied to the mockup
+- [ ] Phase 1 Foundation
+- [ ] Phase 2 Simple version
+- [ ] Phase 3 Plain CV and PDF
+- [ ] Phase 4 Desk
+- [ ] Phase 5 Story
+- [ ] Phase 6 Interactions
+- [ ] Phase 7 AI and live data
+- [ ] Phase 8 Polish
+- [ ] Phase 9 Review and PR
