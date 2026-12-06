@@ -89,13 +89,13 @@ export default function Magazine({ lang, t }: { lang: Locale; t: Dict }) {
             <span className="hide-sm">{m.issueLine[1]}</span>
             <span className="hide-sm">{m.issueLine[2]}</span>
           </div>
-          <div className="mast" id="mast" aria-label="Khimich">
+          <h1 className="mast" id="mast" aria-label="Khimich">
             {'KHIMICH'.split('').map((c, i) => (
               <span key={i} aria-hidden="true">
                 {c}
               </span>
             ))}
-          </div>
+          </h1>
           <div className="lines">
             <div className="cl" data-cl="l">
               <span className="wx">

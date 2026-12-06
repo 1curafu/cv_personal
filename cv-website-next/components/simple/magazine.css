@@ -30,7 +30,7 @@ html:has(.mag){scroll-padding-top:80px;overflow-x:clip}
 .mag .cover-page img{position:absolute;left:50%;top:clamp(170px,25vh,240px);width:min(30vw,380px);height:min(54vh,520px);transform:translateX(-50%);object-fit:cover;object-position:center 22%;border-radius:2px;box-shadow:0 40px 80px -40px rgba(0,0,0,.9)}
 .mag .cover-page .shade{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 45%,transparent 40%,rgba(0,0,0,.35));pointer-events:none}
 .mag .cover-page .fold{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.55),transparent 60%);opacity:0;pointer-events:none}
-.mag .mast{position:absolute;z-index:2;left:0;right:0;top:clamp(104px,12vh,124px);mix-blend-mode:normal;text-align:center;font:600 clamp(80px,19.5vw,330px)/.8 var(--font-cormorant),serif;letter-spacing:-.04em;white-space:nowrap}
+.mag .mast{position:absolute;z-index:2;left:0;right:0;top:clamp(104px,12vh,124px);margin:0;mix-blend-mode:normal;text-align:center;font:600 clamp(80px,19.5vw,330px)/.8 var(--font-cormorant),serif;letter-spacing:-.04em;white-space:nowrap}
 .mag .mast span{display:inline-block}
 .mag .issue{position:absolute;left:max(20px,(100vw - 1240px)/2);right:max(20px,(100vw - 1240px)/2);top:82px;display:flex;justify-content:space-between;color:rgba(237,230,216,.8)}
 .mag .lines{position:absolute;inset:auto max(20px,(100vw - 1240px)/2) clamp(30px,5vh,56px);display:grid;grid-template-columns:1fr 1fr 1fr;gap:30px;align-items:end}

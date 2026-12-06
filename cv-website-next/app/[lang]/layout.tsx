@@ -29,7 +29,9 @@ export async function generateMetadata({ params }: LayoutProps<'/[lang]'>): Prom
   const { lang } = await params
   if (!isLocale(lang)) return {}
   const t = await getDictionary(lang)
+  const origin = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'https://cv-website-next.vercel.app')
   return {
+    metadataBase: new URL(origin),
     title: { default: t.ui.metaTitle, template: `%s · ${t.ui.metaTitle}` },
     description: t.ui.metaDesc,
     alternates: {

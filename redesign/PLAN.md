@@ -239,6 +239,40 @@ reset to the branch, so nothing is lost and the new work starts clean.
   Playwright live verification of `/api/commit`, `/api/ask`, `/api/tailor` on desk & `/en/cv`
   with zero console/page errors.
 
+## Phase 8 notes — polish & full audit (done 7 Dec 2026)
+
+Audited both versions (Atelier desk `/[lang]` + Simple magazine `/[lang]/simple`), plus
+`/[lang]/cv` and `/[lang]/work/[slug]`, across desktop (1440×900) and mobile (390×844),
+all four languages (`en`, `de`, `ru`, `ua`), both themes (`dark` and `light`), and
+`prefers-reduced-motion: reduce`.
+
+### Added
+- Per-language OG images: `app/[lang]/opengraph-image.tsx` (Atelier dark/paper/terracotta
+  palette, translated description & role, no purple, no custom domain) + `metadataBase` in
+  `app/[lang]/layout.tsx`.
+- `app/sitemap.ts` (all 4 locales × atelier, simple, cv, 3 project pages; excludes `/kit`)
+  and `app/robots.ts` (disallows `/[lang]/kit` and `/api/`).
+
+### Audit findings & fixes
+1. **`/[lang]/simple` had no `<h1>`:** changed the cover masthead `<div className="mast">`
+   to `<h1 className="mast">` in `components/simple/Magazine.tsx` (with `margin: 0` in
+   `magazine.css`). Every page now has an `<h1>` and `<main>`.
+2. **Lamp cord vs header spacing on desktop/mobile:** added right padding on `header` when
+   `.desk .cord` is present (`66px` desktop / `54px` mobile, matching the mockup) so the
+   cord never overlaps the rightmost header icon.
+3. **ESLint warning in `postcss.config.mjs`:** named the exported config object; `npx eslint .`
+   now passes with 0 errors and 0 warnings across the whole repo.
+4. **Contact email template (`/api/contact`):** replaced leftover periwinkle/pill markup with
+   the Atelier palette.
+5. **Dependencies:** ran `npm audit fix` (safe non-breaking updates).
+6. **Verified passing with 0 issues:**
+   - 0 horizontal overflow on all 16 tested desktop & mobile routes across EN/DE/RU/UA.
+   - 0 console errors, 0 uncaught page errors, 0 failed (≥400) network requests.
+   - 0 unlabeled interactive buttons/links, 0 images missing `alt`, `<html lang="uk">` for `ua`.
+   - `/robots.txt` (200), `/sitemap.xml` (200), `/en/opengraph-image` & `/ru/opengraph-image` (200 PNG).
+   - Reduced motion wakes the desk directly with the title hidden.
+   - Dev-only `next-themes` React 19 script warning does not occur in production builds.
+
 ## Handoff (5 Dec 2026, end of phase 5): what to do next, in order
 
 State: phases 1 to 5 are done and pushed (last commit 2f5eae6). Everything below is open.
@@ -313,5 +347,5 @@ stays on Vercel; leave the domain out everywhere). The sharper CV photo: decide 
 - [x] Phase 5 Story
 - [x] Phase 6 Interactions
 - [x] Phase 7 AI and live data
-- [ ] Phase 8 Polish
+- [x] Phase 8 Polish
 - [ ] Phase 9 Review and PR
