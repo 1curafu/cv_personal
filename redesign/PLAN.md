@@ -273,6 +273,17 @@ all four languages (`en`, `de`, `ru`, `ua`), both themes (`dark` and `light`), a
    - Reduced motion wakes the desk directly with the title hidden.
    - Dev-only `next-themes` React 19 script warning does not occur in production builds.
 
+## Phase 9 notes — e2e & PR (done 7 Dec 2026)
+
+- Added Playwright smoke suite (`playwright.config.ts`, `e2e/atelier.spec.ts`, `npm run test:e2e`):
+  8 tests covering story + scroll back to start, desk panels, Ask, printer, scissors, tour,
+  lamp cord, 2022 easter egg, project page, plain CV + tailor + PDF download, language switch
+  (`ua` → `lang="uk"`), simple magazine version, reduced motion, and SEO endpoints.
+- All 8 e2e tests pass against `npx next start` (production build), plus `tsc`, `eslint`
+  (0 errors, 0 warnings), and `jest` (93/93 tests).
+- PR opened from `claude/project-thread-hqs636` to `main` for Mykhailo's review and Vercel
+  preview check (not merged until approved).
+
 ## Handoff (5 Dec 2026, end of phase 5): what to do next, in order
 
 State: phases 1 to 5 are done and pushed (last commit 2f5eae6). Everything below is open.
@@ -348,4 +359,4 @@ stays on Vercel; leave the domain out everywhere). The sharper CV photo: decide 
 - [x] Phase 6 Interactions
 - [x] Phase 7 AI and live data
 - [x] Phase 8 Polish
-- [ ] Phase 9 Review and PR
+- [x] Phase 9 Review and PR
