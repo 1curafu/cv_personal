@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Header from '@/components/site/Header'
-import CvActions from '@/components/cv/CvActions'
-import CvDocument from '@/components/cv/CvDocument'
+import CvSheetClient from '@/components/cv/CvSheetClient'
 import { cvDoc } from '@/content/cvDoc'
 import { person } from '@/content/cv'
 import { getDictionary, htmlLang, isLocale, locales } from '@/i18n'
@@ -34,8 +33,20 @@ export default async function Page({ params }: PageProps<'/[lang]/cv'>) {
     <>
       <Header lang={lang} t={t} />
       <main className="pl-page" id="main">
-        <CvActions doc={doc} lang={lang} labels={labels} backHref={`/${lang}`} />
-        <CvDocument doc={doc} />
+        <CvSheetClient
+          lang={lang}
+          baseDoc={doc}
+          backHref={`/${lang}`}
+          labels={labels}
+          tailorLabels={{
+            th: t.cv.th,
+            tl: t.cv.tl,
+            tph: t.cv.tph,
+            tb: t.cv.tb,
+            wait: t.desk.askWait,
+            fail: t.desk.askFail,
+          }}
+        />
       </main>
     </>
   )

@@ -5,7 +5,7 @@ import { useToast } from '@/components/ui/Toast'
 import type { CvDoc } from '@/content/cvDoc'
 
 /** Makes the PDF in the browser and saves it; shows a paper slip when done or failed. */
-export function useCvPdf(doc: CvDoc, lang: string, labels: { saved: string; fail: string }) {
+export function useCvPdf(doc: CvDoc, lang: string, labels: { saved: string; fail: string }, forWho?: string) {
   const toast = useToast()
   const [busy, setBusy] = useState(false)
 
@@ -18,7 +18,7 @@ export function useCvPdf(doc: CvDoc, lang: string, labels: { saved: string; fail
       const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }))
       const a = document.createElement('a')
       a.href = url
-      a.download = pdfName(doc.name, lang)
+      a.download = pdfName(doc.name, lang, forWho)
       document.body.appendChild(a)
       a.click()
       setTimeout(() => {

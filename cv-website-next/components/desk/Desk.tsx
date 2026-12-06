@@ -127,6 +127,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
   const idleT = useRef<ReturnType<typeof setTimeout>>(undefined)
   const tourOn = useRef(false)
   const tourTl = useRef<{ kill: () => void } | null>(null)
+  const commitTyped = useRef(false)
   const [tourStep, setTourStep] = useState<{ i: number; text: string } | null>(null)
   const [clothHost, setClothHost] = useState<HTMLElement | null>(null)
   const eraN = useRef(-1)
@@ -697,6 +698,38 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
         idleReset()
         const host = document.querySelector<HTMLElement>('#it-cloth .cloth')
         if (host) setClothHost(prev => prev ?? host)
+        if (!commitTyped.current) {
+          commitTyped.current = true
+          fetch('/api/commit')
+            .then(r => (r.ok ? r.json() : null))
+            .then((c: { hash?: string; msg?: string; date?: string } | null) => {
+              if (!c?.msg) return
+              const meta = document.getElementById('lcm-meta')
+              const el = document.getElementById('lcm')
+              if (meta) {
+                const d = c.date ? new Date(c.date).toLocaleDateString(lang === 'ua' ? 'uk' : lang, { day: 'numeric', month: 'short', year: 'numeric' }) : ''
+                meta.textContent = [c.hash, d].filter(Boolean).join(' · ')
+              }
+              if (!el) return
+              if (reduced()) {
+                el.textContent = c.msg
+                return
+              }
+              const msg = c.msg
+              const o = { n: 0 }
+              gsap.to(o, {
+                n: msg.length,
+                duration: 1.4,
+                delay: 0.6,
+                ease: 'none',
+                onStart: () => snd.type(),
+                onUpdate: () => {
+                  el.textContent = msg.slice(0, Math.round(o.n))
+                },
+              })
+            })
+            .catch(() => {})
+        }
       } else {
         setOpen(null)
         toggleScissors(false)
@@ -708,7 +741,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
         flying.current = false
       }
     },
-    [apply, endTour, idleReset, nudgeOff, showHints, toggleScissors],
+    [apply, endTour, idleReset, lang, nudgeOff, showHints, toggleScissors],
   )
 
   // a new language re-renders the pages: put the story's classes back
@@ -1113,6 +1146,16 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       el.removeEventListener('wheel', onStageWheel)
     }
   }, [endTour, eraseHints, idleReset])
+
+  // ---------- reprint CV on the desk when CvPanel tailors it (PLAN phase 7.2)
+  useEffect(() => {
+    const onPrint = (e: Event) => {
+      const who = (e as CustomEvent<string>).detail
+      if (typeof who === 'string') void printCV(who)
+    }
+    window.addEventListener('atelier:print', onPrint)
+    return () => window.removeEventListener('atelier:print', onPrint)
+  }, [printCV])
 
   // ---------- 2022 easter egg: type "2022" or tap the brand five times (PLAN phase 6.7)
   useEffect(() => {

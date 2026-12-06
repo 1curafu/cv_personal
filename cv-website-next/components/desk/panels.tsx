@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import PdfButton from '@/components/cv/PdfButton'
 import ContactLetter from '@/components/simple/ContactLetter'
 import { COMMITS } from '@/components/simple/chapters'
 import ThreadLink from '@/components/ui/ThreadLink'
@@ -9,6 +8,7 @@ import { fitcheck, person, projects, skills } from '@/content/cv'
 import { cvDoc } from '@/content/cvDoc'
 import { localeNames, type Dict, type Locale } from '@/i18n'
 import AskForm from './AskForm'
+import CvPanel from './CvPanel'
 import type { PanelKey } from './layout'
 
 const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi']
@@ -164,12 +164,26 @@ export function renderPanels(t: Dict, lang: Locale): Record<PanelKey, ReactNode>
       <>
         <h2>{rich(t.cv.h)}</h2>
         <p>{t.cv.p}</p>
-        <Spec rows={[...cvSpec, [t.cv.for, t.cv.anyone]]} />
-        <Acts>
-          <PdfButton doc={cvDoc(t)} lang={lang} labels={{ ...t.cvdoc.ui, pdf: t.cv.pdf }} feature />
-          <ThreadLink href={`/${lang}/cv`}>{t.cv.plain}</ThreadLink>
-          <ThreadLink href={`mailto:${person.email}`}>{t.cv.write}</ThreadLink>
-        </Acts>
+        <CvPanel
+          lang={lang}
+          baseDoc={cvDoc(t)}
+          spec={cvSpec}
+          labels={{
+            for: t.cv.for,
+            anyone: t.cv.anyone,
+            pdf: t.cv.pdf,
+            plain: t.cv.plain,
+            write: t.cv.write,
+            th: t.cv.th,
+            tp: t.cv.tp,
+            tl: t.cv.tl,
+            tph: t.cv.tph,
+            tb: t.cv.tb,
+            wait: t.desk.askWait,
+            fail: t.desk.askFail,
+            pdfUi: t.cvdoc.ui,
+          }}
+        />
       </>
     ),
     contact: (

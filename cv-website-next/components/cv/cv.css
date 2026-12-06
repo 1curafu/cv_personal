@@ -7,6 +7,18 @@
   background: linear-gradient(var(--bg) 70%, transparent);
 }
 .pl-acts { display: flex; gap: 22px; }
+.pl-tailor {
+  width: min(860px, calc(100vw - 32px)); margin: 4px auto 14px;
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px;
+}
+.pl-tailor label { flex: 1 1 260px; display: grid; gap: 6px; font: 500 18px/1.2 var(--font-cormorant), serif; color: var(--ink); }
+.pl-tailor label em { font-style: italic; color: var(--acc); }
+.pl-tailor input {
+  width: 100%; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  background: transparent; color: var(--ink); padding: 6px 0; font: 500 14px/1.4 var(--font-manrope), sans-serif;
+}
+.pl-tailor input:focus { outline: none; border-bottom-color: var(--acc); }
+.pl-err { width: 100%; margin: 0; font-size: 13px; color: var(--acc); }
 .pl-doc {
   width: min(860px, calc(100vw - 32px)); margin: 6px auto 70px; padding: 64px 64px 56px;
   background: #f6f2ea; color: #0e0e10;
@@ -57,7 +69,7 @@ html.light .pl-doc { box-shadow: 0 1px 2px rgba(14, 14, 16, .12), 0 30px 60px -3
   @page { size: A4; margin: 15mm; }
   html, body { background: #fff !important; }
   body:has(.pl-doc) > :not(.pl-page):not(main) { display: none !important; }
-  body:has(.pl-doc) header:not(.pl-h), .pl-bar, .cur, .thrc, .slip, a.skip { display: none !important; }
+  body:has(.pl-doc) header:not(.pl-h), .pl-bar, .pl-tailor, .cur, .thrc, .slip, a.skip { display: none !important; }
   .pl-page { padding: 0; min-height: 0; }
   .pl-doc { width: auto; margin: 0; padding: 0; box-shadow: none; background: none; font-size: 10.5pt; }
   .pl-h, .pl-s { grid-template-columns: 112px 1fr; column-gap: 22px; }

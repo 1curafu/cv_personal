@@ -17,6 +17,10 @@ export default function AskForm({ lang, labels }: { lang: string; labels: Labels
     const text = question.trim().slice(0, 300)
     if (!text) return
     setState({ kind: 'wait', text: labels.wait })
+    const noteQ = document.querySelector<HTMLElement>('#it-ask .q')
+    const noteA = document.querySelector<HTMLElement>('#it-ask .a')
+    if (noteQ) noteQ.textContent = `Q. ${text}`
+    if (noteA) noteA.textContent = '…'
     try {
       const res = await fetch('/api/ask', {
         method: 'POST',
@@ -27,8 +31,10 @@ export default function AskForm({ lang, labels }: { lang: string; labels: Labels
       const data = (await res.json()) as { answer?: string }
       if (!data.answer) throw new Error('empty')
       setState({ kind: 'answer', text: data.answer })
+      if (noteA) noteA.textContent = data.answer
     } catch {
       setState({ kind: 'fail', text: labels.fail })
+      if (noteA) noteA.textContent = labels.fail
     }
   }
 

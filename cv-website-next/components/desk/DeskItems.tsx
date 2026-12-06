@@ -89,6 +89,10 @@ function Pattern({ t }: { t: Dict }) {
               <b>{title}</b>
             </li>
           ))}
+          <li className="latest">
+            <span id="lcm-meta">&nbsp;</span>
+            <b id="lcm">&nbsp;</b>
+          </li>
         </ol>
       </div>
       <span className="cut">{t.desk.cut}</span>

@@ -218,6 +218,27 @@ reset to the branch, so nothing is lost and the new work starts clean.
 - Checks: `tsc`, `eslint`, `jest` (89 tests), `next build`, Playwright live verification of
   every interaction with zero console/page errors.
 
+## Phase 7 notes (done 7 Dec 2026)
+
+- 7.1 `/api/ask`: `app/api/ask/route.ts` + `lib/ai.ts` (`@anthropic-ai/sdk`, grounded only in
+  public facts from `content/cv.ts` and the dictionary, <= 60 words, 15 req/min per-IP rate
+  limit). Falls back cleanly to grounded answers when `ANTHROPIC_API_KEY` is not yet set.
+  `AskForm.tsx` also updates the sticky note `#it-ask` on the desk.
+- 7.2 `/api/tailor` + CV UI: `app/api/tailor/route.ts` (10 req/min per IP, JSON validated by
+  `parseTailored`, falls back to grounded template when key is missing). `components/desk/CvPanel.tsx`
+  on the desk CV panel reprints the printer (`atelier:print` → `printCV(who)`) and passes
+  `forWho` to `PdfButton` (`applyTailored` in `content/cvDoc.ts`). `components/cv/CvSheetClient.tsx`
+  adds the same quiet form on `/[lang]/cv` (hidden in `@media print`).
+- 7.3 `/api/commit`: `app/api/commit/route.ts` fetches the latest commit of `1curafu/cv_personal`
+  from the GitHub API (`revalidate: 600`), shown as a plain line on `#it-story` (no "live" pill)
+  with typewriter effect (`snd.type()`) when the desk wakes.
+- 7.4 Contact form: `/api/contact` email template updated from the old periwinkle theme to the
+  Atelier Khimich palette (paper, ink, terracotta, no pill); `.env.example` documents
+  `ANTHROPIC_API_KEY`, `RESEND_API_KEY`, `MAIL_TO`.
+- Checks: `tsc`, `eslint`, `jest` (93 tests incl. `__tests__/ai.test.ts`), `next build`,
+  Playwright live verification of `/api/commit`, `/api/ask`, `/api/tailor` on desk & `/en/cv`
+  with zero console/page errors.
+
 ## Handoff (5 Dec 2026, end of phase 5): what to do next, in order
 
 State: phases 1 to 5 are done and pushed (last commit 2f5eae6). Everything below is open.
@@ -291,6 +312,6 @@ stays on Vercel; leave the domain out everywhere). The sharper CV photo: decide 
 - [x] Phase 4 Desk
 - [x] Phase 5 Story
 - [x] Phase 6 Interactions
-- [ ] Phase 7 AI and live data
+- [x] Phase 7 AI and live data
 - [ ] Phase 8 Polish
 - [ ] Phase 9 Review and PR

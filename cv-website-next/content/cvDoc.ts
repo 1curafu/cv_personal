@@ -71,3 +71,33 @@ export function cvDoc(t: Dict, tailored?: Tailored): CvDoc {
     foot: tailored ? `${c.mk[0]} · ${tailored.who}` : `${c.place} · ${c.mk[1]}`,
   }
 }
+
+/**
+ * Apply a tailored note to an already-built `CvDoc` on the client, without shipping the
+ * whole dictionary to the browser. Mirrors `cvDoc(t, tailored)` identically.
+ */
+export function applyTailored(base: CvDoc, tailored: Tailored): CvDoc {
+  const slugs: string[] = projects.map(p => p.slug)
+  const order = tailored.order ?? slugs
+  const sections = base.sections
+    .filter(s => !s.tailored)
+    .map((sec, idx) => {
+      // Projects is section index 3 in base (profile=0, now=1, exp=2, projects=3)
+      if (idx !== 3) return sec
+      const items = order
+        .map(slug => slugs.indexOf(slug))
+        .filter(i => i >= 0 && sec.items[i])
+        .map(i => sec.items[i])
+      return { ...sec, items: items.length ? items : sec.items }
+    })
+  sections.splice(1, 0, {
+    label: tailored.who,
+    tailored: true,
+    items: [{ text: tailored.summary, list: tailored.highlights }],
+  })
+  return {
+    ...base,
+    sections,
+    foot: `${base.mark[0]} · ${tailored.who}`,
+  }
+}
