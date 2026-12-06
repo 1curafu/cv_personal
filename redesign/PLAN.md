@@ -185,6 +185,18 @@ reset to the branch, so nothing is lost and the new work starts clean.
 - Checks: `tsc`, `eslint`, `jest` (75 tests), `next build`; Playwright runs of the story on
   desktop and phone, in four languages, reduced motion, language switch mid-story.
 
+## Phase 6 notes (in progress, from 6 Dec 2026)
+
+- 6.1 Drag and throw (done): `lib/physics.ts` is the pure maths (throw from the last
+  pointer samples, slide with friction, bounce off the mat's edge, shove neighbours; tested
+  in `__tests__/physics.test.ts`). `components/desk/throw.ts` wires GSAP Draggable to it on
+  every `drag: true` item in `layout.ts`, one `gsap.ticker` loop. It is created before the
+  story (so `setLive` can enable it) and enabled only while the desk is live. A click
+  without movement still opens; the click that ends a drag is ignored (`justDragged`).
+  `rectOf` in `Desk.tsx` adds the drag offset, so flights and the minimap follow moved
+  things. Reduced motion: pick up and put down, no throw. Picked-up things get `.held`
+  (lifted shadow). Throws spin with a GSAP `rotation` on top of the CSS `rotate`.
+
 ## Handoff (5 Dec 2026, end of phase 5): what to do next, in order
 
 State: phases 1 to 5 are done and pushed (last commit 2f5eae6). Everything below is open.

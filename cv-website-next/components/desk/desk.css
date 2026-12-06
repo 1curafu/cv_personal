@@ -455,3 +455,7 @@ html[lang=de] .desk .ttl .big{font-size:clamp(50px,8.6vw,160px)}
   .desk .e3 .stk-m { display: block; }
 }
 .desk h1, .desk h2, .desk h3 { font-family: var(--font-cormorant), Georgia, serif; font-weight: 500; margin: 0; letter-spacing: -.01em; }
+
+/* phase 6.1: a picked-up thing lifts off the mat */
+.desk .item.held .in { translate: 0 -10px; filter: drop-shadow(0 24px 18px rgba(0,0,0,.32)); transition: none; }
+.desk.live.night .item.held .in { filter: drop-shadow(var(--sx,0px) calc(var(--sy,12px) + 14px) 18px rgba(0,0,0,.62)); }

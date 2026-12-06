@@ -8,6 +8,7 @@ import { GROUPS, H, ITEMS, NAV, PNO, THREAD, W, type NavKey, type OpenKey, type 
 import Panel from './Panel'
 import { buildStory, finalState, type Story } from '@/components/story/story'
 import { takeScroll } from '@/lib/keepScroll'
+import { createThrow, type Throw } from './throw'
 
 export type DeskLabels = {
   label: string
@@ -81,6 +82,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
   /** The desk takes input only once the story has laid the page on it. */
   const live = useRef(false)
   const story = useRef<Story | null>(null)
+  const throwRef = useRef<Throw | null>(null)
   const eraN = useRef(-1)
   const labelsRef = useRef(labels)
   useEffect(() => {
@@ -104,7 +106,8 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       if (id === 'sheet') r = sheetBox.current
       else {
         const el = document.getElementById(`it-${id}`)
-        if (el) r = { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }
+        // a thrown thing carries its drag offset in its transform
+        if (el) r = { x: el.offsetLeft + Number(gsap.getProperty(el, 'x')), y: el.offsetTop + Number(gsap.getProperty(el, 'y')), w: el.offsetWidth, h: el.offsetHeight }
       }
       if (!r) continue
       x0 = Math.min(x0, r.x)
@@ -334,6 +337,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
   const setLive = useCallback(
     (on: boolean) => {
       live.current = on
+      throwRef.current?.enable(on)
       const r = rootEl.current
       r?.classList.toggle('live', on)
       if (world.current) world.current.inert = !on
@@ -360,6 +364,15 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
     story.current?.update()
   }, [lang])
 
+  /** The loupe's little map of what lies where. */
+  const refreshMini = useCallback(() => {
+    setMini(
+      ITEMS.filter(i => !i.decor || i.id === 'tape')
+        .map(i => ({ id: i.id, r: rectOf([i.id]), a: i.id === 'fc' }))
+        .concat([{ id: 'sheet', r: sheetBox.current, a: true }]),
+    )
+  }, [rectOf])
+
   // ---------- size, first frame
   useEffect(() => {
     const size = () => {
@@ -377,16 +390,14 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       sheetBox.current = { x: 1800 - SW / 2, y: 1150 - sh / 2, w: SW, h: sh }
       const s = sheetEl.current
       if (s) Object.assign(s.style, { width: `${w}px`, height: `${h + CH}px`, left: `${sheetBox.current.x}px`, top: `${sheetBox.current.y}px`, transform: `scale(${k})` })
-      setMini(
-        ITEMS.filter(i => !i.decor || i.id === 'tape')
-          .map(i => ({ id: i.id, r: rectOf([i.id]), a: i.id === 'fc' }))
-          .concat([{ id: 'sheet', r: sheetBox.current, a: true }]),
-      )
+      refreshMini()
       if (first) return
       if (live.current) Object.assign(cam.current, wasDesk ? camDesk() : clampCam(cam.current))
       apply()
     }
     size()
+    // before the story, which may wake the desk at once (reduced motion, a kept place)
+    throwRef.current = createThrow({ onRest: refreshMini, reduced })
     const root = rootEl.current
     if (root && stage.current) {
       const ctx = {
@@ -418,6 +429,8 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       removeEventListener('resize', size)
       story.current?.kill()
       story.current = null
+      throwRef.current?.kill()
+      throwRef.current = null
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once; size() reads refs
   }, [])
@@ -560,6 +573,8 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
   // ---------- clicks on the desk
   const onClick = (e: React.MouseEvent) => {
     const t = e.target as Element
+    // letting go of a thrown thing is not a click on it
+    if (throwRef.current?.justDragged() && t.closest('.item')) return
     const g = t.closest<HTMLElement>('[data-go]')
     if (g && (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey)) return
     if (g) {
