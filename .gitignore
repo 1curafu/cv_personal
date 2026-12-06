@@ -34,3 +34,6 @@ docs/
 # System files
 .DS_Store
 Thumbs.db
+
+# Playwright MCP logs
+.playwright-mcp/
