@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { snd } from '@/lib/sound'
 
 type Show = (message: string, ms?: number) => void
 const ToastContext = createContext<Show>(() => {})
@@ -14,6 +15,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const show = useCallback<Show>((text, ms = 2600) => {
     clearTimeout(timer.current)
+    snd.tape()
     setSlip({ id: Date.now(), text })
     timer.current = setTimeout(() => setSlip(null), ms)
   }, [])

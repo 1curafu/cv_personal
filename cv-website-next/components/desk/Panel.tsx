@@ -2,6 +2,7 @@
 
 import gsap from 'gsap'
 import { useEffect, useRef, type ReactNode } from 'react'
+import { snd } from '@/lib/sound'
 import type { OpenKey } from './layout'
 
 const FOC = 'a[href],button:not([disabled]),input:not([disabled]),textarea,select,[tabindex]:not([tabindex="-1"])'
@@ -49,6 +50,7 @@ export default function Panel({
     if (open && !before) {
       ret.current = document.activeElement as HTMLElement | null
       full.current = false
+      snd.rustle(0.35)
       p.style.visibility = 'visible'
       if (sc.current) sc.current.scrollTop = 0
       setTimeout(() => x.current?.focus({ preventScroll: true }), 40)
@@ -63,6 +65,7 @@ export default function Panel({
       )
       gsap.from(p.querySelectorAll('.pbody > *'), { y: 24, opacity: 0, stagger: 0.04, duration: 0.5, ease: 'expo.out', delay: 0.12 })
     } else if (open && before && open !== before) {
+      snd.rustle(0.35)
       if (sc.current) sc.current.scrollTop = 0
       if (!reduced()) gsap.from(p.querySelectorAll('.pbody > *'), { y: 24, opacity: 0, stagger: 0.04, duration: 0.5, ease: 'expo.out' })
     } else if (!open && before) {

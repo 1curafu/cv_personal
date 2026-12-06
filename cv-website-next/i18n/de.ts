@@ -645,7 +645,17 @@ const de: Dict = {
     "askWait": "Einen Moment…",
     "askFail": "Das Atelier kann gerade nicht antworten. Versuch es in einer Minute noch einmal oder schreib mir direkt.",
     "plainCv": "Einfacher Lebenslauf",
-    "lang": "Sprache"
+    "lang": "Sprache",
+    "scHand": "Schere in der Hand. Zieh sie quer durch das alte CV ✂",
+    "scDone": "Das alte CV ist schon zerschnitten ✂",
+    "scOld": "Das ist das alte CV. Nimm die Schere oben am Tisch…",
+    "scDraw": "Zieh die Schere quer durch das Blatt ✂",
+    "scMiss": "Daneben. Zieh die Schere quer durch das alte CV",
+    "scCut": "Schnipp. Das alte CV ist weg. Willkommen beim neuen.",
+    "y2kOn": "Willkommen in 2022. Tipp noch mal 2022 für zurück.",
+    "y2kOff": "Willkommen zurück in 2026.",
+    "cordLight": "Ziehen für hell",
+    "cordDark": "Ziehen für dunkel"
   },
   "y2k": {
     "uc": "BAUSTELLE",

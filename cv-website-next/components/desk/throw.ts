@@ -1,6 +1,7 @@
 import gsap from 'gsap'
 import { Draggable } from 'gsap/Draggable'
 import { boundsOf, makeBody, shove, step, throwOf, type Body, type Sample } from '@/lib/physics'
+import { snd } from '@/lib/sound'
 import { H, ITEMS, W } from './layout'
 
 gsap.registerPlugin(Draggable)
@@ -10,6 +11,8 @@ export type Throw = {
   enable: (on: boolean) => void
   /** True right after a drag, so the click that ends it does not open the thing. */
   justDragged: () => boolean
+  /** Drop an element from physics (e.g. the old CV after scissors cut it). */
+  remove: (el: HTMLElement) => void
   kill: () => void
 }
 
@@ -29,6 +32,7 @@ export function createThrow({ onRest, reduced }: Opts): Throw {
   const root = document.documentElement
   const all: { b: Body; el: HTMLElement; d: Draggable }[] = []
   let dragEnd = 0
+  let lastThud = 0
 
   const measure = (b: Body, el: HTMLElement) => {
     b.L = el.offsetLeft
@@ -61,6 +65,7 @@ export function createThrow({ onRest, reduced }: Opts): Throw {
       onDragStart() {
         root.dataset.cur = 'grab'
         el.classList.add('held')
+        snd.touch()
       },
       onDrag() {
         b.x = this.x
@@ -97,7 +102,12 @@ export function createThrow({ onRest, reduced }: Opts): Throw {
         d.update()
         rested = true
       }
-      for (const o of shove(b, bodies, now)) {
+      const hits = shove(b, bodies, now)
+      if (hits.length && now - lastThud > 90) {
+        snd.thud(Math.min(1, Math.hypot(b.vx, b.vy) / 22))
+        lastThud = now
+      }
+      for (const o of hits) {
         const a = all.find(x => x.b === o)
         if (a) measure(o, a.el)
       }
@@ -119,6 +129,14 @@ export function createThrow({ onRest, reduced }: Opts): Throw {
       }
     },
     justDragged: () => performance.now() - dragEnd < 300,
+    remove(el) {
+      const i = all.findIndex(a => a.el === el)
+      if (i < 0) return
+      const [{ b, d }] = all.splice(i, 1)
+      d.kill()
+      const bi = bodies.indexOf(b)
+      if (bi >= 0) bodies.splice(bi, 1)
+    },
     kill() {
       gsap.ticker.remove(tick)
       for (const { d } of all) d.kill()

@@ -643,7 +643,17 @@ const en = {
     "askWait": "Thinking…",
     "askFail": "The atelier could not answer right now. Try again in a minute, or write me directly.",
     "plainCv": "Plain CV",
-    "lang": "Language"
+    "lang": "Language",
+    "scHand": "Scissors in hand. Draw them right through the old CV ✂",
+    "scDone": "The old CV is already cut ✂",
+    "scOld": "This is the old CV. Pick up the scissors at the top of the desk…",
+    "scDraw": "Draw the scissors right through the sheet ✂",
+    "scMiss": "Missed. Draw the scissors right across the old CV",
+    "scCut": "Snip. The old CV is gone. Welcome to the new one.",
+    "y2kOn": "Welcome to 2022. Type 2022 again to come back.",
+    "y2kOff": "Welcome back to 2026.",
+    "cordLight": "Pull for light",
+    "cordDark": "Pull for dark"
   },
   "y2k": {
     "uc": "UNDER CONSTRUCTION",

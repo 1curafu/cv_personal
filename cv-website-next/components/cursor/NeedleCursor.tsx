@@ -58,6 +58,13 @@ export default function NeedleCursor({ labels }: { labels: CursorLabels }) {
 
     const tick = () => {
       if (!seen) return
+      if (document.body.classList.contains('scissors')) {
+        if (box) {
+          tg.clearRect(box[0], box[1], box[2] - box[0], box[3] - box[1])
+          box = null
+        }
+        return
+      }
       const ax = Number(gsap.getProperty(el, 'x')) + EYE
       const ay = Number(gsap.getProperty(el, 'y')) + EYE
       if (!rope) rope = Array.from({ length: NPT }, (_, i) => ({ x: ax, y: ay + i * SEG, px: ax, py: ay + i * SEG }))
@@ -147,8 +154,9 @@ export default function NeedleCursor({ labels }: { labels: CursorLabels }) {
         else if (t.matches('canvas')) text = lab.current.drag
         else text = lab.current.open
       }
+      const busy = root.dataset.cur === 'grab' || document.body.classList.contains('scissors')
       if (tag.current && text) tag.current.textContent = text
-      el.classList.toggle('big', !!t)
+      el.classList.toggle('big', !!t && !busy)
     }
     const hide = () => el.classList.remove('big')
     addEventListener('pointermove', move, { passive: true })
@@ -182,6 +190,13 @@ export default function NeedleCursor({ labels }: { labels: CursorLabels }) {
         <span ref={tag} className="tag">
           {labels.open}
         </span>
+        <svg className="scs" viewBox="0 0 64 64" aria-hidden="true">
+          <g fill="none" stroke="currentColor" strokeWidth="4">
+            <circle cx="14" cy="18" r="9" />
+            <circle cx="14" cy="46" r="9" />
+          </g>
+          <path d="M21 23 L60 40 L58 43 L22 29Z M21 41 L60 24 L58 21 L22 35Z" fill="#c9c2b8" />
+        </svg>
       </div>
     </>
   )

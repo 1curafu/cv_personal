@@ -358,3 +358,12 @@ html[data-cur="grab"] .cur .tag { opacity: 0; }
 .thrc { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 99; pointer-events: none; }
 html.cur-on, html.cur-on * { cursor: none !important; }
 html.cur-on input, html.cur-on textarea { cursor: text !important; }
+
+/* Scissors cursor mode (PLAN phase 6.3) */
+.cur .scs { display: none; position: absolute; left: -23px; top: -23px; width: 46px; height: 46px; color: var(--ink); }
+body.scissors .cur .scs { display: block; }
+body.scissors .cur .ndl, body.scissors .cur .tag, body.scissors .thrc { display: none; }
+
+/* Circular theme reveal (PLAN phase 6.4) */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { z-index: 2; }

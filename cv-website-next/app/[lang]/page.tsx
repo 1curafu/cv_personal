@@ -37,6 +37,25 @@ export default async function Page({ params }: PageProps<'/[lang]'>) {
             nav: t.nav,
             pno,
             eras: t.eras,
+            hints: t.hints,
+            guide: t.guide,
+            sc: {
+              hand: t.desk.scHand,
+              done: t.desk.scDone,
+              old: t.desk.scOld,
+              draw: t.desk.scDraw,
+              miss: t.desk.scMiss,
+              cut: t.desk.scCut,
+            },
+            y2k: {
+              on: t.desk.y2kOn,
+              off: t.desk.y2kOff,
+              mq: t.y2k.mq,
+            },
+            cord: {
+              light: t.desk.cordLight,
+              dark: t.desk.cordDark,
+            },
           }}
           items={<DeskItems t={t} />}
           sheet={<SheetPages t={t} />}

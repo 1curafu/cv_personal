@@ -185,17 +185,38 @@ reset to the branch, so nothing is lost and the new work starts clean.
 - Checks: `tsc`, `eslint`, `jest` (75 tests), `next build`; Playwright runs of the story on
   desktop and phone, in four languages, reduced motion, language switch mid-story.
 
-## Phase 6 notes (in progress, from 6 Dec 2026)
+## Phase 6 notes (done 7 Dec 2026)
 
-- 6.1 Drag and throw (done): `lib/physics.ts` is the pure maths (throw from the last
-  pointer samples, slide with friction, bounce off the mat's edge, shove neighbours; tested
-  in `__tests__/physics.test.ts`). `components/desk/throw.ts` wires GSAP Draggable to it on
-  every `drag: true` item in `layout.ts`, one `gsap.ticker` loop. It is created before the
-  story (so `setLive` can enable it) and enabled only while the desk is live. A click
-  without movement still opens; the click that ends a drag is ignored (`justDragged`).
-  `rectOf` in `Desk.tsx` adds the drag offset, so flights and the minimap follow moved
-  things. Reduced motion: pick up and put down, no throw. Picked-up things get `.held`
-  (lifted shadow). Throws spin with a GSAP `rotation` on top of the CSS `rotate`.
+- 6.1 Drag and throw: `lib/physics.ts` (tested in `__tests__/physics.test.ts`) +
+  `components/desk/throw.ts` (GSAP Draggable on `drag: true` items, inertia, edge bounce,
+  neighbour shoves, `.held` lifted shadow). Click without movement opens; `justDragged`
+  suppresses the click after a drag; reduced motion allows pick up & put down without throw.
+- 6.2 Printer: `.out`/`.cvp` paper sheet inside `#it-printer`, LED blinks (`.busy`), stepped
+  slide-out (`steps(18)`, 2.4 s), then opens the CV panel with `PdfButton` (`useCvPdf`).
+- 6.3 Scissors & old CV: `components/desk/scissors.ts` (polygon split math tested in
+  `__tests__/scissors.test.ts`). Clicking `#it-scissors` enters scissors mode (`.scs` cursor,
+  hides thread/tag), flies to `#it-oldcv`; dragging across cuts it into two polygon-clipped
+  halves that drift apart and fall away, removing it from physics and minimap.
+- 6.4 Lamp cord, night lamp & circular theme reveal: `lib/themeFlip.ts` uses
+  `document.startViewTransition` + `flushSync` for the circular reveal from both `LampCord`
+  (pull/click with elastic spring-back) and `ThemeToggle` in the header. Night lamp spotlight
+  and moving per-item `--sx`/`--sy` shadows follow the pointer in dark mode.
+- 6.5 Visitor guidance: first-visit chalk hints on the desk (desktop & phone copy, erased on
+  first move, persisted in `localStorage`), 6 s idle chalk-arrow nudge (max 3 per visit,
+  skips visited sections), 30 s "Show me around" tour (4 stops, 7.5 s each, Esc/click ends).
+- 6.6 Needle cursor: `.scs` scissors icon, hides tag & thread in scissors mode, hides tag
+  while grabbing.
+- 6.7 Easter egg 2022: typing `2022` or tapping the brand 5 times toggles `body.y2k` and the
+  under-construction marquee bar.
+- 6.8 Three.js cloth: `components/cloth/Cloth.tsx` loaded via `next/dynamic({ ssr: false })`
+  when the desk wakes; 18 pinked-edge cloth swatches with damped wave ripples, toss on click,
+  night lamp lighting, render-on-demand; server-rendered DOM swatches stay as fallback.
+- 6.9 Sounds: 17 CC0 MP3 samples in `public/snd/`, `lib/sound.ts` (Web Audio compressor +
+  ±5 % pitch, off by default, lazy-loaded on first click), `SoundToggle` in the header,
+  wired across drag/throw, printer, scissors, lamp cord, chalk, tour, 2022, cloth, panels,
+  and toasts.
+- Checks: `tsc`, `eslint`, `jest` (89 tests), `next build`, Playwright live verification of
+  every interaction with zero console/page errors.
 
 ## Handoff (5 Dec 2026, end of phase 5): what to do next, in order
 
@@ -269,7 +290,7 @@ stays on Vercel; leave the domain out everywhere). The sharper CV photo: decide 
 - [x] Phase 3 Plain CV and PDF
 - [x] Phase 4 Desk
 - [x] Phase 5 Story
-- [ ] Phase 6 Interactions
+- [x] Phase 6 Interactions
 - [ ] Phase 7 AI and live data
 - [ ] Phase 8 Polish
 - [ ] Phase 9 Review and PR

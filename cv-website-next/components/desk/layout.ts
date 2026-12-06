@@ -5,9 +5,9 @@
 export const W = 3600
 export const H = 2400
 
-/** What a click opens: a panel key, or a project page (p0, p1, p2). */
-export type OpenKey = 'sheet' | 'fc' | 'work' | 'story' | 'talk' | 'skills' | 'ask' | 'cv' | 'contact' | 'p0' | 'p1' | 'p2'
-export type PanelKey = Exclude<OpenKey, 'p0' | 'p1' | 'p2'>
+/** What a click opens: a panel key, a project page (p0, p1, p2), or the scissors / old CV easter egg. */
+export type OpenKey = 'sheet' | 'fc' | 'work' | 'story' | 'talk' | 'skills' | 'ask' | 'cv' | 'contact' | 'p0' | 'p1' | 'p2' | 'scissors' | 'oldcv'
+export type PanelKey = Exclude<OpenKey, 'p0' | 'p1' | 'p2' | 'scissors' | 'oldcv'>
 export type NavKey = 'overview' | 'fc' | 'work' | 'story' | 'talk' | 'skills' | 'ask' | 'cv' | 'contact'
 
 export type Item = {
@@ -30,7 +30,7 @@ export const ITEMS: Item[] = [
   { id: 'tape', x: 300, y: 2040, w: 1800, h: 46, r: -1.5, decor: true },
   { id: 'ring', x: 3020, y: 560, w: 190, h: 190, r: 0, decor: true },
   { id: 'spool', x: 650, y: 330, w: 110, h: 138, r: 8, decor: true },
-  { id: 'scissors', x: 1880, y: 300, w: 220, h: 110, r: -12, decor: true },
+  { id: 'scissors', x: 1880, y: 300, w: 220, h: 110, r: -12, open: 'scissors' },
   { id: 'stamp', x: 1400, y: 860, w: 170, h: 170, r: 0, decor: true },
   { id: 'fc', x: 1120, y: 500, w: 250, r: -7, open: 'fc', cls: 'it-fc' },
   { id: 'jacket', x: 830, y: 560, w: 200, h: 200, r: -14, open: 'fc', drag: true },
@@ -47,7 +47,7 @@ export const ITEMS: Item[] = [
   { id: 'me', x: 1600, y: 1470, w: 210, r: 6, open: 'talk', drag: true },
   { id: 'cloth', x: 2110, y: 1390, w: 800, h: 540, r: 0, open: 'skills' },
   { id: 'sklabel', x: 2170, y: 1935, w: 330, r: -2, open: 'skills' },
-  { id: 'oldcv', x: 170, y: 600, w: 300, h: 390, r: -8, decor: true },
+  { id: 'oldcv', x: 170, y: 600, w: 300, h: 390, r: -8, open: 'oldcv', drag: true },
   { id: 'ask', x: 1585, y: 1790, w: 250, h: 250, r: -3, open: 'ask' },
   { id: 'printer', x: 2990, y: 1580, w: 300, h: 120, r: 0, open: 'cv' },
   { id: 'env', x: 2960, y: 1050, w: 330, h: 220, r: -4, open: 'contact' },
@@ -58,7 +58,7 @@ export const ITEMS: Item[] = [
 export const SHEET = { x: 1500, y: 930, w: 600, h: 420 }
 
 /** The items a camera move frames for each key. */
-export const GROUPS: Record<Exclude<OpenKey, 'sheet'> | 'sheet', string[]> = {
+export const GROUPS: Record<OpenKey, string[]> = {
   sheet: ['sheet'],
   fc: ['fc', 'fctag', 'jacket', 'shoes'],
   work: ['vela', 'trails', 'sky'],
@@ -71,6 +71,8 @@ export const GROUPS: Record<Exclude<OpenKey, 'sheet'> | 'sheet', string[]> = {
   ask: ['ask'],
   cv: ['printer'],
   contact: ['env', 'card'],
+  scissors: ['scissors'],
+  oldcv: ['oldcv'],
 }
 
 /** The measuring tape at the bottom: section and its centimetre mark. */

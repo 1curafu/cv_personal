@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import IconButton from '@/components/ui/IconButton'
 import LangMenu from '@/components/ui/LangMenu'
+import SoundToggle from '@/components/site/SoundToggle'
 import ThemeToggle from '@/components/site/ThemeToggle'
 import type { Dict, Locale } from '@/i18n'
 
@@ -18,6 +19,7 @@ export default function Header({ lang, t, extra, simple = true }: { lang: Locale
       <nav className="flex items-center gap-1">
         {extra}
         <LangMenu current={lang} label={t.tip.lang} />
+        <SoundToggle labels={{ on: t.tip.on, off: t.tip.off }} />
         <ThemeToggle labels={{ on: t.ui.lightsOn, off: t.ui.lightsOff }} />
         {simple && (
         <IconButton label={t.tip.simple} href={`/${lang}/simple`}>

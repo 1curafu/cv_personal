@@ -22,6 +22,8 @@ function curName(t: Dict, it: Item): string {
     ask: t.cur.ask,
     cv: t.cur.printer,
     contact: it.id === 'env' ? t.cur.env : t.cur.card,
+    scissors: t.cur.scissors,
+    oldcv: t.cur.oldcv,
   }
   return (it.open && by[it.open]) || t.cur.open
 }
@@ -236,6 +238,20 @@ function inner(t: Dict, it: Item): ReactNode {
           <span className="pl">{t.desk.printer}</span>
           <span className="led" />
           <span className="slot" />
+          <div className="out">
+            <div className="cvp">
+              <b>{person.name}</b>
+              <small>{t.cvdoc.role}</small>
+              <small className="for" />
+              <i style={{ width: '90%' }} />
+              <i style={{ width: '70%' }} />
+              <i style={{ width: '82%' }} />
+              <i style={{ width: '55%' }} />
+              <i style={{ width: '88%' }} />
+              <i style={{ width: '64%' }} />
+              <i style={{ width: '76%' }} />
+            </div>
+          </div>
         </div>
       )
     case 'env':
