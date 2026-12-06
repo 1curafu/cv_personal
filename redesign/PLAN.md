@@ -240,8 +240,12 @@ findings into this file.
 Phase 9: Vercel preview link, Playwright e2e in `e2e/` (story, desk, panels, project page,
 PDF, language switch, simple version, reduced motion), PR to `main` for Mykhailo's review.
 
-Open questions for Mykhailo: Swift level 3 and Kotlin level 2 (guessed), the domain (if
-bought), the original CV photo if the PDF needs a sharper one.
+Answers of 6 Dec 2026: Swift 3 and Kotlin 2 are right. No domain will be bought (the site
+stays on Vercel; leave the domain out everywhere). The sharper CV photo: decide later.
+`ANTHROPIC_API_KEY`, `RESEND_API_KEY` and `MAIL_TO` on Vercel: Mykhailo adds them later
+(needed in phase 7).
+
+`package-lock.json` is committed since 6 Dec (it was in `.gitignore`, so `npm ci` failed).
 
 ## Checklist
 

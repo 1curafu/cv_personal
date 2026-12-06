@@ -46,7 +46,7 @@ TypeScript 5 core · React 5 core · JavaScript 5 core · Next.js 4 core · Supa
 Tailwind 4 core · Swift 3 core · Kotlin 2 · HTML & CSS 5 · Responsive UI 4 · REST APIs 4 ·
 Auth & Data 3 · Python 3 · C# 3 · SQL 3 · Git 4 · Bash 3 · Angular 1.
 
-Swift 3 and Kotlin 2 are guesses: confirm with Mykhailo. Removed from the old CV: Java,
+Swift 3 and Kotlin 2 confirmed by Mykhailo on 6 Dec 2026. Removed from the old CV: Java,
 PowerShell, Django as a skill, MySQL, MariaDB, SQLite, WinForms, WPF, operating systems.
 
 ## References
@@ -56,4 +56,10 @@ PowerShell, Django as a skill, MySQL, MariaDB, SQLite, WinForms, WPF, operating 
 ## Photo
 
 The current portrait (`mockups/atelier/portrait.webp`) is used. The photo in the old CV is
-only about 240 px wide in the PDF; ask for the original if it should be used.
+only about 240 px wide in the PDF. Whether the PDF needs a sharper original: decided later
+(Mykhailo, 6 Dec 2026), keep the current portrait until then.
+
+## Domain
+
+No domain will be bought (Mykhailo, 6 Dec 2026). The site stays on its Vercel address;
+do not put any custom domain on the site, in metadata or in the PDF.
