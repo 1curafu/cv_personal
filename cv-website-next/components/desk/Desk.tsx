@@ -186,11 +186,11 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
 
   /** The camera that frames a group beside the open panel (or full screen). */
   const camFor = useCallback(
-    (r: Rect, full = false): Cam => {
+    (r: Rect, full = false, maxS?: number): Cam => {
       const { w, h } = view.current
       const area = full ? { x: 0, y: 64, w, h: h - 64 } : small() ? { x: 0, y: 56, w, h: h * 0.42 - 56 } : { x: 0, y: 70, w: w - 480, h: h - 140 }
       const c = fit(r, area, 0.84)
-      c.s = Math.min(c.s, small() ? 1.4 : 1.5)
+      c.s = Math.min(c.s, maxS ?? (small() ? 1.4 : 1.5))
       return { s: c.s, x: area.x + area.w / 2 - (r.x + r.w / 2) * c.s, y: area.y + area.h / 2 - (r.y + r.h / 2) * c.s }
     },
     [],
@@ -594,8 +594,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       if (key === 'cv' && !printed.current) {
         const r0 = rectOf(['printer'])
         r0.h += 340
-        const c0 = camFor(r0)
-        c0.s = Math.min(c0.s, 1.3)
+        const c0 = camFor(r0, false, 1.3)
         setNav('cv')
         setPlace(labels.nav.cv)
         flyTo(c0)
@@ -609,7 +608,9 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       const navKey = (key === 'sheet' ? 'overview' : key) as NavKey
       setNav(navKey)
       setPlace(key === 'sheet' ? labels.page : labels.nav[navKey])
-      flyTo(camFor(rectOf(GROUPS[key])))
+      const box = rectOf(GROUPS[key])
+      if (key === 'cv') box.h += 340
+      flyTo(camFor(box, false, key === 'cv' ? 1.3 : undefined))
       setOpen(key)
       setShown(key)
     },

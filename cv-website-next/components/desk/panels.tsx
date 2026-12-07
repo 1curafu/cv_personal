@@ -9,6 +9,7 @@ import { cvDoc } from '@/content/cvDoc'
 import { localeNames, type Dict, type Locale } from '@/i18n'
 import AskForm from './AskForm'
 import CvPanel from './CvPanel'
+import LatestCommitRow from './LatestCommitRow'
 import type { PanelKey } from './layout'
 
 const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi']
@@ -106,6 +107,7 @@ export function renderPanels(t: Dict, lang: Locale): Record<PanelKey, ReactNode>
     story: (
       <>
         <h2>{rich(t.story.h)}</h2>
+        <LatestCommitRow label={t.story.latest} lang={lang} />
         <ol className="tl">
           {t.timeline.map(([date, title, d], i) => (
             <li key={i}>
