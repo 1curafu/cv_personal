@@ -472,7 +472,7 @@ body.cutting .desk .cutline { display: block; }
 .desk .cord { --pull: 0px; position: fixed; right: 24px; top: 0; z-index: 92; width: 28px; height: calc(76px + var(--pull)); padding: 0; border: 0; background: transparent; cursor: grab; touch-action: none; transform-origin: 50% 0; }
 .desk .cord:hover { animation: desk-sway 1.6s var(--eio) infinite alternate; }
 .desk .cord:active { cursor: grabbing; animation: none; }
-.desk .cord .cl { position: absolute; left: 50%; top: 0; width: 1.5px; height: calc(54px + var(--pull)); margin-left: -.75px; background: linear-gradient(color-mix(in srgb, var(--ink) 30%, transparent), var(--ink-soft)); }
+.desk .cord .cl { position: absolute; left: 50%; top: 0; width: 1.5px; height: calc(54px + var(--pull)); margin-left: -.75px; background: linear-gradient(color-mix(in srgb, var(--ink) 30%, transparent), var(--ink-2)); }
 .desk .cord .ck { position: absolute; left: 50%; top: calc(52px + var(--pull)); width: 11px; height: 21px; margin-left: -5.5px; border-radius: 5px 5px 6px 6px; background: linear-gradient(90deg, #7e4229, #B86A47 42%, #dc9e78 58%, #9A5236); box-shadow: 0 3px 6px rgba(0,0,0,.4); }
 .desk .cord .ck::after { content: ''; position: absolute; left: 3px; right: 3px; top: 4px; height: 1px; background: rgba(0,0,0,.25); }
 .desk .cord[data-tip]::after { top: calc(52px + var(--pull)); left: auto; right: calc(100% + 4px); translate: 4px 0; }
@@ -526,6 +526,7 @@ body.y2k .desk .tp-mk, body.y2k .desk .cord, body.y2k .desk .tp-in::before { dis
 .desk .cloth.webgl .sw { display: none; }
 .desk .cloth.webgl canvas { display: block; width: 100%; height: 100%; }
 
-/* leave room for the hanging lamp cord on the right */
+/* leave room for the hanging lamp cord on the right; keep desk header transparent like the prototype */
 body:has(.desk .cord) header { padding-right: 66px; }
+body:has(.desk) header::before { display: none; }
 @media (max-width: 860px) { body:has(.desk .cord) header { padding-right: 54px; } }

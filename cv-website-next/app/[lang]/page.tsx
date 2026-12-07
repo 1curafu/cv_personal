@@ -20,7 +20,7 @@ export default async function Page({ params }: PageProps<'/[lang]'>) {
   const pno = Object.fromEntries(Object.entries(t.pno).map(([k, v]) => [k, plain(v)])) as typeof t.pno
   return (
     <>
-      <Header lang={lang} t={t} extra={<ReplayButton label={t.tip.story} />} />
+      <Header lang={lang} t={t} extra={<ReplayButton label={t.tip.story} />} theme={false} />
       <main>
         <Desk
           lang={lang}
