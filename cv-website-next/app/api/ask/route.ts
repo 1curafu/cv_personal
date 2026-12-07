@@ -1,7 +1,17 @@
 import { NextResponse } from 'next/server'
-import { person } from '@/content/cv'
 import { getDictionary, isLocale } from '@/i18n'
-import { askClaude, buildFacts, cannedAnswer, checkRate, clientIp } from '@/lib/ai'
+import {
+  askClaude,
+  askSystemPrompt,
+  buildFacts,
+  cannedAnswer,
+  checkRate,
+  clientIp,
+  guardAskOutput,
+  looksLikeInjection,
+  sanitizeInput,
+  scopeRefusal,
+} from '@/lib/ai'
 
 export async function POST(req: Request) {
   const ip = clientIp(req)
@@ -17,18 +27,23 @@ export async function POST(req: Request) {
   }
 
   const raw = typeof body.q === 'string' ? body.q : typeof body.question === 'string' ? body.question : ''
-  const q = raw.replace(/\s+/g, ' ').trim().slice(0, 300)
+  const q = sanitizeInput(raw, 300)
   if (!q) return NextResponse.json({ error: 'empty' }, { status: 400 })
 
   const lang = typeof body.lang === 'string' && isLocale(body.lang) ? body.lang : 'en'
-  const t = await getDictionary(lang)
-  const facts = buildFacts(t)
 
-  const prompt = `You are "the atelier", a friendly voice on ${person.name}'s portfolio website. Answer the visitor's question about Mykhailo using ONLY the facts below. If the facts do not cover it, say plainly that it is not in your notes and suggest writing to him at ${person.email}. Never invent facts. Reply in the language of the question, in at most 60 words, warm and concise, plain text without markdown or lists.\n\nFACTS:\n${facts}\n\nQUESTION: ${q}`
+  // Block prompt-injection attempts before calling the model
+  if (looksLikeInjection(q)) {
+    return NextResponse.json({ answer: scopeRefusal(lang), source: 'guard' })
+  }
+
+  const t = await getDictionary(lang)
+  const system = askSystemPrompt(buildFacts(t))
+  const userMessage = `<visitor_question>\n${q}\n</visitor_question>`
 
   try {
-    const answer = await askClaude(prompt, 180)
-    if (answer) return NextResponse.json({ answer, source: 'ai' })
+    const answer = await askClaude(system, userMessage, 180)
+    if (answer) return NextResponse.json({ answer: guardAskOutput(answer, lang), source: 'ai' })
   } catch {
     // fall through to grounded fallback
   }
