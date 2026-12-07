@@ -5,27 +5,32 @@ import {
   askSystemPrompt,
   buildFacts,
   cannedAnswer,
-  checkRate,
+  checkRateDistributed,
   clientIp,
   guardAskOutput,
+  isAllowedOrigin,
   looksLikeInjection,
+  readSmallJson,
   sanitizeInput,
   scopeRefusal,
 } from '@/lib/ai'
 
 export async function POST(req: Request) {
+  if (!isAllowedOrigin(req)) {
+    return NextResponse.json({ error: 'forbidden' }, { status: 403 })
+  }
+
   const ip = clientIp(req)
-  if (!checkRate(`ask:${ip}`, 15, 60_000)) {
+  if (!(await checkRateDistributed(`ask:${ip}`, 15, 60))) {
     return NextResponse.json({ error: 'rate_limited' }, { status: 429 })
   }
 
-  let body: { q?: unknown; question?: unknown; lang?: unknown }
-  try {
-    body = (await req.json()) as { q?: unknown; question?: unknown; lang?: unknown }
-  } catch {
-    return NextResponse.json({ error: 'bad_json' }, { status: 400 })
+  const parsed = await readSmallJson<{ q?: unknown; question?: unknown; lang?: unknown }>(req, 4096)
+  if (!parsed.ok) {
+    return NextResponse.json({ error: parsed.status === 413 ? 'too_large' : 'bad_json' }, { status: parsed.status })
   }
 
+  const body = parsed.data
   const raw = typeof body.q === 'string' ? body.q : typeof body.question === 'string' ? body.question : ''
   const q = sanitizeInput(raw, 300)
   if (!q) return NextResponse.json({ error: 'empty' }, { status: 400 })

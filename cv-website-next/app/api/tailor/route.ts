@@ -3,28 +3,33 @@ import { getDictionary, isLocale, localeNames } from '@/i18n'
 import {
   askClaude,
   buildFacts,
-  checkRate,
+  checkRateDistributed,
   clientIp,
+  isAllowedOrigin,
   looksLikeInjection,
   parseTailored,
+  readSmallJson,
   sanitizeInput,
   tailorSystemPrompt,
   tailTemplate,
 } from '@/lib/ai'
 
 export async function POST(req: Request) {
+  if (!isAllowedOrigin(req)) {
+    return NextResponse.json({ error: 'forbidden' }, { status: 403 })
+  }
+
   const ip = clientIp(req)
-  if (!checkRate(`tailor:${ip}`, 10, 60_000)) {
+  if (!(await checkRateDistributed(`tailor:${ip}`, 10, 60))) {
     return NextResponse.json({ error: 'rate_limited' }, { status: 429 })
   }
 
-  let body: { who?: unknown; lang?: unknown }
-  try {
-    body = (await req.json()) as { who?: unknown; lang?: unknown }
-  } catch {
-    return NextResponse.json({ error: 'bad_json' }, { status: 400 })
+  const parsedBody = await readSmallJson<{ who?: unknown; lang?: unknown }>(req, 4096)
+  if (!parsedBody.ok) {
+    return NextResponse.json({ error: parsedBody.status === 413 ? 'too_large' : 'bad_json' }, { status: parsedBody.status })
   }
 
+  const body = parsedBody.data
   const who = typeof body.who === 'string' ? sanitizeInput(body.who, 80) : ''
   if (!who) return NextResponse.json({ error: 'empty' }, { status: 400 })
 
