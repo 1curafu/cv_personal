@@ -1,10 +1,8 @@
 import { expect, test } from '@playwright/test'
 
 async function scrollToDesk(page: import('@playwright/test').Page) {
-  for (let i = 0; i < 30; i++) {
-    await page.mouse.wheel(0, 600)
-    await page.waitForTimeout(90)
-  }
+  const maxY = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)
+  await page.evaluate(y => window.scrollTo(0, y), maxY)
   await expect(page.locator('.desk')).toHaveClass(/live/, { timeout: 10_000 })
 }
 

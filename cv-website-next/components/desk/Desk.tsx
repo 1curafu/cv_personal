@@ -13,7 +13,7 @@ import { cutOldCv } from './scissors'
 import { buildStory, finalState, type Story } from '@/components/story/story'
 import { useToast } from '@/components/ui/Toast'
 import { FLIP_KEY } from '@/components/work/ProjectFlip'
-import { takeScroll } from '@/lib/keepScroll'
+import { clearKeepScroll, takeScroll } from '@/lib/keepScroll'
 import { snd } from '@/lib/sound'
 import { createThrow, type Throw } from './throw'
 
@@ -836,6 +836,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       }
     }
     root?.classList.add('ready')
+    requestAnimationFrame(() => clearKeepScroll())
     addEventListener('resize', size)
     return () => {
       removeEventListener('resize', size)

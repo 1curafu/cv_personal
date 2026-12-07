@@ -6,11 +6,23 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 const KEY = 'atelier-keep-y'
+let keepTimer: ReturnType<typeof setTimeout> | undefined
 
 export function saveScroll(to: string) {
   try {
-    sessionStorage.setItem(KEY, JSON.stringify({ to, y: Math.round(scrollY), at: Date.now() }))
+    const y = Math.round(scrollY)
+    sessionStorage.setItem(KEY, JSON.stringify({ to, y, at: Date.now() }))
+    if (y > 0) {
+      document.documentElement.dataset.keepScroll = '1'
+      clearTimeout(keepTimer)
+      keepTimer = setTimeout(() => delete document.documentElement.dataset.keepScroll, 2000)
+    }
   } catch {}
+}
+
+export function clearKeepScroll() {
+  clearTimeout(keepTimer)
+  delete document.documentElement.dataset.keepScroll
 }
 
 /** The saved place for this page, once; null when there is none or it is stale. */

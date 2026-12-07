@@ -94,6 +94,7 @@ export function buildStory(c: Ctx): Story {
   c.apply()
   gsap.set($('.mat'), { opacity: 0 })
   gsap.set($('.sheet'), { autoAlpha: 0 })
+  gsap.set($('.hud'), { opacity: 0 })
   gsap.set($('.scrollhint'), { opacity: 0 })
 
   // the title card arrives on load, before any scrolling
@@ -165,9 +166,9 @@ export function buildStory(c: Ctx): Story {
   const st = ScrollTrigger.create({
     trigger: c.stage,
     start: 'top top',
-    end: () => `+=${innerHeight * 8}`,
+    end: () => `+=${innerHeight * 11}`,
     pin: true,
-    scrub: 0.7,
+    scrub: 1.05,
     animation: tl,
     invalidateOnRefresh: true,
   })
@@ -183,9 +184,11 @@ export function buildStory(c: Ctx): Story {
     /** Straight to a scroll position, without playing the way there. */
     jump: (y: number) =>
       restoreScroll(y, () => {
+        const p = Math.max(0, Math.min(1, (y - st.start) / Math.max(1, st.end - st.start)))
         st.getTween()?.progress(1)
-        at(tl.progress())
-        c.setEra(eraAt(tl.progress()), true)
+        tl.progress(p)
+        at(p)
+        c.setEra(eraAt(p), true)
       }),
     kill: () => {
       cue.kill()

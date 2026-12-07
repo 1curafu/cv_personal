@@ -47,6 +47,13 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
   const t = await getDictionary(lang)
   return (
     <html lang={htmlLang(lang)} suppressHydrationWarning className={`${cormorant.variable} ${manrope.variable}`}>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var s=JSON.parse(sessionStorage.getItem('atelier-keep-y')||'');if(s&&s.to===location.pathname&&s.y>0&&Date.now()-s.at<15000)document.documentElement.dataset.keepScroll='1'}catch(e){}`,
+          }}
+        />
+      </head>
       <body>
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} themes={['dark', 'light']}>
           <ToastProvider>
