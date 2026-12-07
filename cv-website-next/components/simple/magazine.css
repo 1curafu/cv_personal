@@ -244,7 +244,6 @@ html.light .mag .page{box-shadow:0 -30px 60px -24px rgba(14,14,16,.25)}
 .mag > header { z-index: 70; }
 .mag.toc-open > header { z-index: 66; }
 .mag .lm-btn[aria-controls="toc"] { margin-right: 4px; }
-.mag .cover-page img { width: 100%; height: 100%; }
 .mag .talk .sp { display: inline-block; width: clamp(18px, 3.6vw, 62px); }
 .mag .talk[data-long] { flex-wrap: wrap; height: auto; min-height: clamp(110px, 16vw, 260px); }
 .mag .talk[data-long] .l { font-size: clamp(54px, 11vw, 200px); }

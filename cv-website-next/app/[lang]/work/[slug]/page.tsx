@@ -6,6 +6,7 @@ import { ART } from '@/components/simple/drawings'
 import FactsLine from '@/components/ui/FactsLine'
 import Rich from '@/components/ui/Rich'
 import ThreadLink from '@/components/ui/ThreadLink'
+import ProjectFlip from '@/components/work/ProjectFlip'
 import { projects } from '@/content/cv'
 import { getDictionary, htmlLang, isLocale, locales } from '@/i18n'
 
@@ -65,6 +66,7 @@ export default async function ProjectPage({ params }: PageProps<'/[lang]/work/[s
         </h1>
 
         <div
+          data-flip-art=""
           className="mt-10 aspect-[4/3] overflow-hidden rounded-[22px] sm:aspect-[16/8] [&_svg]:block [&_svg]:h-full [&_svg]:w-full"
           role="img"
           aria-label={p.name}
@@ -119,6 +121,7 @@ export default async function ProjectPage({ params }: PageProps<'/[lang]/work/[s
             </span>
           </Link>
         </nav>
+        <ProjectFlip slug={p.slug} />
       </main>
     </>
   )

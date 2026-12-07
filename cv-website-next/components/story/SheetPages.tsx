@@ -47,7 +47,7 @@ const Shot = ({ v }: { v: string }) => (
   <div className="pg shot">
     <picture>
       <source media="(max-width: 860px)" srcSet={`/eras/${v}-m.webp`} />
-      <img className="sc" src={`/eras/${v}-d.webp`} alt="" draggable={false} decoding="async" />
+      <img className="sc" src={`/eras/${v}-d.webp`} alt="" width={1440} height={900} loading="lazy" draggable={false} decoding="async" />
     </picture>
   </div>
 )

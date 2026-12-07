@@ -31,7 +31,7 @@ export default function Hud({ t }: { t: Dict }) {
         </div>
         <h2 className="eraT">{t.eras[0][0]}</h2>
         <p className="d eraD">{t.eras[0][1]}</p>
-        <ol className="ruler">
+        <ol className="ruler" aria-hidden="true">
           <i className="rf" />
           {t.ruler.map(r => (
             <li key={r}>{r}</li>

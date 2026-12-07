@@ -272,6 +272,24 @@ all four languages (`en`, `de`, `ru`, `ua`), both themes (`dark` and `light`), a
    - `/robots.txt` (200), `/sitemap.xml` (200), `/en/opengraph-image` & `/ru/opengraph-image` (200 PNG).
    - Reduced motion wakes the desk directly with the title hidden.
    - Dev-only `next-themes` React 19 script warning does not occur in production builds.
+7. **Prototype parity pass & Lighthouse (7 Dec 2026):**
+   - **Side-by-side visual diff** (`index.html` & `boring.html` vs Next.js `/en`, `/en/simple`):
+     caught and fixed a leftover `.mag .cover-page img { width: 100%; height: 100%; }`
+     override in `magazine.css` that made the cover portrait full-bleed instead of framed
+     behind `KHIMICH`; also tuned `sizes` in `Magazine.tsx`. Title card, desk, Fitcheck
+     panel, and magazine cover/chapters now match the prototype pixel-for-pixel.
+   - **Phone tilt (`DeviceOrientationEvent`):** ported from mockup lines 1690–1706 into
+     `throw.ts` (`setTilt`) and `Desk.tsx`.
+   - **Polaroid FLIP transition:** `components/work/ProjectFlip.tsx` + `Desk.tsx` save the
+     polaroid's screen box & rotation in `sessionStorage` and run the GSAP `expo.inOut`
+     FLIP into `/[lang]/work/[slug]` while keeping real SSR URLs.
+   - **Lighthouse fixes:** `LangMenu` `aria-label` now starts with the visible code
+     (`EN — Language: English`), `Hud` ruler marked `aria-hidden="true"`, era screenshots
+     given explicit `width`/`height` + `loading="lazy"`.
+   - **Lighthouse production scores (`next start`):**
+     - `/en`: **100** Perf · **100** A11y · **100** Best Practices · **100** SEO
+     - `/en/simple`: **95** Perf · **96** A11y · **100** Best Practices · **100** SEO
+     - `/en/cv`: **100** Perf · **96** A11y · **100** Best Practices · **100** SEO
 
 ## Phase 9 notes — e2e & PR (done 7 Dec 2026)
 

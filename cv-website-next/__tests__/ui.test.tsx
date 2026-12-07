@@ -68,7 +68,7 @@ describe('LangMenu', () => {
   it('opens with the current language checked and focused', async () => {
     const user = userEvent.setup()
     render(<LangMenu current="en" label="Language" />)
-    const btn = screen.getByRole('button', { name: 'Language: English' })
+    const btn = screen.getByRole('button', { name: 'EN — Language: English' })
     await user.click(btn)
     expect(btn).toHaveAttribute('aria-expanded', 'true')
     const en = screen.getByRole('menuitemradio', { name: /English/ })

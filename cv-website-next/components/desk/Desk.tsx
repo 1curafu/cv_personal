@@ -12,6 +12,7 @@ import Panel from './Panel'
 import { cutOldCv } from './scissors'
 import { buildStory, finalState, type Story } from '@/components/story/story'
 import { useToast } from '@/components/ui/Toast'
+import { FLIP_KEY } from '@/components/work/ProjectFlip'
 import { takeScroll } from '@/lib/keepScroll'
 import { snd } from '@/lib/sound'
 import { createThrow, type Throw } from './throw'
@@ -554,7 +555,8 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
         return
       }
       if (key === 'p0' || key === 'p1' || key === 'p2') {
-        const href = `/${lang}/work/${slugs[+key[1]]}`
+        const slug = slugs[+key[1]]
+        const href = `/${lang}/work/${slug}`
         router.prefetch(href)
         setOpen(null)
         setNav('work')
@@ -564,6 +566,23 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
         const leave = () => {
           if (gone) return
           gone = true
+          // Save the polaroid's screen box so the project page can FLIP from it
+          const it = document.getElementById(`it-${slug}`)
+          const ph = it?.querySelector<HTMLElement>('.ph')
+          if (it && ph) {
+            const r = ph.getBoundingClientRect()
+            const w = ph.offsetWidth * cam.current.s
+            const h = ph.offsetHeight * cam.current.s
+            const baseR = ITEMS.find(i => i.id === slug)?.r ?? 0
+            const rot = baseR + Number(gsap.getProperty(it, 'rotation'))
+            try {
+              sessionStorage.setItem(
+                FLIP_KEY,
+                JSON.stringify({ slug, left: r.left + r.width / 2 - w / 2, top: r.top + r.height / 2 - h / 2, width: w, height: h, rotation: rot, t: Date.now() }),
+              )
+            } catch {}
+          }
+          snd.page()
           router.push(href)
         }
         flyTo(to, leave)
@@ -1146,6 +1165,45 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       el.removeEventListener('wheel', onStageWheel)
     }
   }, [endTour, eraseHints, idleReset])
+
+  // ---------- phone tilt (mobile): the desk leans and loose things slide (mockup 1690-1706)
+  useEffect(() => {
+    const el = stage.current
+    if (!el || typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) return
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) return
+    let asked = false
+    const onOri = (e: DeviceOrientationEvent) => {
+      if (!live.current || e.beta == null || e.gamma == null || reduced()) return
+      const bt = e.beta - 35
+      const gm = e.gamma
+      const rx = Math.max(-7, Math.min(7, -bt * 0.16))
+      const ry = Math.max(-7, Math.min(7, gm * 0.16))
+      const tiltEl = rootEl.current?.querySelector<HTMLElement>('.tilt')
+      if (tiltEl) gsap.to(tiltEl, { rotationX: rx, rotationY: ry, duration: 0.6, overwrite: 'auto' })
+      const on = Math.abs(gm) > 14 || Math.abs(bt) > 20
+      throwRef.current?.setTilt(on ? Math.sin((gm * Math.PI) / 180) * 0.7 : 0, on ? Math.sin((bt * Math.PI) / 180) * 0.7 : 0, on)
+    }
+    const ask = () => {
+      if (asked || !live.current) return
+      asked = true
+      const DOE = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> }
+      if (typeof DOE.requestPermission === 'function') {
+        DOE.requestPermission()
+          .then(r => {
+            if (r === 'granted') addEventListener('deviceorientation', onOri)
+          })
+          .catch(() => {})
+      } else {
+        addEventListener('deviceorientation', onOri)
+      }
+    }
+    el.addEventListener('pointerdown', ask, { passive: true })
+    return () => {
+      el.removeEventListener('pointerdown', ask)
+      removeEventListener('deviceorientation', onOri)
+      throwRef.current?.setTilt(0, 0, false)
+    }
+  }, [])
 
   // ---------- reprint CV on the desk when CvPanel tailors it (PLAN phase 7.2)
   useEffect(() => {

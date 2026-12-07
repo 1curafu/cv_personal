@@ -82,7 +82,7 @@ export default function Magazine({ lang, t }: { lang: Locale; t: Dict }) {
           </ol>
         </div>
         <div className="cover-page" id="coverPage">
-          <Image src={portrait} alt={m.iv.photo} priority sizes="100vw" />
+          <Image src={portrait} alt={m.iv.photo} priority sizes="(max-width: 860px) 56vw, 380px" />
           <div className="shade" />
           <div className="issue k" style={{ color: 'rgba(237,230,216,.85)' }}>
             <span>{m.issueLine[0]}</span>

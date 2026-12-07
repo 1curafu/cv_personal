@@ -91,7 +91,7 @@ export default function LangMenu({ current, label }: { current: Locale; label: s
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        aria-label={`${label}: ${localeNames[current]}`}
+        aria-label={`${current.toUpperCase()} — ${label}: ${localeNames[current]}`}
         onClick={e => {
           how.current = e.detail === 0 ? 'key' : 'pointer'
           setOpen(o => !o)

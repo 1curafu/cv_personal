@@ -9,6 +9,8 @@ gsap.registerPlugin(Draggable)
 export type Throw = {
   /** Input only while the desk is live. */
   enable: (on: boolean) => void
+  /** Gravity from phone tilt (mobile DeviceOrientationEvent). */
+  setTilt: (x: number, y: number, on: boolean) => void
   /** True right after a drag, so the click that ends it does not open the thing. */
   justDragged: () => boolean
   /** Drop an element from physics (e.g. the old CV after scissors cut it). */
@@ -33,6 +35,7 @@ export function createThrow({ onRest, reduced }: Opts): Throw {
   const all: { b: Body; el: HTMLElement; d: Draggable }[] = []
   let dragEnd = 0
   let lastThud = 0
+  const tilt = { x: 0, y: 0, on: false }
 
   const measure = (b: Body, el: HTMLElement) => {
     b.L = el.offsetLeft
@@ -97,8 +100,14 @@ export function createThrow({ onRest, reduced }: Opts): Throw {
     const now = performance.now()
     let rested = false
     for (const { b, el, d } of all) {
-      if (!b.moving || b.held) continue
-      if (step(b, W, H)) {
+      if (b.held) continue
+      if (tilt.on && !reduced()) {
+        b.vx += tilt.x
+        b.vy += tilt.y
+        b.moving = true
+      }
+      if (!b.moving) continue
+      if (step(b, W, H) && !tilt.on) {
         d.update()
         rested = true
       }
@@ -127,6 +136,12 @@ export function createThrow({ onRest, reduced }: Opts): Throw {
           b.held = false
         }
       }
+      if (!on) tilt.on = false
+    },
+    setTilt(x, y, on) {
+      tilt.x = x
+      tilt.y = y
+      tilt.on = on
     },
     justDragged: () => performance.now() - dragEnd < 300,
     remove(el) {
