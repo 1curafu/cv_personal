@@ -9,6 +9,7 @@ import { useGSAP } from '@gsap/react'
 import Lenis from 'lenis'
 import { COMMITS as commitMeta } from './chapters'
 import { SLOTS } from './drawings'
+import { FROM_KEY } from '@/components/work/ProjectBack'
 import { restoreScroll, takeScroll } from '@/lib/keepScroll'
 
 gsap.registerPlugin(ScrollTrigger, SplitText, Draggable, useGSAP)
@@ -148,6 +149,9 @@ export default function MagazineShell({ children }: { children: ReactNode }) {
     () => {
       const el = root.current
       if (!el) return
+      try {
+        sessionStorage.setItem(FROM_KEY, 'simple')
+      } catch {}
       const q = gsap.utils.selector(el)
       const one = <T extends Element = HTMLElement>(s: string) => el.querySelector<T>(s)
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches

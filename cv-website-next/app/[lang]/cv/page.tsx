@@ -31,12 +31,12 @@ export default async function Page({ params }: PageProps<'/[lang]/cv'>) {
   void _t
   return (
     <>
-      <Header lang={lang} t={t} />
+      <Header lang={lang} t={t} homeHref={`/${lang}#desk`} />
       <main className="pl-page" id="main">
         <CvSheetClient
           lang={lang}
           baseDoc={doc}
-          backHref={`/${lang}`}
+          backHref={`/${lang}#desk`}
           labels={labels}
           tailorLabels={{
             th: t.cv.th,

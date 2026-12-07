@@ -10,10 +10,10 @@ import type { Dict, Locale } from '@/i18n'
  * Brand on the left; language, lights and the simple version on the right.
  * A soft band of the page colour keeps text from showing through while scrolling.
  */
-export default function Header({ lang, t, extra, simple = true, theme = true }: { lang: Locale; t: Dict; extra?: ReactNode; simple?: boolean; theme?: boolean }) {
+export default function Header({ lang, t, extra, simple = true, theme = true, homeHref }: { lang: Locale; t: Dict; extra?: ReactNode; simple?: boolean; theme?: boolean; homeHref?: string }) {
   return (
     <header className="fixed inset-x-0 top-0 z-90 flex h-16 items-center justify-between px-4 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-bottom-6 before:-z-10 before:bg-linear-to-b before:from-bg before:from-55% before:to-transparent before:content-[''] sm:px-7">
-      <Link href={`/${lang}`} aria-label={t.ui.home} className="font-display text-[22px] leading-none whitespace-nowrap text-ink no-underline">
+      <Link href={homeHref ?? `/${lang}`} aria-label={t.ui.home} className="font-display text-[22px] leading-none whitespace-nowrap text-ink no-underline">
         Atelier <em>Khimich</em>
       </Link>
       <nav className="flex items-center gap-1">

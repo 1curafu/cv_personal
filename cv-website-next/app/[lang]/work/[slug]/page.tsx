@@ -6,6 +6,7 @@ import { ART } from '@/components/simple/drawings'
 import FactsLine from '@/components/ui/FactsLine'
 import Rich from '@/components/ui/Rich'
 import ThreadLink from '@/components/ui/ThreadLink'
+import ProjectBack from '@/components/work/ProjectBack'
 import ProjectFlip from '@/components/work/ProjectFlip'
 import { projects } from '@/content/cv'
 import { getDictionary, htmlLang, isLocale, locales } from '@/i18n'
@@ -47,15 +48,13 @@ export default async function ProjectPage({ params }: PageProps<'/[lang]/work/[s
 
   return (
     <>
-      <Header lang={lang} t={t} />
+      <Header lang={lang} t={t} homeHref={`/${lang}#desk`} />
       <main className="mx-auto w-[min(1240px,calc(100%-40px))] pt-28 pb-24">
         <div className="flex flex-wrap items-baseline justify-between gap-4">
           <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-ink-2">
             {c.piece} {two(i + 1)} {c.of} {two(projects.length)}
           </p>
-          <ThreadLink href={`/${lang}/simple#ch2`} dir="back">
-            {c.back}
-          </ThreadLink>
+          <ProjectBack lang={lang} deskLabel={t.simple.back} simpleLabel={c.back} />
         </div>
 
         <p className="mt-10 text-[11px] font-extrabold uppercase tracking-[0.2em] text-acc">

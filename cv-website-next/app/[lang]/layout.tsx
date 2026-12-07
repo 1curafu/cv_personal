@@ -50,7 +50,7 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var s=JSON.parse(sessionStorage.getItem('atelier-keep-y')||'');if(s&&s.to===location.pathname&&s.y>0&&Date.now()-s.at<15000)document.documentElement.dataset.keepScroll='1'}catch(e){}`,
+            __html: `try{if(location.hash==='#desk'){document.documentElement.dataset.keepScroll='1'}else{var s=JSON.parse(sessionStorage.getItem('atelier-keep-y')||'');if(s&&s.to===location.pathname&&s.y>0&&Date.now()-s.at<15000)document.documentElement.dataset.keepScroll='1'}}catch(e){}`,
           }}
         />
       </head>

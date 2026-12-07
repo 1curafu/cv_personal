@@ -4,6 +4,8 @@ import Header from '@/components/site/Header'
 import Contents from '@/components/simple/Contents'
 import Magazine from '@/components/simple/Magazine'
 import MagazineShell from '@/components/simple/MagazineShell'
+import IconButton from '@/components/ui/IconButton'
+import ThreadLink from '@/components/ui/ThreadLink'
 import { PAGES } from '@/components/simple/chapters'
 import { getDictionary, isLocale, locales, htmlLang } from '@/i18n'
 import '@/components/simple/magazine.css'
@@ -32,7 +34,22 @@ export default async function Page({ params }: PageProps<'/[lang]/simple'>) {
         lang={lang}
         t={t}
         simple={false}
-        extra={<Contents label={t.mag.contents} close={t.mag.close} toc={t.mag.toc} page={t.mag.page} pages={PAGES} />}
+        homeHref={`/${lang}#desk`}
+        extra={
+          <>
+            <ThreadLink href={`/${lang}#desk`} dir="back" className="mr-2 hidden sm:inline-flex">
+              {t.simple.back}
+            </ThreadLink>
+            <span className="sm:hidden">
+              <IconButton label={t.simple.back} href={`/${lang}#desk`}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M19 12H5M11 6l-6 6 6 6" />
+                </svg>
+              </IconButton>
+            </span>
+            <Contents label={t.mag.contents} close={t.mag.close} toc={t.mag.toc} page={t.mag.page} pages={PAGES} />
+          </>
+        }
       />
       <Magazine lang={lang} t={t} />
     </MagazineShell>

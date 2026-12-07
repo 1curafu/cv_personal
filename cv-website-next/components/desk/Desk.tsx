@@ -12,6 +12,7 @@ import Panel from './Panel'
 import { cutOldCv } from './scissors'
 import { buildStory, finalState, type Story } from '@/components/story/story'
 import { useToast } from '@/components/ui/Toast'
+import { FROM_KEY } from '@/components/work/ProjectBack'
 import { FLIP_KEY } from '@/components/work/ProjectFlip'
 import { clearKeepScroll, takeScroll } from '@/lib/keepScroll'
 import { snd } from '@/lib/sound'
@@ -576,6 +577,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
             const baseR = ITEMS.find(i => i.id === slug)?.r ?? 0
             const rot = baseR + Number(gsap.getProperty(it, 'rotation'))
             try {
+              sessionStorage.setItem(FROM_KEY, 'desk')
               sessionStorage.setItem(
                 FLIP_KEY,
                 JSON.stringify({ slug, left: r.left + r.width / 2 - w / 2, top: r.top + r.height / 2 - h / 2, width: w, height: h, rotation: rot, t: Date.now() }),
@@ -833,6 +835,13 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       if (y != null) {
         if (story.current) story.current.jump(y)
         else scrollTo({ top: y, behavior: 'instant' })
+      } else if (location.hash === '#desk') {
+        const endY = innerHeight * 11
+        if (story.current) story.current.jump(endY)
+        else scrollTo({ top: endY, behavior: 'instant' })
+        try {
+          history.replaceState(null, '', location.pathname + location.search)
+        } catch {}
       }
     }
     root?.classList.add('ready')
