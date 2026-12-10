@@ -17,9 +17,9 @@ describe('desk layout', () => {
     const ids = new Set(ITEMS.map(i => i.id).concat('sheet'))
     for (const g of Object.values(GROUPS)) for (const id of g) expect(ids).toContain(id)
   })
-  it('opens something for every clickable item, and nothing for decoration', () => {
+  it('opens something for every clickable item, and nothing for decoration or the fabric canvas', () => {
     for (const it of ITEMS) {
-      if (it.decor) expect(it.open).toBeUndefined()
+      if (it.decor || it.id === 'cloth') expect(it.open).toBeUndefined()
       else expect(it.open).toBeDefined()
       if (it.open) expect(GROUPS[it.open]).toBeDefined()
     }

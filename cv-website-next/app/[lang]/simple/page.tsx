@@ -37,9 +37,11 @@ export default async function Page({ params }: PageProps<'/[lang]/simple'>) {
         homeHref={`/${lang}#desk`}
         extra={
           <>
-            <ThreadLink href={`/${lang}#desk`} dir="back" className="mr-2 hidden sm:inline-flex">
-              {t.simple.back}
-            </ThreadLink>
+            <span className="mr-2 hidden sm:inline-flex">
+              <ThreadLink href={`/${lang}#desk`} dir="back">
+                {t.simple.back}
+              </ThreadLink>
+            </span>
             <span className="sm:hidden">
               <IconButton label={t.simple.back} href={`/${lang}#desk`}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

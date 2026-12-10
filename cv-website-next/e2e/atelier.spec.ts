@@ -36,11 +36,14 @@ test.describe('Atelier Khimich smoke suite', () => {
     await page.keyboard.press('Escape')
     await expect(page.locator('.panel')).toBeHidden()
 
-    // Ask the atelier
+    // Ask the atelier (persists across panel switches)
     await page.click('.tapenav button[data-go="ask"]')
     await expect(page.locator('.panel')).toHaveAttribute('aria-modal', 'true')
     await page.locator('.panel .sugg button').first().click()
     await expect(page.locator('.panel .ans')).not.toHaveClass(/empty/, { timeout: 8_000 })
+    await page.click('.tapenav button[data-go="fc"]')
+    await page.click('.tapenav button[data-go="ask"]')
+    await expect(page.locator('.panel .ans')).not.toHaveClass(/empty/)
     await page.keyboard.press('Escape')
     await expect(page.locator('.panel')).toBeHidden()
 
@@ -72,11 +75,9 @@ test.describe('Atelier Khimich smoke suite', () => {
     await page.keyboard.type('2022')
     await expect(page.locator('body')).not.toHaveClass(/y2k/)
 
-    // Scissors cut the old CV
+    // Scissors cut the old CV directly from Overview (header must not block clicks)
     await page.keyboard.press('0')
-    await page.waitForTimeout(800)
-    await page.keyboard.press('ArrowUp')
-    await page.waitForTimeout(500)
+    await page.waitForTimeout(900)
     const scBox = await page.locator('#it-scissors').boundingBox()
     expect(scBox).not.toBeNull()
     await page.mouse.click(scBox!.x + scBox!.width / 2, scBox!.y + scBox!.height / 2)
@@ -92,10 +93,24 @@ test.describe('Atelier Khimich smoke suite', () => {
     expect(errs).toEqual([])
   })
 
-  test('project page opens directly and links to siblings', async ({ page }) => {
+  test('project page matches garment-spec layout, navigates with arrows, and returns to desk on Esc', async ({ page }) => {
     await page.goto('/en/work/vela', { waitUntil: 'networkidle' })
-    await expect(page.locator('h1')).toContainText('Vela')
-    await expect(page.locator('main')).toBeVisible()
+    await expect(page.locator('h1.pj-t')).toContainText('Vela')
+    await expect(page.locator('.pj-spec')).toBeVisible()
+    await expect(page.locator('.pj-pts li')).toHaveCount(3)
+
+    // Copy link shows paper-slip toast
+    await page.click('.pj-link')
+    await expect(page.locator('.slip')).toBeVisible()
+
+    // ArrowRight goes to next project, Escape returns to live desk
+    await page.keyboard.press('ArrowRight')
+    await page.waitForURL('**/en/work/trails')
+    await expect(page.locator('h1.pj-t')).toContainText('Trails')
+
+    await page.keyboard.press('Escape')
+    await page.waitForURL('**/en#desk')
+    await expect(page.locator('.desk')).toHaveClass(/live/, { timeout: 10_000 })
   })
 
   test('plain CV tailors for a company and downloads a PDF', async ({ page }) => {

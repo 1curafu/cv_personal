@@ -52,7 +52,8 @@ export default function ProjectFlip({ slug }: { slug: string }) {
       zIndex: '120',
       pointerEvents: 'none',
       overflow: 'hidden',
-      borderRadius: '22px',
+      borderRadius: '3px',
+      background: '#1a1714',
       transformOrigin: 'center center',
     })
     const svg = clone.querySelector('svg')
@@ -62,7 +63,7 @@ export default function ProjectFlip({ slug }: { slug: string }) {
     gsap.set(art, { opacity: 0 })
     gsap.set(clone, { x: src.left, y: src.top, width: src.width, height: src.height, rotation: src.rotation })
 
-    const rest = document.querySelectorAll('main > *:not([data-flip-art])')
+    const rest = document.querySelectorAll('.pj-t, .pj-side, .pj-art figcaption, .pj-lead, .pj-pts, .pj-nav, .pj-top')
     const tl = gsap.timeline({
       onComplete: () => {
         gsap.set(art, { opacity: 1 })

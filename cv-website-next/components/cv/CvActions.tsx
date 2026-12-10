@@ -18,7 +18,9 @@ export default function CvActions({ doc, lang, forWho, labels, backHref }: { doc
         <ThreadLink onClick={download} dir="download" aria-busy={busy}>
           {busy ? labels.making : labels.pdf}
         </ThreadLink>
-        <ThreadLink onClick={() => window.print()}>{labels.print}</ThreadLink>
+        <ThreadLink onClick={() => window.print()} dir="internal">
+          {labels.print}
+        </ThreadLink>
       </span>
     </div>
   )

@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Polaroid sketch magnifier radius (animatable custom property from prototype) */
+@property --rad {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 /* Light mode is the `.light` class on <html> (next-themes). Dark is the default. */
 @custom-variant light (&:where(.light, .light *));
 
@@ -96,55 +103,57 @@ a.skip:focus-visible {
 }
 
 /* ── Thread link (SPEC 2.1): a stitched line that closes into a solid one ── */
-.thread {
-  --t: 1.5px;
-  position: relative;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 7px;
-  padding: 5px 0 9px;
-  border: 0;
-  background:
-    linear-gradient(var(--acc), var(--acc)) 0 100% / 0% var(--t) no-repeat,
-    linear-gradient(90deg, color-mix(in srgb, var(--acc) 75%, transparent) 0 6px, transparent 6px 10px) 0 100% / 10px var(--t) repeat-x;
-  color: inherit;
-  font: 700 14.5px/1.3 var(--font-sans);
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-size 0.4s var(--eo);
-}
-.thread .arrow {
-  display: inline-block;
-  transition: translate var(--d1) var(--eo);
-}
-.thread:hover,
-.thread:focus-visible {
-  background-size: 100% var(--t), 10px var(--t);
-}
-.thread:hover .arrow,
-.thread:focus-visible .arrow {
-  translate: var(--ax, 3px) var(--ay, 0);
-}
-.thread[data-dir="external"] { --ax: 2px; --ay: -2px; }
-.thread[data-dir="download"] { --ax: 0; --ay: 3px; }
-.thread[data-dir="back"] { --ax: -3px; }
-.thread[data-dir="back"] .arrow { order: -1; }
-.thread:active { translate: 0 1px; }
-.thread:focus-visible { outline-offset: 4px; }
-.thread[aria-disabled="true"],
-.thread:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  background-size: 0% var(--t), 10px var(--t);
-}
-.thread.feature {
-  --t: 2px;
-  padding-bottom: 11px;
-  font: italic 500 clamp(28px, 3vw, 36px) / 1.1 var(--font-display);
-}
-.thread.feature .arrow {
-  font: 600 0.6em/1 var(--font-sans);
-  font-style: normal;
+@layer components {
+  .thread {
+    --t: 1.5px;
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 7px;
+    padding: 5px 0 9px;
+    border: 0;
+    background:
+      linear-gradient(var(--acc), var(--acc)) 0 100% / 0% var(--t) no-repeat,
+      linear-gradient(90deg, color-mix(in srgb, var(--acc) 75%, transparent) 0 6px, transparent 6px 10px) 0 100% / 10px var(--t) repeat-x;
+    color: inherit;
+    font: 700 14.5px/1.3 var(--font-sans);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-size 0.4s var(--eo);
+  }
+  .thread .arrow {
+    display: inline-block;
+    transition: translate var(--d1) var(--eo);
+  }
+  .thread:hover,
+  .thread:focus-visible {
+    background-size: 100% var(--t), 10px var(--t);
+  }
+  .thread:hover .arrow,
+  .thread:focus-visible .arrow {
+    translate: var(--ax, 3px) var(--ay, 0);
+  }
+  .thread[data-dir="external"] { --ax: 2px; --ay: -2px; }
+  .thread[data-dir="download"] { --ax: 0; --ay: 3px; }
+  .thread[data-dir="back"] { --ax: -3px; }
+  .thread[data-dir="back"] .arrow { order: -1; }
+  .thread:active { translate: 0 1px; }
+  .thread:focus-visible { outline-offset: 4px; }
+  .thread[aria-disabled="true"],
+  .thread:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    background-size: 0% var(--t), 10px var(--t);
+  }
+  .thread.feature {
+    --t: 2px;
+    padding-bottom: 11px;
+    font: italic 500 clamp(28px, 3vw, 36px) / 1.1 var(--font-display);
+  }
+  .thread.feature .arrow {
+    font: 600 0.6em/1 var(--font-sans);
+    font-style: normal;
+  }
 }
 
 /* ── Facts line (replaces chips) ── */
@@ -194,7 +203,17 @@ a.skip:focus-visible {
   transition: scale var(--d1) var(--eo);
 }
 .icon-btn:hover::before,
-.icon-btn:focus-visible::before { scale: 1; }
+.icon-btn:focus-visible::before,
+.icon-btn[aria-pressed="true"]::before { scale: 1; }
+
+/* Sound equalizer bars (prototype lines 402–408) */
+.bars { display: flex; align-items: center; gap: 2.5px; height: 16px; }
+.bars i { width: 2px; height: 3px; border-radius: 1px; background: currentColor; }
+.icon-btn[aria-pressed="true"] .bars i { animation: snd-bar 0.9s var(--eio) infinite alternate; }
+.icon-btn[aria-pressed="true"] .bars i:nth-child(2) { animation-delay: -0.3s; }
+.icon-btn[aria-pressed="true"] .bars i:nth-child(3) { animation-delay: -0.6s; }
+.icon-btn[aria-pressed="true"] .bars i:nth-child(4) { animation-delay: -0.15s; }
+@keyframes snd-bar { from { height: 3px; } to { height: 15px; } }
 
 [data-tip]::after {
   content: attr(data-tip);
@@ -312,7 +331,7 @@ a.skip:focus-visible {
   .lm-card { right: -60px; }
 }
 
-/* ── Toast: a paper slip from the top ── */
+/* ── Toast: a paper slip from the top (prototype lines 562–565) ── */
 .slip {
   position: fixed;
   left: 0;
@@ -323,6 +342,7 @@ a.skip:focus-visible {
   max-width: min(420px, calc(100vw - 40px));
   margin: 0 auto;
   padding: 14px 22px 16px;
+  visibility: hidden;
   background: var(--paper);
   color: var(--paper-ink);
   border-radius: 2px;
@@ -330,11 +350,30 @@ a.skip:focus-visible {
   text-align: center;
   box-shadow: 0 1px 1px rgba(0, 0, 0, 0.25), 0 18px 28px -14px rgba(0, 0, 0, 0.6);
   pointer-events: none;
-  animation: slip-in 0.5s var(--eo);
 }
-@keyframes slip-in {
-  from { opacity: 0; translate: 0 -18px; rotate: -2deg; }
-  to { opacity: 1; translate: 0 0; rotate: 0deg; }
+.slip .pin {
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: #b86a47;
+  box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.3), 0 2px 3px rgba(0, 0, 0, 0.35);
+}
+.slip .bar {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 6px;
+  height: 1.5px;
+  background: #b86a47;
+  opacity: 0.55;
+  transform-origin: 0 50%;
+}
+@media (max-width: 860px) {
+  .slip { top: 58px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

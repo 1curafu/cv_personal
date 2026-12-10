@@ -160,10 +160,6 @@ export default function MagazineShell({ children }: { children: ReactNode }) {
       let lenis: Lenis | null = null
       let graphP = reduce ? 1 : 0
 
-      // header colour: light over the cover photo, dark on the terracotta back cover
-      ScrollTrigger.create({ trigger: '#cover', start: 'top top', end: () => `+=${innerHeight * 0.6}`, toggleClass: { targets: el, className: 'hdr-light' } })
-      ScrollTrigger.create({ trigger: '#back', start: 'top 70px', end: 'bottom top', toggleClass: { targets: el, className: 'hdr-dark' } })
-
       // hangers: a damped spring each, pushed by the pointer and the scroll speed
       const swings: Swing[] = q('.hang').map(h => ({ el: h as HTMLElement, a: 0, v: 0 }))
       const swingTick = () =>
@@ -458,6 +454,10 @@ export default function MagazineShell({ children }: { children: ReactNode }) {
         })
         return () => drags.forEach(d => d.kill())
       })
+
+      // header colour: created AFTER pinned sections so trigger positions account for pin spacers (boring.html lines 884–885)
+      ScrollTrigger.create({ trigger: '#cover', start: 'top top', end: () => `+=${innerHeight * 0.6}`, toggleClass: { targets: el, className: 'hdr-light' } })
+      ScrollTrigger.create({ trigger: '#back', start: 'top 70px', end: 'bottom top', toggleClass: { targets: el, className: 'hdr-dark' } })
 
       // with reduced motion the commits are shown whole and the graph is drawn at once
       if (reduce) q('.cmd').forEach(c => (c.textContent = c.dataset.cmd ?? ''))

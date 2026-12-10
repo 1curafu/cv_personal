@@ -79,6 +79,10 @@ function Pattern({ t }: { t: Dict }) {
           })}
           <path d={`M${lx(3)} ${ys[ys.length - 1]} V ${yl}`} stroke="#B86A47" strokeWidth="2.4" strokeDasharray="7 5" fill="none" />
           <circle cx={lx(3)} cy={yl} r="6" fill="#B86A47" />
+          <circle cx={lx(3)} cy={yl} r="6" fill="none" stroke="#B86A47" strokeWidth="2">
+            <animate attributeName="r" values="6;18" dur="1.6s" repeatCount="indefinite" />
+            <animate attributeName="opacity" values="1;0" dur="1.6s" repeatCount="indefinite" />
+          </circle>
         </svg>
         <ol>
           {t.timeline.map(([date, title], i) => (
@@ -90,7 +94,9 @@ function Pattern({ t }: { t: Dict }) {
             </li>
           ))}
           <li className="latest">
-            <span id="lcm-meta">&nbsp;</span>
+            <span>
+              {t.story.latest} · <span id="lcm-meta">…</span>
+            </span>
             <b id="lcm">&nbsp;</b>
           </li>
         </ol>
@@ -101,9 +107,9 @@ function Pattern({ t }: { t: Dict }) {
 }
 
 /** Fabric swatches for the skills. Phase 6 replaces them with the Three.js cloth. */
-function Swatches() {
+function Swatches({ touchLabel }: { touchLabel: string }) {
   return (
-    <div className="cloth dom">
+    <div className="cloth dom nopan" data-cur-label={touchLabel}>
       {skills.slice(0, 15).map(s => (
         <div key={s.name} className="sw" style={{ background: s.core ? '#B86A47' : '#34333a' }}>
           <span>{s.name}</span>
@@ -201,7 +207,7 @@ function inner(t: Dict, it: Item): ReactNode {
         </figure>
       )
     case 'cloth':
-      return <Swatches />
+      return <Swatches touchLabel={t.cur.touch} />
     case 'sklabel':
       return (
         <div className="paper tagp" style={{ padding: '16px 18px' }}>

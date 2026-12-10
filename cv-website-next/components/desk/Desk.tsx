@@ -14,6 +14,7 @@ import { buildStory, finalState, type Story } from '@/components/story/story'
 import { useToast } from '@/components/ui/Toast'
 import { FROM_KEY } from '@/components/work/ProjectBack'
 import { FLIP_KEY } from '@/components/work/ProjectFlip'
+import { markPolaroidDone, readDonePolaroids } from '@/lib/deskState'
 import { clearKeepScroll, takeScroll } from '@/lib/keepScroll'
 import { snd } from '@/lib/sound'
 import { createThrow, type Throw } from './throw'
@@ -130,6 +131,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
   const tourOn = useRef(false)
   const tourTl = useRef<{ kill: () => void } | null>(null)
   const commitTyped = useRef(false)
+  const y2kBuf = useRef('')
   const [tourStep, setTourStep] = useState<{ i: number; text: string } | null>(null)
   const [clothHost, setClothHost] = useState<HTMLElement | null>(null)
   const eraN = useRef(-1)
@@ -148,6 +150,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
 
   useEffect(() => {
     openRef.current = open
+    rootEl.current?.classList.toggle('p-open', open !== null)
   }, [open])
 
   const small = () => view.current.w <= 860
@@ -557,6 +560,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       }
       if (key === 'p0' || key === 'p1' || key === 'p2') {
         const slug = slugs[+key[1]]
+        markPolaroidDone([slug])
         const href = `/${lang}/work/${slug}`
         router.prefetch(href)
         setOpen(null)
@@ -610,6 +614,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       setPlace(key === 'sheet' ? labels.page : labels.nav[navKey])
       const box = rectOf(GROUPS[key])
       if (key === 'cv') box.h += 340
+      if (key === 'work') markPolaroidDone(slugs)
       flyTo(camFor(box, false, key === 'cv' ? 1.3 : undefined))
       setOpen(key)
       setShown(key)
@@ -846,9 +851,24 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       }
     }
     root?.classList.add('ready')
+    // Restore polaroids already viewed in this session
+    for (const slug of readDonePolaroids()) {
+      document.getElementById(`it-${slug}`)?.classList.add('done')
+    }
     requestAnimationFrame(() => clearKeepScroll())
+    const onHash = () => {
+      if (location.hash !== '#desk') return
+      const endY = innerHeight * 11
+      if (story.current) story.current.jump(endY)
+      else scrollTo({ top: endY, behavior: 'instant' })
+      try {
+        history.replaceState(null, '', location.pathname + location.search)
+      } catch {}
+    }
+    addEventListener('hashchange', onHash)
     addEventListener('resize', size)
     return () => {
+      removeEventListener('hashchange', onHash)
       removeEventListener('resize', size)
       story.current?.kill()
       story.current = null
@@ -984,7 +1004,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       } else if (e.key === '-' || e.key === '_') {
         e.preventDefault()
         zoomTo(w / 2, h / 2, cam.current.s / 1.3)
-      } else if (e.key === '0') {
+      } else if (e.key === '0' && !y2kBuf.current.endsWith('2')) {
         e.preventDefault()
         go('overview')
       }
@@ -1228,7 +1248,6 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
 
   // ---------- 2022 easter egg: type "2022" or tap the brand five times (PLAN phase 6.7)
   useEffect(() => {
-    let buf = ''
     let taps: number[] = []
     const toggle = () => {
       const on = document.body.classList.toggle('y2k')
@@ -1238,14 +1257,14 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as Element | null
       if (t?.matches('input, textarea')) return
-      buf = (buf + e.key).slice(-4)
-      if (buf === '2022') {
-        buf = ''
+      y2kBuf.current = (y2kBuf.current + e.key).slice(-4)
+      if (y2kBuf.current === '2022') {
+        y2kBuf.current = ''
         toggle()
       }
     }
     const onClickDoc = (e: MouseEvent) => {
-      if (!(e.target as Element | null)?.closest('header > a')) return
+      if (!(e.target as Element | null)?.closest('header .brand')) return
       const now = performance.now()
       taps = taps.filter(x => now - x < 1600)
       taps.push(now)

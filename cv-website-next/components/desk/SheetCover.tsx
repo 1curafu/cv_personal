@@ -38,7 +38,7 @@ export default function SheetCover({ t }: { t: Dict }) {
         {/* eslint-disable-next-line @next/next/no-img-element -- drawn inside a scaled sheet */}
         <img className="c-ph" src={portrait.src} alt="" draggable={false} />
         <div className="c-l">
-          <span className="c-wx">{t.mag.phone.wx.replace('☀ ', '')}</span>
+          <span className="c-wx">{c.kick}</span>
           <b>{rich(c.l)}</b>
           <span>{c.ls}</span>
         </div>

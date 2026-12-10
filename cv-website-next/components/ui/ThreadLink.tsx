@@ -1,10 +1,19 @@
 import Link from 'next/link'
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 
-/** `↗` leaves the site, `→` stays inside, `←` goes back, `↓` downloads, `↵` submits. */
-export type ThreadDir = 'external' | 'internal' | 'back' | 'download' | 'submit'
+/** `↗` leaves the site, `→` stays inside, `←` goes back, `↓` downloads, `↵` submits, `↺` replays, `✉` emails, `⧉` copies. */
+export type ThreadDir = 'external' | 'internal' | 'back' | 'download' | 'submit' | 'replay' | 'mail' | 'copy'
 
-const ARROW: Record<ThreadDir, string> = { external: '↗', internal: '→', back: '←', download: '↓', submit: '↵' }
+const ARROW: Record<ThreadDir, string> = {
+  external: '↗',
+  internal: '→',
+  back: '←',
+  download: '↓',
+  submit: '↵',
+  replay: '↺',
+  mail: '✉',
+  copy: '⧉',
+}
 
 type Common = {
   children: ReactNode
@@ -38,9 +47,15 @@ export default function ThreadLink(props: AsLink | AsButton) {
   if (rest.href !== undefined) {
     const { href, dir: _d, ...a } = rest as AsLink
     void _d
-    if (dir === 'external') {
+    if (dir === 'external' || dir === 'mail') {
       return (
-        <a href={href} className={cls} data-dir={dir} target="_blank" rel="noopener noreferrer" {...a}>
+        <a
+          href={href}
+          className={cls}
+          data-dir={dir}
+          {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+          {...a}
+        >
           {inner}
         </a>
       )

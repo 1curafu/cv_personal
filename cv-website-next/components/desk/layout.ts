@@ -45,7 +45,7 @@ export const ITEMS: Item[] = [
   { id: 'n3', x: 1095, y: 1680, w: 220, h: 220, r: 3, open: 'talk', drag: true },
   { id: 'n4', x: 1355, y: 1720, w: 220, h: 220, r: -6, open: 'talk', drag: true },
   { id: 'me', x: 1600, y: 1470, w: 210, r: 6, open: 'talk', drag: true },
-  { id: 'cloth', x: 2110, y: 1390, w: 800, h: 540, r: 0, open: 'skills' },
+  { id: 'cloth', x: 2110, y: 1390, w: 800, h: 540, r: 0 },
   { id: 'sklabel', x: 2170, y: 1935, w: 330, r: -2, open: 'skills' },
   { id: 'oldcv', x: 170, y: 600, w: 300, h: 390, r: -8, open: 'oldcv', drag: true },
   { id: 'ask', x: 1585, y: 1790, w: 250, h: 250, r: -3, open: 'ask' },

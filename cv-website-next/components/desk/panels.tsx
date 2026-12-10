@@ -54,10 +54,8 @@ export function renderPanels(t: Dict, lang: Locale): Record<PanelKey, ReactNode>
         <p>{t.sheet.p}</p>
         <Spec rows={t.eras.map(([name], i) => [i === 0 ? '2022' : i === 4 ? t.ruler[4] : `${t.mo[i]} 202${[2, 5, 5, 6, 6][i]}`, name])} />
         <Acts>
-          <ThreadLink href={`/${lang}/simple`} feature>
-            {t.sheet.open}
-          </ThreadLink>
-          <ThreadLink data-go="replay" dir="back">
+          <ThreadLink href={`/${lang}/simple`}>{t.sheet.open}</ThreadLink>
+          <ThreadLink data-go="replay" dir="replay">
             {t.sheet.again}
           </ThreadLink>
         </Acts>
@@ -79,9 +77,7 @@ export function renderPanels(t: Dict, lang: Locale): Record<PanelKey, ReactNode>
           ))}
         </ol>
         <Acts>
-          <ThreadLink href={fitcheck.site} feature>
-            {t.fc.open}
-          </ThreadLink>
+          <ThreadLink href={fitcheck.site}>{t.fc.open}</ThreadLink>
           <ThreadLink href={fitcheck.appStore}>{t.fc.store}</ThreadLink>
         </Acts>
       </>

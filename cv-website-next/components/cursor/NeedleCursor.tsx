@@ -143,10 +143,15 @@ export default function NeedleCursor({ labels }: { labels: CursorLabels }) {
       }
       cx(e.clientX)
       cy(e.clientY)
-      const t = e.target instanceof Element ? e.target.closest(HOT) : null
+      const raw = e.target instanceof Element ? e.target : null
+      // On the live desk, don't cover header controls, lamp cord or desk HUD (tape nav, loupe, tour tag) with the floating tag
+      const onLiveDesk = !!document.querySelector('.desk.live')
+      const suppressOnDeskUi = onLiveDesk && !!raw?.closest('.deskui, header, .cord')
+      const t = suppressOnDeskUi ? null : raw?.closest(HOT) ?? null
       let text = ''
       if (t) {
-        const own = (t as HTMLElement).dataset.curLabel
+        const ownEl = raw?.closest<HTMLElement>('[data-cur-label]')
+        const own = (t as HTMLElement).dataset.curLabel || (t.matches('canvas') ? ownEl?.dataset.curLabel : undefined)
         const want = (t as HTMLElement).dataset.cur as keyof CursorLabels | undefined
         if (own) text = own
         else if (want && want in lab.current) text = lab.current[want]
@@ -156,7 +161,7 @@ export default function NeedleCursor({ labels }: { labels: CursorLabels }) {
       }
       const busy = root.dataset.cur === 'grab' || document.body.classList.contains('scissors')
       if (tag.current && text) tag.current.textContent = text
-      el.classList.toggle('big', !!t && !busy)
+      el.classList.toggle('big', !!t && !busy && !suppressOnDeskUi)
     }
     const hide = () => el.classList.remove('big')
     addEventListener('pointermove', move, { passive: true })

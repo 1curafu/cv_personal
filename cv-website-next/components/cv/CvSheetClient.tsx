@@ -7,6 +7,7 @@ import { rich } from '@/components/ui/Rich'
 import ThreadLink from '@/components/ui/ThreadLink'
 import { applyTailored, type CvDoc, type Tailored } from '@/content/cvDoc'
 import type { Locale } from '@/i18n'
+import { saveTailoredCv, useSavedTailored } from '@/lib/deskState'
 
 type Props = {
   lang: Locale
@@ -21,8 +22,8 @@ type Props = {
  * sheet and PDF for a specific company or role right on the plain CV page.
  */
 export default function CvSheetClient({ lang, baseDoc, backHref, labels, tailorLabels }: Props) {
+  const tailored = useSavedTailored(lang)
   const [who, setWho] = useState('')
-  const [tailored, setTailored] = useState<Tailored | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
 
@@ -43,7 +44,7 @@ export default function CvSheetClient({ lang, baseDoc, backHref, labels, tailorL
       if (!res.ok) throw new Error(String(res.status))
       const data = (await res.json()) as Tailored
       if (!data.summary || !data.highlights?.length) throw new Error('bad')
-      setTailored({ who: data.who || clean, summary: data.summary, highlights: data.highlights, order: data.order })
+      saveTailoredCv({ who: data.who || clean, summary: data.summary, highlights: data.highlights, order: data.order }, lang)
     } catch {
       setErr(tailorLabels.fail)
     } finally {

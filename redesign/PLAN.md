@@ -302,6 +302,44 @@ all four languages (`en`, `de`, `ru`, `ua`), both themes (`dark` and `light`), a
 - PR opened from `claude/project-thread-hqs636` to `main` for Mykhailo's review and Vercel
   preview check (not merged until approved).
 
+## Exhaustive prototype-parity audit & fixes (10 Dec 2026)
+
+Full code-diff, side-by-side desktop/mobile screenshot diff against `index.html` & `boring.html`,
+4-locale check (`en`/`de`/`ru`/`ua`), and live Playwright interaction audit across every control:
+
+1. **Project pages (`/[lang]/work/[slug]`):** rebuilt from scratch (`components/work/work.css`,
+   `ProjectControls.tsx`, `app/[lang]/work/[slug]/page.tsx`) to match `index.html` `.pj` 1-to-1:
+   sticky top bar (`← Back to the desk`, `Selected work · No. 02/03/04`, copy-link button without
+   any invented domain), giant split italic display title, 12-col garment-spec grid, 16:10 plate
+   (`border-radius: 3px`) + Roman `Plate I/II/III` caption, Roman highlight list, Prev/Next nav,
+   `Escape` / `←` / `→` keyboard shortcuts, and 3px FLIP landing (`ProjectFlip.tsx`).
+2. **Header click-blocking on Scissors:** added `pointer-events-none` on `<header>` (`pointer-events-auto`
+   on brand and `<nav>`) so the invisible header strip no longer blocks clicks on `#it-scissors` or
+   the top of the desk; made desk brand static (`brandStatic`) so 5 rapid taps trigger the 2022
+   easter egg without navigating; aligned icon order to prototype (`Sound` → `Lang` → `Simple` → `Replay`)
+   and replaced the speaker icon with the prototype's 4 animated equalizer `.bars`.
+3. **Polaroids & Desk details:** added missing `@property --rad` for smooth hover magnifier;
+   persisted developed `.done` polaroids in `sessionStorage` on click and `Work` panel open;
+   restored missing phone CSS (`.b-vu`, `.b-vd`, `.b-pw`, `.b-cam`, `.a2`–`.a4`, `.lz2`–`.lz3`);
+   fixed `SheetCover` showing `18° · Work` instead of `t.mag.cover.kick`; added pulsing latest-commit
+   dot + `Latest commit` prefix on `#it-story`; shifted `.tapenav` clear of open panels on desktop;
+   guarded `0` key while typing `2022`; added `hashchange` handler for `#desk`.
+4. **Cloth & Needle cursor:** removed `open: 'skills'` from `#it-cloth` (only `sklabel` opens the
+   Skills panel); fixed cursor label over Three.js canvas to show `Touch it` instead of `Drag`;
+   suppressed floating `OPEN` cursor tag over desk HUD/header/cord.
+5. **Panels, Ask, CV & Toast:** persisted Ask Q&A and tailored CV in `sessionStorage` (`lib/deskState.ts`)
+   across panel switches and into `/[lang]/cv`; matched single-row panel action links (removed
+   oversized `feature` prop on `fc`/`cv`/`sheet` panels, added `↺` replay and `✉` mail arrows,
+   added `Print →` on `/[lang]/cv`); upgraded `Toast` to match prototype's pinned paper slip with
+   draining progress bar and GSAP drop/fall-away animation.
+6. **Simple magazine (`/[lang]/simple`):** moved `#cover`/`#back` header-colour ScrollTriggers
+   after pinned sections so `hdr-dark` no longer leaks onto Chapter 4 Archive; layered `.thread`
+   in `@layer components` + wrapped desktop back link so mobile header no longer overlaps;
+   restored mobile bottom author caption on cover and removed leftover pill rules in `magazine.css`.
+7. **Verification:** clean `next build`, `tsc --noEmit`, `eslint .` (0 errors/warnings),
+   `jest` (99/99), `playwright test` (8/8), Lighthouse (`/en` 99/100/100/100 desktop,
+   `/en/work/vela` 100/100/100/100, `/en/simple` 98/96/100/100, `/en/cv` 100/96/100/100).
+
 ## Handoff (5 Dec 2026, end of phase 5): what to do next, in order
 
 State: phases 1 to 5 are done and pushed (last commit 2f5eae6). Everything below is open.

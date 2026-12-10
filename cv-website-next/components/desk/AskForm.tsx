@@ -2,21 +2,29 @@
 
 import { useState, type FormEvent } from 'react'
 import ThreadLink from '@/components/ui/ThreadLink'
+import { saveAskState, useSavedAsk } from '@/lib/deskState'
 
 type Labels = { label: string; ph: string; btn: string; try: string; sugg: string[]; empty: string; wait: string; fail: string }
 
 /**
- * "Ask the atelier": the question goes to /api/ask (phase 7), which answers only from the
- * facts on the desk. Until then a failed call says so plainly.
+ * "Ask the atelier": sends the question to /api/ask, which answers only from the facts
+ * on the desk. Persists the last Q&A across panel switches and mirrors it onto the sticky note.
  */
 export default function AskForm({ lang, labels }: { lang: string; labels: Labels }) {
+  const saved = useSavedAsk(lang)
   const [q, setQ] = useState('')
-  const [state, setState] = useState<{ kind: 'empty' | 'wait' | 'answer' | 'fail'; text: string }>({ kind: 'empty', text: labels.empty })
+  const [status, setStatus] = useState<'idle' | 'wait' | 'fail'>('idle')
+
+  const inputValue = q || saved?.q || ''
+  const displayKind = status === 'wait' ? 'wait' : status === 'fail' ? 'fail' : saved ? 'answer' : 'empty'
+  const displayText =
+    status === 'wait' ? labels.wait : status === 'fail' ? labels.fail : saved ? saved.answer : labels.empty
 
   async function ask(question: string) {
     const text = question.trim().slice(0, 300)
     if (!text) return
-    setState({ kind: 'wait', text: labels.wait })
+    setQ(text)
+    setStatus('wait')
     const noteQ = document.querySelector<HTMLElement>('#it-ask .q')
     const noteA = document.querySelector<HTMLElement>('#it-ask .a')
     if (noteQ) noteQ.textContent = `Q. ${text}`
@@ -30,17 +38,18 @@ export default function AskForm({ lang, labels }: { lang: string; labels: Labels
       if (!res.ok) throw new Error(String(res.status))
       const data = (await res.json()) as { answer?: string }
       if (!data.answer) throw new Error('empty')
-      setState({ kind: 'answer', text: data.answer })
+      saveAskState({ q: text, answer: data.answer, lang })
+      setStatus('idle')
       if (noteA) noteA.textContent = data.answer
     } catch {
-      setState({ kind: 'fail', text: labels.fail })
+      setStatus('fail')
       if (noteA) noteA.textContent = labels.fail
     }
   }
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    ask(q)
+    void ask(inputValue)
   }
 
   return (
@@ -48,9 +57,9 @@ export default function AskForm({ lang, labels }: { lang: string; labels: Labels
       <form className="line" onSubmit={submit}>
         <label>
           {labels.label}
-          <input value={q} onChange={e => setQ(e.target.value)} maxLength={300} placeholder={labels.ph} autoComplete="off" />
+          <input value={inputValue} onChange={e => setQ(e.target.value)} maxLength={300} placeholder={labels.ph} autoComplete="off" />
         </label>
-        <ThreadLink type="submit" disabled={state.kind === 'wait'}>
+        <ThreadLink type="submit" disabled={status === 'wait'}>
           {labels.btn}
         </ThreadLink>
       </form>
@@ -63,7 +72,7 @@ export default function AskForm({ lang, labels }: { lang: string; labels: Labels
               type="button"
               onClick={() => {
                 setQ(s)
-                ask(s)
+                void ask(s)
               }}
             >
               {s}
@@ -71,8 +80,8 @@ export default function AskForm({ lang, labels }: { lang: string; labels: Labels
           </span>
         ))}
       </p>
-      <div className={state.kind === 'answer' ? 'ans' : 'ans empty'} aria-live="polite">
-        {state.text}
+      <div className={displayKind === 'answer' ? 'ans' : 'ans empty'} aria-live="polite">
+        {displayText}
       </div>
     </>
   )
