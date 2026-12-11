@@ -2,10 +2,6 @@
 node_modules/
 */node_modules/
 
-# Package lock files (optional)
-package-lock.json
-*/package-lock.json
-
 # Environment and security files
 .env
 */.env
@@ -38,3 +34,6 @@ docs/
 # System files
 .DS_Store
 Thumbs.db
+
+# Playwright MCP logs
+.playwright-mcp/

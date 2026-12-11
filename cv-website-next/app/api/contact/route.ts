@@ -34,7 +34,7 @@ function renderEmail(name: string, email: string, subject: string, message: stri
   const messageH = esc(message).replace(/\n/g, '<br>')
   const replyHref = `mailto:${emailH}?subject=${encodeURIComponent('Re: ' + subject)}`
 
-  // Palette mirrors the site's light theme (periwinkle accent).
+  // Palette mirrors Atelier Khimich (paper, ink, terracotta).
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -42,40 +42,40 @@ function renderEmail(name: string, email: string, subject: string, message: stri
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 </head>
-<body style="margin:0;padding:0;background:#eef1f8;">
-  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">New message from ${nameH} via your CV site</div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef1f8;padding:32px 12px;">
+<body style="margin:0;padding:0;background:#EDE6D8;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">New letter from ${nameH} via Atelier Khimich</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EDE6D8;padding:32px 12px;">
     <tr><td align="center">
-      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border:1px solid #dce3f3;border-radius:16px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-        <tr><td style="background:#405173;padding:22px 30px;">
-          <div style="color:#ffffff;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.75;">Misha&#39;s Dev Spot</div>
-          <div style="color:#ffffff;font-size:20px;font-weight:700;margin-top:5px;">New message from your site</div>
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#f6f2ea;border:1px solid #d9d0c1;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+        <tr><td style="background:#0E0E10;padding:22px 30px;">
+          <div style="color:#B86A47;font-size:11px;letter-spacing:.16em;text-transform:uppercase;">Atelier Khimich</div>
+          <div style="color:#EDE6D8;font-size:20px;font-weight:600;margin-top:5px;">New letter from your desk</div>
         </td></tr>
         <tr><td style="padding:26px 30px 6px;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;color:#1b2236;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;color:#0E0E10;">
             <tr>
-              <td style="padding:9px 0;color:#4a5573;width:84px;vertical-align:top;">From</td>
+              <td style="padding:9px 0;color:#6f6a5f;width:84px;vertical-align:top;">From</td>
               <td style="padding:9px 0;font-weight:600;">${nameH}</td>
             </tr>
             <tr>
-              <td style="padding:9px 0;color:#4a5573;vertical-align:top;border-top:1px solid #eef1f8;">Email</td>
-              <td style="padding:9px 0;border-top:1px solid #eef1f8;"><a href="mailto:${emailH}" style="color:#405173;font-weight:600;text-decoration:none;">${emailH}</a></td>
+              <td style="padding:9px 0;color:#6f6a5f;vertical-align:top;border-top:1px solid #e4dccd;">Email</td>
+              <td style="padding:9px 0;border-top:1px solid #e4dccd;"><a href="mailto:${emailH}" style="color:#9A5236;font-weight:600;text-decoration:none;">${emailH}</a></td>
             </tr>
             <tr>
-              <td style="padding:9px 0;color:#4a5573;vertical-align:top;border-top:1px solid #eef1f8;">Subject</td>
-              <td style="padding:9px 0;font-weight:600;border-top:1px solid #eef1f8;">${subjectH}</td>
+              <td style="padding:9px 0;color:#6f6a5f;vertical-align:top;border-top:1px solid #e4dccd;">Subject</td>
+              <td style="padding:9px 0;font-weight:600;border-top:1px solid #e4dccd;">${subjectH}</td>
             </tr>
           </table>
         </td></tr>
         <tr><td style="padding:10px 30px 4px;">
-          <div style="color:#4a5573;font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:9px;">Message</div>
-          <div style="background:#f6f8fd;border:1px solid #dce3f3;border-radius:12px;padding:16px 18px;color:#1b2236;font-size:15px;line-height:1.6;">${messageH}</div>
+          <div style="color:#6f6a5f;font-size:11px;text-transform:uppercase;letter-spacing:.12em;margin-bottom:9px;">Message</div>
+          <div style="background:#EDE6D8;border-left:2px solid #B86A47;padding:16px 18px;color:#0E0E10;font-size:15px;line-height:1.6;">${messageH}</div>
         </td></tr>
         <tr><td style="padding:22px 30px 30px;">
-          <a href="${replyHref}" style="display:inline-block;background:#405173;color:#ffffff;font-weight:700;font-size:14px;text-decoration:none;padding:13px 26px;border-radius:999px;">Reply to ${nameH} &#8599;</a>
+          <a href="${replyHref}" style="display:inline-block;color:#0E0E10;font-weight:700;font-size:14px;text-decoration:none;padding:6px 0;border-bottom:2px dashed #B86A47;">Reply to ${nameH} &#8599;</a>
         </td></tr>
-        <tr><td style="padding:16px 30px;background:#f6f8fd;border-top:1px solid #dce3f3;color:#8a93ad;font-size:12px;line-height:1.5;">
-          Sent automatically from the contact form on your CV site. Just hit reply to respond.
+        <tr><td style="padding:16px 30px;background:#EDE6D8;border-top:1px solid #d9d0c1;color:#6f6a5f;font-size:12px;line-height:1.5;">
+          Sent from the contact form on Atelier Khimich. Just hit reply to respond.
         </td></tr>
       </table>
     </td></tr>

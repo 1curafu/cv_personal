@@ -1,0 +1,79 @@
+/* The plain CV (SPEC 9): a sheet of paper on the page colour. Port of the mockup's .pl-* rules. */
+.pl-page { padding: 64px 0 0; min-height: 100svh; }
+.pl-bar {
+  position: sticky; top: 64px; z-index: 2;
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  width: min(860px, calc(100vw - 32px)); margin: 0 auto; padding: 12px 0 14px;
+  background: linear-gradient(var(--bg) 70%, transparent);
+}
+.pl-acts { display: flex; gap: 22px; }
+.pl-tailor {
+  width: min(860px, calc(100vw - 32px)); margin: 4px auto 14px;
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px;
+}
+.pl-tailor label { flex: 1 1 260px; display: grid; gap: 6px; font: 500 18px/1.2 var(--font-cormorant), serif; color: var(--ink); }
+.pl-tailor label em { font-style: italic; color: var(--acc); }
+.pl-tailor input {
+  width: 100%; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  background: transparent; color: var(--ink); padding: 6px 0; font: 500 14px/1.4 var(--font-manrope), sans-serif;
+}
+.pl-tailor input:focus { outline: none; border-bottom-color: var(--acc); }
+.pl-err { width: 100%; margin: 0; font-size: 13px; color: var(--acc); }
+.pl-doc {
+  width: min(860px, calc(100vw - 32px)); margin: 6px auto 70px; padding: 64px 64px 56px;
+  background: #f6f2ea; color: #0e0e10;
+  font: 14.5px/1.6 var(--font-manrope), system-ui, sans-serif;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .2), 0 30px 60px -30px rgba(0, 0, 0, .55);
+}
+html.light .pl-doc { box-shadow: 0 1px 2px rgba(14, 14, 16, .12), 0 30px 60px -34px rgba(14, 14, 16, .35); }
+.pl-doc a { color: inherit; text-decoration: underline; text-decoration-color: rgba(154, 82, 54, .55); text-underline-offset: 3px; }
+.pl-doc a:hover { text-decoration-color: #9a5236; }
+.pl-h { display: grid; grid-template-columns: 150px 1fr; column-gap: 30px; padding-bottom: 26px; border-bottom: 1px solid #0e0e10; }
+.pl-h .mk { grid-row: 1 / 4; margin: 6px 0 0; font: italic 500 15px/1.35 var(--font-cormorant), serif; color: #9a5236; }
+.pl-h h1 { margin: 0; font: 500 58px/.95 var(--font-cormorant), serif; letter-spacing: -.025em; }
+.pl-h .role { margin: 12px 0 0; font-weight: 700; font-size: 15px; }
+.pl-h .ct { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 10px 0 0; font-size: 13px; color: rgba(14, 14, 16, .72); }
+.pl-s { display: grid; grid-template-columns: 150px 1fr; column-gap: 30px; padding: 22px 0 20px; border-bottom: 1px solid rgba(14, 14, 16, .14); }
+.pl-s h2 { grid-row: 1 / 99; margin: 0; font: italic 500 21px/1.3 var(--font-cormorant), serif; color: #9a5236; }
+.pl-s.for h2 { color: #0e0e10; }
+.pl-s.for { background: linear-gradient(90deg, transparent 180px, rgba(184, 106, 71, .07) 180px); }
+.pl-e { grid-column: 2; display: grid; grid-template-columns: 1fr auto; column-gap: 20px; margin-bottom: 14px; }
+.pl-e:last-child { margin-bottom: 0; }
+.pl-e b { font-size: 15px; font-weight: 700; }
+.pl-e .dt { font-size: 12.5px; font-weight: 600; color: rgba(14, 14, 16, .58); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pl-e .sub { grid-column: 1 / -1; font-size: 12.5px; color: rgba(14, 14, 16, .58); }
+.pl-e p { grid-column: 1 / -1; margin: 3px 0 0; color: rgba(14, 14, 16, .84); }
+.pl-e ul { grid-column: 1 / -1; margin: 6px 0 0; padding: 0 0 0 18px; list-style: '– '; }
+.pl-e.row { grid-template-columns: 110px 1fr; margin-bottom: 4px; }
+.pl-e.row p { grid-column: 2; margin: 0; }
+.pl-foot { display: flex; justify-content: space-between; gap: 16px; margin-top: 24px; font-size: 11.5px; color: rgba(14, 14, 16, .5); }
+
+@media screen and (max-width: 860px) {
+  .pl-bar { top: 64px; }
+  .pl-acts { gap: 16px; }
+  .pl-doc { padding: 34px 22px 30px; font-size: 14px; }
+  .pl-h, .pl-s { grid-template-columns: minmax(0, 1fr); }
+  .pl-h .mk { grid-row: auto; margin: 0 0 8px; }
+  .pl-h h1 { font-size: 44px; }
+  .pl-s h2 { grid-row: auto; margin-bottom: 8px; }
+  .pl-e { grid-column: 1; }
+  .pl-s.for { background: rgba(184, 106, 71, .07); }
+  .pl-e.row { grid-template-columns: 96px 1fr; }
+}
+@media screen and (max-width: 480px) {
+  .pl-bar { flex-wrap: wrap; row-gap: 8px; }
+}
+
+/* Paper: only the sheet, no header, cursor or bar. */
+@media print {
+  @page { size: A4; margin: 15mm; }
+  html, body { background: #fff !important; }
+  body:has(.pl-doc) > :not(.pl-page):not(main) { display: none !important; }
+  body:has(.pl-doc) header:not(.pl-h), .pl-bar, .pl-tailor, .cur, .thrc, .slip, a.skip { display: none !important; }
+  .pl-page { padding: 0; min-height: 0; }
+  .pl-doc { width: auto; margin: 0; padding: 0; box-shadow: none; background: none; font-size: 10.5pt; }
+  .pl-h, .pl-s { grid-template-columns: 112px 1fr; column-gap: 22px; }
+  .pl-h h1 { font-size: 44px; }
+  .pl-doc a { text-decoration: none; }
+  .pl-s, .pl-e { break-inside: avoid; }
+}
