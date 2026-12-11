@@ -130,6 +130,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
   const idleT = useRef<ReturnType<typeof setTimeout>>(undefined)
   const tourOn = useRef(false)
   const tourTl = useRef<{ kill: () => void } | null>(null)
+  const hintsT = useRef<ReturnType<typeof setTimeout>>(undefined)
   const commitTyped = useRef(false)
   const y2kBuf = useRef('')
   const [tourStep, setTourStep] = useState<{ i: number; text: string } | null>(null)
@@ -262,7 +263,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
 
   /** Straight flight (SPEC 3): one progress value, never x, y and scale apart. */
   const flyTo = useCallback(
-    (to: Cam, done?: () => void) => {
+    (to: Cam, done?: () => void, duration?: number) => {
       stop()
       if (reduced()) {
         Object.assign(cam.current, { ...to })
@@ -275,7 +276,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       flying.current = true
       tween.current = gsap.to(p, {
         t: 1,
-        duration: f.duration,
+        duration: duration ?? f.duration,
         ease: 'power3.inOut',
         onUpdate: () => {
           Object.assign(cam.current, f.at(p.t))
@@ -548,6 +549,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       if (key === 'replay') {
         setOpen(null)
         toggleScissors(false)
+        if (location.hash === '#desk') history.replaceState(null, '', location.pathname + location.search)
         scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' })
         return
       }
@@ -659,7 +661,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       visited.current.add(k)
       setNav(k)
       setPlace(labelsRef.current.nav[k])
-      flyTo(camFor(rectOf(GROUPS[k]), true))
+      flyTo(camFor(rectOf(GROUPS[k]), true), undefined, 1.6)
       setTourStep({ i, text: labelsRef.current.guide.tour[i] })
       snd.touch(0.3)
       requestAnimationFrame(() => {
@@ -721,7 +723,8 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
         setNav('overview')
         setPlace(labelsRef.current.nav.overview)
         apply()
-        showHints()
+        clearTimeout(hintsT.current)
+        hintsT.current = setTimeout(showHints, 900)
         idleReset()
         const host = document.querySelector<HTMLElement>('#it-cloth .cloth')
         if (host) setClothHost(prev => prev ?? host)
@@ -762,6 +765,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
         toggleScissors(false)
         endTour(false)
         nudgeOff()
+        clearTimeout(hintsT.current)
         clearTimeout(idleT.current)
         tween.current?.kill()
         tween.current = null
@@ -1236,15 +1240,20 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
     }
   }, [])
 
-  // ---------- reprint CV on the desk when CvPanel tailors it (PLAN phase 7.2)
+  // ---------- reprint CV on the desk when CvPanel tailors it (PLAN phase 7.2) + header Replay button
   useEffect(() => {
     const onPrint = (e: Event) => {
       const who = (e as CustomEvent<string>).detail
       if (typeof who === 'string') void printCV(who)
     }
+    const onReplay = () => go('replay')
     window.addEventListener('atelier:print', onPrint)
-    return () => window.removeEventListener('atelier:print', onPrint)
-  }, [printCV])
+    window.addEventListener('atelier:replay', onReplay)
+    return () => {
+      window.removeEventListener('atelier:print', onPrint)
+      window.removeEventListener('atelier:replay', onReplay)
+    }
+  }, [go, printCV])
 
   // ---------- 2022 easter egg: type "2022" or tap the brand five times (PLAN phase 6.7)
   useEffect(() => {

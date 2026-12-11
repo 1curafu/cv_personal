@@ -7,7 +7,9 @@ export default function ReplayButton({ label }: { label: string }) {
   return (
     <IconButton
       label={label}
-      onClick={() => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
+      onClick={() => {
+        window.dispatchEvent(new Event('atelier:replay'))
+      }}
     >
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
         <path d="M4.6 10.4a5.6 5.6 0 1 0 1.8-4.3" />

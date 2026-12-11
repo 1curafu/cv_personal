@@ -1,5 +1,6 @@
 'use client'
 
+import gsap from 'gsap'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { CHAPTERS } from './chapters'
@@ -35,12 +36,12 @@ export default function Contents({ label, close, toc, page, pages }: Props) {
     if (open) {
       el.style.visibility = 'visible'
       if (reduce) el.style.clipPath = 'none'
-      else
-        el.animate([{ clipPath: 'circle(0% at 100% 0%)' }, { clipPath: 'circle(150% at 100% 0%)' }], {
-          duration: 900,
-          easing: 'cubic-bezier(.87,0,.13,1)',
-          fill: 'forwards',
-        })
+      else {
+        gsap
+          .timeline()
+          .fromTo(el, { clipPath: 'circle(0% at 100% 0%)' }, { clipPath: 'circle(150% at 100% 0%)', duration: 0.9, ease: 'expo.inOut' })
+          .fromTo(el.querySelectorAll('a'), { yPercent: 100 }, { yPercent: 0, stagger: 0.06, duration: 0.8, ease: 'expo.out' }, '-=0.45')
+      }
       el.querySelector('a')?.focus({ preventScroll: true })
       const onKey = (e: KeyboardEvent) => {
         if (e.key === 'Escape') {
@@ -56,12 +57,14 @@ export default function Contents({ label, close, toc, page, pages }: Props) {
       el.style.visibility = 'hidden'
       return
     }
-    const a = el.animate([{ clipPath: 'circle(150% at 100% 0%)' }, { clipPath: 'circle(0% at 100% 0%)' }], {
-      duration: 700,
-      easing: 'cubic-bezier(.87,0,.13,1)',
-      fill: 'forwards',
+    gsap.to(el, {
+      clipPath: 'circle(0% at 100% 0%)',
+      duration: 0.7,
+      ease: 'expo.inOut',
+      onComplete: () => {
+        el.style.visibility = 'hidden'
+      },
     })
-    a.onfinish = () => (el.style.visibility = 'hidden')
   }, [open, host])
 
   return (

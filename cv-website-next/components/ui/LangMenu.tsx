@@ -1,9 +1,11 @@
 'use client'
 
+import gsap from 'gsap'
 import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { LANG_COOKIE, localeNames, locales, swapLocale, type Locale } from '@/i18n/locales'
 import { saveScroll } from '@/lib/keepScroll'
+import { snd } from '@/lib/sound'
 
 type How = 'key' | 'pointer'
 
@@ -25,21 +27,40 @@ function remember(l: Locale) {
 export default function LangMenu({ current, label }: { current: Locale; label: string }) {
   const [open, setOpen] = useState(false)
   const how = useRef<How>('pointer')
+  const closing = useRef(false)
   const wrap = useRef<HTMLDivElement>(null)
   const btn = useRef<HTMLButtonElement>(null)
+  const card = useRef<HTMLDivElement>(null)
   const items = useRef<(HTMLButtonElement | null)[]>([])
   const menuId = useId()
   const pathname = usePathname()
   const router = useRouter()
 
   const close = useCallback((returnFocus: How | false) => {
-    setOpen(false)
-    if (returnFocus) focusEl(btn.current, returnFocus)
+    if (closing.current) return
+    const el = card.current
+    const finish = () => {
+      closing.current = false
+      setOpen(false)
+      if (returnFocus) focusEl(btn.current, returnFocus)
+    }
+    const instant = typeof matchMedia === 'undefined' || matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!el || instant) return finish()
+    closing.current = true
+    gsap.killTweensOf(el)
+    gsap.to(el, { opacity: 0, y: -8, rotation: -3, duration: 0.2, ease: 'power2.in', onComplete: finish })
   }, [])
 
-  // On open, focus the current language.
+  // On open, play the pinned paper-tag drop animation (`index.html` line 1968) and focus the current language.
   useEffect(() => {
     if (!open) return
+    closing.current = false
+    snd.touch(0.4)
+    const el = card.current
+    const instant = typeof matchMedia === 'undefined' || matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (el && !instant) {
+      gsap.fromTo(el, { opacity: 0, y: -10, rotation: -4, scaleY: 0.7 }, { opacity: 1, y: 0, rotation: -1.2, scaleY: 1, duration: 0.45, ease: 'back.out(1.6)' })
+    }
     const i = Math.max(0, locales.indexOf(current))
     const t = setTimeout(() => focusEl(items.current[i], how.current), 30)
     return () => clearTimeout(t)
@@ -57,7 +78,9 @@ export default function LangMenu({ current, label }: { current: Locale; label: s
 
   const pick = (l: Locale, via: How) => {
     remember(l)
-    close(via)
+    snd.thud(0.2)
+    setOpen(false)
+    if (via) focusEl(btn.current, via)
     if (l === current) return
     const to = swapLocale(pathname || '/', l)
     saveScroll(to)
@@ -94,7 +117,8 @@ export default function LangMenu({ current, label }: { current: Locale; label: s
         aria-label={`${current.toUpperCase()} — ${label}: ${localeNames[current]}`}
         onClick={e => {
           how.current = e.detail === 0 ? 'key' : 'pointer'
-          setOpen(o => !o)
+          if (open) close(how.current)
+          else setOpen(true)
         }}
         onKeyDown={e => {
           if (e.key === 'ArrowDown' && !open) {
@@ -110,7 +134,7 @@ export default function LangMenu({ current, label }: { current: Locale; label: s
         </svg>
       </button>
       {open && (
-        <div id={menuId} role="menu" aria-label={label} className="lm-card" onKeyDown={onMenuKey}>
+        <div ref={card} id={menuId} role="menu" aria-label={label} className="lm-card" onKeyDown={onMenuKey}>
           <span className="pin" aria-hidden="true" />
           {locales.map((l, i) => (
             <button

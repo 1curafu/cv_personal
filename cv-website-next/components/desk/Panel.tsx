@@ -61,7 +61,7 @@ export default function Panel({
       gsap.fromTo(
         p,
         small() ? { x: 0, y: p.offsetHeight * 1.05, rotation: 0 } : { x: p.offsetWidth + 44, y: 0, rotation: 2.2 },
-        { x: 0, y: small() ? halfY() : 0, rotation: 0, duration: 0.8, ease: 'expo.out' },
+        { x: 0, y: small() ? halfY() : 0, rotation: 0, duration: 1, ease: 'expo.out' },
       )
       gsap.from(p.querySelectorAll('.pbody > *'), { y: 24, opacity: 0, stagger: 0.04, duration: 0.5, ease: 'expo.out', delay: 0.12 })
     } else if (open && before && open !== before) {

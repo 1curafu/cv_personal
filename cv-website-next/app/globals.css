@@ -280,11 +280,6 @@ a.skip:focus-visible {
   border-radius: 3px 3px 14px 3px;
   transform-origin: 50% 0;
   box-shadow: 0 1px 1px rgba(0, 0, 0, 0.25), 0 24px 40px -18px rgba(0, 0, 0, 0.7);
-  animation: lm-in 0.35s var(--eo);
-}
-@keyframes lm-in {
-  from { opacity: 0; transform: perspective(600px) rotateX(-70deg) rotate(-2deg); }
-  to { opacity: 1; transform: none; }
 }
 .lm-card .pin {
   position: absolute;

@@ -10,6 +10,7 @@ import Lenis from 'lenis'
 import { COMMITS as commitMeta } from './chapters'
 import { SLOTS } from './drawings'
 import { FROM_KEY } from '@/components/work/ProjectBack'
+import { FLIP_KEY } from '@/components/work/ProjectFlip'
 import { restoreScroll, takeScroll } from '@/lib/keepScroll'
 
 gsap.registerPlugin(ScrollTrigger, SplitText, Draggable, useGSAP)
@@ -180,6 +181,23 @@ export default function MagazineShell({ children }: { children: ReactNode }) {
       }
       addEventListener('pointermove', onMove, { passive: true })
       cleanups.push(() => removeEventListener('pointermove', onMove))
+
+      // Save hanger artwork box on click so `/[lang]/work/[slug]` FLIPs in smoothly (boring.html lines 636–652)
+      const railEl = one('#rail')
+      const onHangClick = (e: MouseEvent) => {
+        const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a.hang') : null
+        const art = a?.querySelector<HTMLElement>('.art')
+        if (!a || !art) return
+        const m = a.getAttribute('href')?.match(/\/work\/([^/?#]+)/)
+        if (!m) return
+        const r = art.getBoundingClientRect()
+        try {
+          sessionStorage.setItem(FROM_KEY, 'simple')
+          sessionStorage.setItem(FLIP_KEY, JSON.stringify({ slug: m[1], left: r.left, top: r.top, width: r.width, height: r.height, rotation: 0, t: Date.now() }))
+        } catch {}
+      }
+      railEl?.addEventListener('click', onHangClick)
+      cleanups.push(() => railEl?.removeEventListener('click', onHangClick))
 
       const redraw = () => drawGraph(el, graphP)
       drawGraph(el, graphP)

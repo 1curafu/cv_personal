@@ -207,6 +207,7 @@ export default function Cloth({ host, isLive, isNight, lampWorld }: Props) {
         hover = t?.s ?? null
         if (hover) gsap.to(hover.m.position, { z: 10, duration: 0.4 })
       }
+      cv.style.cursor = t ? 'grab' : 'default'
       last = { x: e.clientX, y: e.clientY, t: now }
     }
 
