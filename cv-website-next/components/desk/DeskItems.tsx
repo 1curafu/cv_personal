@@ -79,10 +79,7 @@ function Pattern({ t }: { t: Dict }) {
           })}
           <path d={`M${lx(3)} ${ys[ys.length - 1]} V ${yl}`} stroke="#B86A47" strokeWidth="2.4" strokeDasharray="7 5" fill="none" />
           <circle cx={lx(3)} cy={yl} r="6" fill="#B86A47" />
-          <circle cx={lx(3)} cy={yl} r="6" fill="none" stroke="#B86A47" strokeWidth="2">
-            <animate attributeName="r" values="6;18" dur="1.6s" repeatCount="indefinite" />
-            <animate attributeName="opacity" values="1;0" dur="1.6s" repeatCount="indefinite" />
-          </circle>
+          <circle className="pulse-ring" cx={lx(3)} cy={yl} r="6" fill="none" stroke="#B86A47" strokeWidth="2" />
         </svg>
         <ol>
           {t.timeline.map(([date, title], i) => (

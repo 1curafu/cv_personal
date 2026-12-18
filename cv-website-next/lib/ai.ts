@@ -154,11 +154,14 @@ export function tailorSystemPrompt(facts: string, langName: string): string {
 
 /** Block cross-site browser abuse: when Origin is sent, it must match the request Host. */
 export function isAllowedOrigin(req: Request): boolean {
-  const secFetch = req.headers.get('sec-fetch-site')
+  const headers = req.headers
+  if (!headers) return true
+  const secFetch = headers.get('sec-fetch-site')
   if (secFetch === 'cross-site') return false
-  const origin = req.headers.get('origin')
+  const origin = headers.get('origin')
   if (!origin) return true
-  const host = (req.headers.get('x-forwarded-host') || req.headers.get('host') || '').toLowerCase()
+  const rawHost = headers.get('x-forwarded-host') || headers.get('host') || ''
+  const host = rawHost.split(',')[0].trim().toLowerCase()
   if (!host) return false
   try {
     return new URL(origin).host.toLowerCase() === host
@@ -169,8 +172,17 @@ export function isAllowedOrigin(req: Request): boolean {
 
 /** Read and parse a small JSON body, rejecting payloads larger than `maxBytes` (413). */
 export async function readSmallJson<T>(req: Request, maxBytes = 4096): Promise<{ ok: true; data: T } | { ok: false; status: 400 | 413 }> {
-  const len = Number(req.headers.get('content-length') || 0)
+  const len = Number(req.headers?.get('content-length') || 0)
   if (len > maxBytes) return { ok: false, status: 413 }
+  if (typeof req.text !== 'function') {
+    try {
+      const data = (await req.json()) as T
+      if (JSON.stringify(data).length > maxBytes) return { ok: false, status: 413 }
+      return { ok: true, data }
+    } catch {
+      return { ok: false, status: 400 }
+    }
+  }
   let raw: string
   try {
     raw = await req.text()
@@ -257,9 +269,11 @@ export function resetRates() {
 }
 
 export function clientIp(req: Request): string {
-  const vercel = req.headers.get('x-vercel-forwarded-for')
-  const fwd = vercel || req.headers.get('x-forwarded-for')
-  return (fwd ? fwd.split(',')[0] : req.headers.get('x-real-ip') || 'anon').trim()
+  const headers = req.headers
+  if (!headers) return 'anon'
+  const vercel = headers.get('x-vercel-forwarded-for')
+  const fwd = vercel || headers.get('x-forwarded-for')
+  return (fwd ? fwd.split(',')[0] : headers.get('x-real-ip') || 'anon').trim()
 }
 
 export type TailoredResult = { summary: string; highlights: string[]; order: string[] }
@@ -295,41 +309,159 @@ export function parseTailored(raw: string): TailoredResult | null {
   }
 }
 
-/** Grounded fallback for /api/ask when ANTHROPIC_API_KEY is not set yet. */
-export function cannedAnswer(q: string): string {
-  const s = q.toLowerCase()
-  const has = (...w: string[]) => w.some(x => s.includes(x))
-  if (has('fitcheck', 'startup', 'фиткек', 'стартап'))
-    return 'Fitcheck is his own startup: an AI stylist that builds outfits from the clothes you already own. Web and iOS (Swift) are live, Android (Kotlin) is in progress. About 400k lines of Next.js and TypeScript.'
-  if (has('language', 'speak', 'german', 'deutsch', 'язык', 'мов'))
-    return 'Ukrainian is his native language. He speaks German, English and Russian at an advanced level, and basic French.'
-  if (has('react', 'typescript', 'stack', 'next', 'стек', 'swift', 'kotlin'))
-    return 'His core stack is TypeScript, React and Next.js with Supabase and Tailwind, plus Swift (iOS) and Kotlin (Android). He has 2+ years of fullstack experience.'
-  if (has('hire', 'available', 'intern', 'job', 'работ', 'ваканс', 'praktik'))
-    return `He has secured a full internship at Collana AG for his final IMS year (2027/2028) and is open to interesting projects. Best to write him directly: ${person.email}.`
-  if (has('docker', 'kubernetes', 'aws', 'relocat', 'move', 'переезд', 'salary', 'зарплат'))
-    return `That is not in my notes. Write to him directly and he will answer: ${person.email}.`
-  return `I only know what is on this desk: his projects, Fitcheck, his story and his skills. For anything else, write to him at ${person.email}.`
+const TEAM_FALLBACK: Record<string, string> = {
+  en: 'your team',
+  de: 'euer Team',
+  ru: 'вашу команду',
+  ua: 'вашу команду',
 }
 
-/** Grounded template fallback for /api/tailor when ANTHROPIC_API_KEY is not set yet. */
-export function tailTemplate(who: string): TailoredResult {
+export function teamLabel(lang: string): string {
+  return TEAM_FALLBACK[lang] ?? TEAM_FALLBACK.en
+}
+
+const CANNED: Record<
+  string,
+  { fitcheck: string; langs: string; stack: string; hire: string; unknown: string; fallback: string }
+> = {
+  en: {
+    fitcheck:
+      'Fitcheck is his own startup: an AI stylist that builds outfits from the clothes you already own. Web and iOS (Swift) are live, Android (Kotlin) is in progress. About 400k lines of Next.js and TypeScript.',
+    langs:
+      'Ukrainian is his native language. He speaks German, English and Russian at an advanced level, and basic French.',
+    stack:
+      'His core stack is TypeScript, React and Next.js with Supabase and Tailwind, plus Swift (iOS) and Kotlin (Android). He has 2+ years of fullstack experience.',
+    hire: `He has secured a full internship at Collana AG for his final IMS year (2027/2028) and is open to interesting projects. Best to write him directly: ${person.email}.`,
+    unknown: `That is not in my notes. Write to him directly and he will answer: ${person.email}.`,
+    fallback: `I only know what is on this desk: his projects, Fitcheck, his story and his skills. For anything else, write to him at ${person.email}.`,
+  },
+  de: {
+    fitcheck:
+      'Fitcheck ist sein eigenes Startup: ein KI-Stylist für Kleider, die du schon hast. Web und iOS (Swift) sind live, Android (Kotlin) entsteht gerade. Rund 400k Zeilen Next.js und TypeScript.',
+    langs:
+      'Ukrainisch ist seine Muttersprache. Deutsch, Englisch und Russisch spricht er fortgeschritten, dazu Grundkenntnisse in Französisch.',
+    stack:
+      'Sein Kern-Stack ist TypeScript, React und Next.js mit Supabase und Tailwind, dazu Swift (iOS) und Kotlin (Android). Er hat über 2 Jahre Fullstack-Erfahrung.',
+    hire: `Er hat sich bereits ein Vollzeit-Praktikum bei der Collana AG für sein letztes IMS-Jahr (2027/2028) gesichert und ist offen für spannende Projekte. Am besten direkt schreiben: ${person.email}.`,
+    unknown: `Das steht nicht in meinen Notizen. Schreib ihm direkt, er antwortet selbst: ${person.email}.`,
+    fallback: `Ich kenne nur, was auf diesem Tisch liegt: seine Projekte, Fitcheck, seinen Werdegang und seine Skills. Für alles andere schreib ihm an ${person.email}.`,
+  },
+  ru: {
+    fitcheck:
+      'Fitcheck — его собственный стартап: ИИ-стилист, который собирает образы из твоих вещей. Веб и iOS (Swift) уже в проде, Android (Kotlin) в работе. Около 400k строк на Next.js и TypeScript.',
+    langs:
+      'Украинский — родной. Немецким, английским и русским владеет на продвинутом уровне, французский — базовый.',
+    stack:
+      'Основной стек — TypeScript, React и Next.js с Supabase и Tailwind, а также Swift (iOS) и Kotlin (Android). Опыт в фуллстеке — больше двух лет.',
+    hire: `Он уже получил полноценную практику в Collana AG на финальный год IMS (2027/2028) и открыт к интересным проектам. Лучше написать ему напрямую: ${person.email}.`,
+    unknown: `Этого нет в моих заметках. Напиши ему напрямую — он ответит: ${person.email}.`,
+    fallback: `Я знаю только то, что лежит на этом столе: проекты, Fitcheck, историю и навыки. По остальному напиши ему на ${person.email}.`,
+  },
+  ua: {
+    fitcheck:
+      'Fitcheck — його власний стартап: ШІ-стиліст, який збирає образи з твоїх речей. Веб та iOS (Swift) вже працюють, Android (Kotlin) у розробці. Близько 400k рядків на Next.js і TypeScript.',
+    langs:
+      'Українська — рідна. Німецькою, англійською та російською володіє на просунутому рівні, французькою — на базовому.',
+    stack:
+      'Основний стек — TypeScript, React і Next.js із Supabase та Tailwind, а також Swift (iOS) і Kotlin (Android). Понад 2 роки фулстек-досвіду.',
+    hire: `Він уже отримав повну практику в Collana AG на фінальний рік IMS (2027/2028) і відкритий до цікавих проєктів. Найкраще написати йому напряму: ${person.email}.`,
+    unknown: `Цього немає в моїх нотатках. Напиши йому напряму — він відповість: ${person.email}.`,
+    fallback: `Я знаю лише те, що лежить на цьому столі: проєкти, Fitcheck, історію та навички. З інших питань напиши йому на ${person.email}.`,
+  },
+}
+
+/** Grounded localized fallback for /api/ask when ANTHROPIC_API_KEY is not set yet. */
+export function cannedAnswer(q: string, lang = 'en'): string {
+  const s = q.toLowerCase()
+  const has = (...w: string[]) => w.some(x => s.includes(x))
+  const c = CANNED[lang] ?? CANNED.en
+  if (has('fitcheck', 'startup', 'фиткек', 'фіткек', 'стартап')) return c.fitcheck
+  if (has('language', 'speak', 'german', 'deutsch', 'sprach', 'spricht', 'язык', 'мов', 'разговар', 'розмов')) return c.langs
+  if (has('react', 'typescript', 'stack', 'next', 'стек', 'swift', 'kotlin', 'навык', 'навич', 'skill', 'tech')) return c.stack
+  if (has('hire', 'available', 'intern', 'job', 'work', 'работ', 'робот', 'ваканс', 'практ', 'praktik', 'stelle', 'arbeit', 'шука', 'ищет')) return c.hire
+  if (has('docker', 'kubernetes', 'aws', 'relocat', 'move', 'переезд', 'переїзд', 'salary', 'зарплат', 'gehalt')) return c.unknown
+  return c.fallback
+}
+
+const TAIL_COPY: Record<
+  string,
+  {
+    front: string
+    back: string
+    mobile: string
+    defaults: [string, string, string]
+    summary: (who: string) => string
+  }
+> = {
+  en: {
+    front: 'Core stack: React, Next.js, TypeScript and Tailwind',
+    back: 'Fullstack work with REST APIs, Supabase, auth and row-level security',
+    mobile: 'Fitcheck is live on iOS in Swift; the Android app is in progress in Kotlin',
+    defaults: [
+      'Founder of Fitcheck, an AI stylist live on web and iOS',
+      'Shipped Vela Works, a realtime team task manager on Next.js',
+      'Speaks Ukrainian, German, English and Russian, plus basic French',
+    ],
+    summary: who =>
+      `Fullstack developer with 2+ years in React, TypeScript and Next.js who ships whole products, from the database to the last pixel. Founder of Fitcheck, eager to grow inside a team like ${who}.`,
+  },
+  de: {
+    front: 'Kern-Stack: React, Next.js, TypeScript und Tailwind',
+    back: 'Fullstack-Arbeit mit REST-APIs, Supabase, Auth und Row-Level-Security',
+    mobile: 'Fitcheck ist live auf iOS in Swift; die Android-App entsteht in Kotlin',
+    defaults: [
+      'Gründer von Fitcheck, einem KI-Stylisten live im Web und auf iOS',
+      'Hat Vela Works gebaut, einen Echtzeit-Aufgabenmanager auf Next.js',
+      'Spricht Ukrainisch, Deutsch, Englisch und Russisch sowie Grundkenntnisse Französisch',
+    ],
+    summary: who =>
+      `Fullstack-Entwickler mit über 2 Jahren Erfahrung in React, TypeScript und Next.js, der ganze Produkte von der Datenbank bis zum letzten Pixel baut. Gründer von Fitcheck, motiviert in einem Team wie ${who} zu wachsen.`,
+  },
+  ru: {
+    front: 'Основной стек: React, Next.js, TypeScript и Tailwind',
+    back: 'Фуллстек-разработка: REST API, Supabase, авторизация и row-level security',
+    mobile: 'Fitcheck уже работает на iOS (Swift); Android-приложение в разработке на Kotlin',
+    defaults: [
+      'Основатель Fitcheck — ИИ-стилиста в вебе и на iOS',
+      'Собрал Vela Works — командный таск-менеджер реального времени на Next.js',
+      'Владеет украинским, немецким, английским и русским, плюс базовый французский',
+    ],
+    summary: who =>
+      `Фуллстек-разработчик с опытом 2+ года в React, TypeScript и Next.js: доводит продукты от базы данных до последнего пикселя. Основатель Fitcheck, готов расти в команде уровня ${who}.`,
+  },
+  ua: {
+    front: 'Основний стек: React, Next.js, TypeScript і Tailwind',
+    back: 'Фулстек-розробка: REST API, Supabase, авторизація та row-level security',
+    mobile: 'Fitcheck уже працює на iOS (Swift); Android-застосунок у розробці на Kotlin',
+    defaults: [
+      'Засновник Fitcheck — ШІ-стиліста у вебі та на iOS',
+      'Створив Vela Works — командний таск-менеджер реального часу на Next.js',
+      'Володіє українською, німецькою, англійською та російською, плюс базова французька',
+    ],
+    summary: who =>
+      `Фулстек-розробник із досвідом 2+ роки у React, TypeScript та Next.js, який доводить продукти від бази даних до останнього пікселя. Засновник Fitcheck, готовий зростати в команді ${who}.`,
+  },
+}
+
+/** Grounded localized template fallback for /api/tailor when ANTHROPIC_API_KEY is not set yet. */
+export function tailTemplate(who: string, lang = 'en'): TailoredResult {
   const s = who.toLowerCase()
   const has = (...w: string[]) => w.some(x => s.includes(x))
+  const c = TAIL_COPY[lang] ?? TAIL_COPY.en
   const H: string[] = []
-  if (has('front', 'ui', 'ux', 'design', 'react', 'web')) H.push('Core stack: React, Next.js, TypeScript and Tailwind')
-  if (has('back', 'data', 'api', 'full', 'node', 'sql')) H.push('Fullstack work with REST APIs, Supabase, auth and row-level security')
-  if (has('mobile', 'ios', 'app', 'swift', 'android', 'kotlin')) H.push('Fitcheck is live on iOS in Swift; the Android app is in progress in Kotlin')
-  for (const h of [
-    'Founder of Fitcheck, an AI stylist live on web and iOS',
-    'Shipped Vela Works, a realtime team task manager on Next.js',
-    'Speaks Ukrainian, German, English and Russian, plus basic French',
-  ]) {
+  if (has('front', 'ui', 'ux', 'design', 'react', 'web', 'фронт')) H.push(c.front)
+  if (has('back', 'data', 'api', 'full', 'node', 'sql', 'бек', 'бэк', 'фул')) H.push(c.back)
+  if (has('mobile', 'ios', 'app', 'swift', 'android', 'kotlin', 'моб')) H.push(c.mobile)
+  for (const h of c.defaults) {
     if (H.length < 3 && !H.includes(h)) H.push(h)
   }
-  const order = has('map', 'travel', 'tour', 'outdoor') ? ['trails', 'vela', 'sky'] : has('weather') ? ['sky', 'vela', 'trails'] : ['vela', 'trails', 'sky']
+  const order = has('map', 'travel', 'tour', 'outdoor', 'карт', 'путеш', 'мандр')
+    ? ['trails', 'vela', 'sky']
+    : has('weather', 'wetter', 'погод')
+      ? ['sky', 'vela', 'trails']
+      : ['vela', 'trails', 'sky']
   return {
-    summary: `Fullstack developer with 2+ years in React, TypeScript and Next.js who ships whole products, from the database to the last pixel. Founder of Fitcheck, eager to grow inside a team like ${who}.`,
+    summary: c.summary(who),
     highlights: H.slice(0, 3),
     order,
   }

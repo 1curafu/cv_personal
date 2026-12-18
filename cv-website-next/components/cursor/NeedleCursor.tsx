@@ -9,7 +9,7 @@ export type CursorLabels = { open: string; visit: string; drag: string }
  * Things the needle reacts to. `data-cur="drag"` (or any label key) overrides the guess;
  * `data-cur-label` gives the tag's text directly (desk items name themselves).
  */
-const HOT = 'a[href], button, [data-cur], [data-cur-label], canvas, label, summary'
+const HOT = 'a[href], button, [data-cur], [data-cur-label], canvas, summary'
 
 /**
  * The atelier cursor (SPEC 5): a sewing needle with a terracotta thread that trails
@@ -144,9 +144,10 @@ export default function NeedleCursor({ labels }: { labels: CursorLabels }) {
       cx(e.clientX)
       cy(e.clientY)
       const raw = e.target instanceof Element ? e.target : null
-      // On the live desk, don't cover header controls, lamp cord or desk HUD (tape nav, loupe, tour tag) with the floating tag
-      const onLiveDesk = !!document.querySelector('.desk.live')
-      const suppressOnDeskUi = onLiveDesk && !!raw?.closest('.deskui, header, .cord')
+      // SPEC 4: tag is never shown during the story, nor over desk HUD / header / lamp cord
+      const deskEl = document.querySelector('.desk')
+      const onStory = !!deskEl && !deskEl.classList.contains('live')
+      const suppressOnDeskUi = onStory || (!!deskEl && !!raw?.closest('.deskui, header, .cord, .tourcap'))
       const t = suppressOnDeskUi ? null : raw?.closest(HOT) ?? null
       let text = ''
       if (t) {

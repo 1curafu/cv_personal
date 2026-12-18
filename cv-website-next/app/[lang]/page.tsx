@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import Header from '@/components/site/Header'
+import LiveWeather from '@/components/shared/LiveWeather'
 import Hud from '@/components/story/Hud'
 import ReplayButton from '@/components/story/ReplayButton'
 import SheetPages from '@/components/story/SheetPages'
@@ -21,6 +22,7 @@ export default async function Page({ params }: PageProps<'/[lang]'>) {
   return (
     <>
       <Header lang={lang} t={t} after={<ReplayButton label={t.tip.story} />} theme={false} brandStatic />
+      <LiveWeather lang={lang} />
       <main>
         <Desk
           lang={lang}

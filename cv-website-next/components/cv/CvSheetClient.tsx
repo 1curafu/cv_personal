@@ -12,8 +12,9 @@ import { saveTailoredCv, useSavedTailored } from '@/lib/deskState'
 type Props = {
   lang: Locale
   baseDoc: CvDoc
+  enDoc?: CvDoc
   backHref: string
-  labels: { back: string; pdf: string; print: string; making: string; fail: string; saved: string }
+  labels: { back: string; pdf: string; pdfEn: string; print: string; making: string; fail: string; saved: string }
   tailorLabels: { th: string; tl: string; tph: string; tb: string; wait: string; fail: string }
 }
 
@@ -21,7 +22,7 @@ type Props = {
  * Interactive wrapper for `/[lang]/cv` (PLAN phase 7.2): lets visitors tailor the
  * sheet and PDF for a specific company or role right on the plain CV page.
  */
-export default function CvSheetClient({ lang, baseDoc, backHref, labels, tailorLabels }: Props) {
+export default function CvSheetClient({ lang, baseDoc, enDoc, backHref, labels, tailorLabels }: Props) {
   const tailored = useSavedTailored(lang)
   const [who, setWho] = useState('')
   const [busy, setBusy] = useState(false)
@@ -54,7 +55,7 @@ export default function CvSheetClient({ lang, baseDoc, backHref, labels, tailorL
 
   return (
     <>
-      <CvActions doc={doc} lang={lang} forWho={tailored?.who} labels={labels} backHref={backHref} />
+      <CvActions doc={doc} enDoc={enDoc} lang={lang} forWho={tailored?.who} labels={labels} backHref={backHref} />
       <form className="pl-tailor" onSubmit={onSubmit}>
         <label>
           <span>{rich(tailorLabels.th)}</span>

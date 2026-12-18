@@ -51,11 +51,15 @@ export default function Panel({
       ret.current = document.activeElement as HTMLElement | null
       full.current = false
       snd.rustle(0.35)
+      gsap.killTweensOf(p)
       p.style.visibility = 'visible'
       if (sc.current) sc.current.scrollTop = 0
       setTimeout(() => x.current?.focus({ preventScroll: true }), 40)
+      const kids = p.querySelectorAll('.pbody > *')
+      gsap.killTweensOf(kids)
       if (reduced()) {
         gsap.set(p, { x: 0, y: small() ? halfY() : 0, rotation: 0 })
+        gsap.set(kids, { clearProps: 'opacity,transform' })
         return
       }
       gsap.fromTo(
@@ -63,17 +67,21 @@ export default function Panel({
         small() ? { x: 0, y: p.offsetHeight * 1.05, rotation: 0 } : { x: p.offsetWidth + 44, y: 0, rotation: 2.2 },
         { x: 0, y: small() ? halfY() : 0, rotation: 0, duration: 1, ease: 'expo.out' },
       )
-      gsap.from(p.querySelectorAll('.pbody > *'), { y: 24, opacity: 0, stagger: 0.04, duration: 0.5, ease: 'expo.out', delay: 0.12 })
+      gsap.fromTo(kids, { y: 24, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.04, duration: 0.5, ease: 'expo.out', delay: 0.12 })
     } else if (open && before && open !== before) {
       snd.rustle(0.35)
       if (sc.current) sc.current.scrollTop = 0
-      if (!reduced()) gsap.from(p.querySelectorAll('.pbody > *'), { y: 24, opacity: 0, stagger: 0.04, duration: 0.5, ease: 'expo.out' })
+      const kids = p.querySelectorAll('.pbody > *')
+      gsap.killTweensOf(kids)
+      if (reduced()) gsap.set(kids, { clearProps: 'opacity,transform' })
+      else gsap.fromTo(kids, { y: 24, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.04, duration: 0.5, ease: 'expo.out' })
     } else if (!open && before) {
       const back = ret.current
       if (back?.isConnected) back.focus({ preventScroll: true })
       const hide = () => {
         p.style.visibility = 'hidden'
       }
+      gsap.killTweensOf(p)
       if (reduced()) return hide()
       gsap.to(p, {
         x: small() ? 0 : p.offsetWidth + 44,
@@ -136,12 +144,15 @@ export default function Panel({
       d = null
       if (y > H * 0.72 || (v > 1 && dy > 40)) return onClose()
       full.current = y < H * 0.25 || v < -0.6
-      gsap.to(p, { y: full.current ? 0 : halfY(), duration: 0.5, ease: 'expo.out' })
+      const targetY = full.current ? 0 : halfY()
+      if (reduced()) gsap.set(p, { y: targetY })
+      else gsap.to(p, { y: targetY, duration: 0.5, ease: 'expo.out' })
     }
     const scroll = () => {
       if (small() && was.current && !full.current && s.scrollTop > 24) {
         full.current = true
-        gsap.to(p, { y: 0, duration: 0.5, ease: 'expo.out' })
+        if (reduced()) gsap.set(p, { y: 0 })
+        else gsap.to(p, { y: 0, duration: 0.5, ease: 'expo.out' })
       }
     }
     h.addEventListener('pointerdown', down)

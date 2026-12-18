@@ -34,6 +34,7 @@ export default function Contents({ label, close, toc, page, pages }: Props) {
     if (!el) return
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
     if (open) {
+      gsap.killTweensOf(el)
       el.style.visibility = 'visible'
       if (reduce) el.style.clipPath = 'none'
       else {
@@ -53,6 +54,7 @@ export default function Contents({ label, close, toc, page, pages }: Props) {
       return () => removeEventListener('keydown', onKey)
     }
     if (el.style.visibility !== 'visible') return
+    gsap.killTweensOf(el)
     if (reduce) {
       el.style.visibility = 'hidden'
       return

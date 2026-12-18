@@ -1,6 +1,7 @@
 'use client'
 
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 import { useTheme } from 'next-themes'
@@ -10,11 +11,19 @@ import { GROUPS, H, ITEMS, NAV, PNO, THREAD, W, type NavKey, type OpenKey, type 
 import LampCord from './LampCord'
 import Panel from './Panel'
 import { cutOldCv } from './scissors'
+import { ART } from '@/components/simple/drawings'
 import { buildStory, finalState, type Story } from '@/components/story/story'
 import { useToast } from '@/components/ui/Toast'
 import { FROM_KEY } from '@/components/work/ProjectBack'
 import { FLIP_KEY } from '@/components/work/ProjectFlip'
-import { markPolaroidDone, readDonePolaroids } from '@/lib/deskState'
+import {
+  clearDeskSnapshot,
+  markPolaroidDone,
+  readDonePolaroids,
+  saveDeskSnapshot,
+  takeDeskSnapshot,
+  takeReverseFlip,
+} from '@/lib/deskState'
 import { clearKeepScroll, takeScroll } from '@/lib/keepScroll'
 import { snd } from '@/lib/sound'
 import { createThrow, type Throw } from './throw'
@@ -131,6 +140,8 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
   const tourOn = useRef(false)
   const tourTl = useRef<{ kill: () => void } | null>(null)
   const hintsT = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const mvT = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const leaveT = useRef<ReturnType<typeof setTimeout>>(undefined)
   const commitTyped = useRef(false)
   const y2kBuf = useRef('')
   const [tourStep, setTourStep] = useState<{ i: number; text: string } | null>(null)
@@ -203,12 +214,13 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
   // ---------- drawing the camera
   const loupeT = useRef<ReturnType<typeof setTimeout>>(undefined)
   const navT = useRef(0)
-  const nearest = useCallback((): NavKey => {
+  const nearest = useCallback((): { key: NavKey; label: string } => {
     const c = cam.current
-    if (c.s < camDesk().s * 1.3) return 'overview'
+    if (c.s < camDesk().s * 1.3) return { key: 'overview', label: labelsRef.current.nav.overview }
     const cx = (view.current.w / 2 - c.x) / c.s
     const cy = (view.current.h / 2 - c.y) / c.s
-    let best: NavKey = 'overview'
+    let bestKey: NavKey = 'overview'
+    let bestLabel = labelsRef.current.nav.overview
     let bd = Infinity
     for (const [k] of NAV) {
       if (k === 'overview') continue
@@ -216,15 +228,29 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       const d = Math.hypot(r.x + r.w / 2 - cx, r.y + r.h / 2 - cy)
       if (d < bd) {
         bd = d
-        best = k
+        bestKey = k
+        bestLabel = labelsRef.current.nav[k]
       }
     }
-    return best
+    const sr = sheetBox.current
+    if (Math.hypot(sr.x + sr.w / 2 - cx, sr.y + sr.h / 2 - cy) < bd) {
+      bestKey = 'overview'
+      bestLabel = labelsRef.current.page
+    }
+    return { key: bestKey, label: bestLabel }
   }, [camDesk, rectOf])
 
   const apply = useCallback(() => {
     const c = cam.current
-    if (world.current) world.current.style.transform = `translate(${c.x}px,${c.y}px) scale(${c.s})`
+    const wEl = world.current
+    if (wEl) {
+      wEl.style.transform = `translate(${c.x}px,${c.y}px) scale(${c.s})`
+      if (live.current) {
+        wEl.classList.add('mv')
+        clearTimeout(mvT.current)
+        mvT.current = setTimeout(() => wEl.classList.remove('mv'), 260)
+      }
+    }
     shadowDirty.current = true
     const vp = vpEl.current
     if (vp) {
@@ -240,20 +266,20 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
     const now = performance.now()
     if (!flying.current && !openRef.current && now - navT.current > 160) {
       navT.current = now
-      const k = nearest()
-      setNav(k)
-      setPlace(labels.nav[k])
+      const n = nearest()
+      setNav(n.key)
+      setPlace(n.label)
     }
     clearTimeout(loupeT.current)
     loupeT.current = setTimeout(() => {
       setIdle(true)
       if (!openRef.current) {
-        const k = nearest()
-        setNav(k)
-        setPlace(labels.nav[k])
+        const n = nearest()
+        setNav(n.key)
+        setPlace(n.label)
       }
     }, 1300)
-  }, [camDesk, labels.nav, nearest])
+  }, [camDesk, nearest])
 
   const stop = () => {
     tween.current?.kill()
@@ -506,6 +532,10 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       if (reduced()) {
         svg.classList.add('on')
         svg.style.opacity = '1'
+        const p = svg.querySelector<SVGPathElement>('path')
+        const tx = svg.querySelector<SVGTextElement>('text')
+        if (p) p.style.strokeDashoffset = '0'
+        if (tx) tx.style.opacity = '0.9'
         return
       }
       gsap.set(svg, { opacity: 1 })
@@ -533,9 +563,26 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
     arm()
   }, [nudgeOff, nudgeTo])
 
+  const snapshotDesk = useCallback(
+    (reason: 'nav' | 'lang', override?: { cam?: Cam; open?: PanelKey | null }) => {
+      if (!live.current) return
+      saveDeskSnapshot({
+        live: true,
+        cam: override?.cam ?? { ...cam.current },
+        open: override && 'open' in override ? (override.open ?? null) : openRef.current,
+        printed: printed.current,
+        cutOldCv: !document.getElementById('it-oldcv'),
+        reason,
+      })
+    },
+    [],
+  )
+
   // ---------- opening things
   const go = useCallback(
     (key: OpenKey | 'overview' | 'replay') => {
+      clearTimeout(leaveT.current)
+      eraseHints()
       visited.current.add(/^p\d$/.test(key) ? 'work' : key)
       if (key === 'scissors') {
         toggleScissors()
@@ -547,6 +594,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
         return
       }
       if (key === 'replay') {
+        clearDeskSnapshot()
         setOpen(null)
         toggleScissors(false)
         if (location.hash === '#desk') history.replaceState(null, '', location.pathname + location.search)
@@ -569,10 +617,12 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
         setNav('work')
         setPlace(labels.nav.work)
         const to = camFor(rectOf(GROUPS[key]), true)
+        const workCam = camFor(rectOf(GROUPS.work), true)
         let gone = false
         const leave = () => {
           if (gone) return
           gone = true
+          clearTimeout(leaveT.current)
           // Save the polaroid's screen box so the project page can FLIP from it
           const it = document.getElementById(`it-${slug}`)
           const ph = it?.querySelector<HTMLElement>('.ph')
@@ -590,11 +640,13 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
               )
             } catch {}
           }
+          // Frame the work cluster for when the user returns via Back or ← Back to the desk
+          snapshotDesk('nav', { cam: workCam, open: null })
           snd.page()
           router.push(href)
         }
         flyTo(to, leave)
-        setTimeout(leave, 650)
+        leaveT.current = setTimeout(leave, 650)
         return
       }
       if (key === 'cv' && !printed.current) {
@@ -605,7 +657,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
         setPlace(labels.nav.cv)
         flyTo(c0)
         void printCV().then(() => {
-          if (!live.current) return
+          if (!live.current || openRef.current) return
           setOpen('cv')
           setShown('cv')
         })
@@ -621,7 +673,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       setOpen(key)
       setShown(key)
     },
-    [camDesk, camFor, flyTo, focusOld, labels.nav, labels.page, lang, printCV, rectOf, router, slugs, toast, toggleScissors],
+    [camDesk, camFor, eraseHints, flyTo, focusOld, labels.nav, labels.page, lang, printCV, rectOf, router, slugs, snapshotDesk, toast, toggleScissors],
   )
 
   const endTour = useCallback(
@@ -631,6 +683,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       tourTl.current?.kill()
       tourTl.current = null
       const cap = tourCap.current
+      if (cap) gsap.killTweensOf(cap)
       if (!cap || reduced()) {
         setTourStep(null)
       } else {
@@ -647,6 +700,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       return
     }
     tourOn.current = true
+    if (tourCap.current) gsap.killTweensOf(tourCap.current)
     eraseHints()
     setOpen(null)
     nudgeOff()
@@ -705,6 +759,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       if (dEl) dEl.textContent = e[1]
     }
     if (quiet || reduced()) return swap()
+    gsap.killTweensOf([tEl, dEl])
     gsap.timeline().to([tEl, dEl], { opacity: 0, y: -10, duration: 0.2 }).add(swap).to([tEl, dEl], { opacity: 1, y: 0, duration: 0.4, stagger: 0.05 })
   }, [])
 
@@ -761,6 +816,8 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
             .catch(() => {})
         }
       } else {
+        clearDeskSnapshot()
+        clearTimeout(leaveT.current)
         setOpen(null)
         toggleScissors(false)
         endTour(false)
@@ -799,6 +856,14 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
 
   // ---------- size, first frame
   useEffect(() => {
+    let pinLive = false
+    const onStRefresh = () => {
+      if (!pinLive || !story.current) return
+      pinLive = false
+      const endY = story.current.endY()
+      scrollTo({ top: endY, behavior: 'instant' })
+      ScrollTrigger.update()
+    }
     const size = () => {
       const el = stage.current
       if (!el) return
@@ -807,6 +872,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       const first = !sized.current
       sized.current = true
       const wasDesk = Math.abs(cam.current.s - camDesk().s) < 1e-3
+      const wasLive = live.current
       view.current = { w, h }
       // the grown page: one viewport plus the browser bar, scaled to SW desk pixels
       const k = SW / w
@@ -816,12 +882,27 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       if (s) Object.assign(s.style, { width: `${w}px`, height: `${h + CH}px`, left: `${sheetBox.current.x}px`, top: `${sheetBox.current.y}px`, transform: `scale(${k})` })
       refreshMini()
       if (first) return
+      if (wasLive && story.current) pinLive = true
       if (live.current) Object.assign(cam.current, wasDesk ? camDesk() : clampCam(cam.current))
       apply()
     }
     size()
-    // before the story, which may wake the desk at once (reduced motion, a kept place)
-    throwRef.current = createThrow({ onRest: refreshMini, reduced })
+    // Ensure work-page back links know the visitor is on the atelier desk (not stale /simple)
+    try {
+      sessionStorage.setItem(FROM_KEY, 'desk')
+    } catch {}
+    const warmCloth = () => {
+      const host = document.querySelector<HTMLElement>('#it-cloth .cloth')
+      if (host) setClothHost(prev => prev ?? host)
+    }
+    // before the story, which may wake the desk at once (reduced motion, a kept place, or saved snapshot)
+    throwRef.current = createThrow({
+      onRest: refreshMini,
+      onMove: () => {
+        shadowDirty.current = true
+      },
+      reduced,
+    })
     const root = rootEl.current
     if (root && stage.current) {
       const ctx = {
@@ -832,6 +913,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
         camDesk,
         setEra,
         setLive,
+        onWarmCloth: warmCloth,
         small,
         camEvo: (f: number) => {
           const { w, h } = view.current
@@ -841,17 +923,114 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       }
       if (reduced()) finalState(ctx)
       else story.current = buildStory(ctx)
+
       const y = takeScroll()
+      const snap = takeDeskSnapshot()
+      const rflip = takeReverseFlip()
+      const wantDesk = location.hash === '#desk' || !!snap || !!rflip
+
+      let restoredOnce = false
+      const restoreCam = () => {
+        if (snap?.cam && Number.isFinite(snap.cam.s) && snap.cam.s > 0.1) {
+          Object.assign(cam.current, clampCam(snap.cam))
+          apply()
+        }
+      }
+      const restoreLiveDetails = () => {
+        if (!snap) return
+        if (!restoredOnce) {
+          restoredOnce = true
+          if (snap.cutOldCv) {
+            const old = document.getElementById('it-oldcv')
+            if (old) {
+              throwRef.current?.remove(old)
+              old.remove()
+              refreshMini()
+            }
+          }
+          if (snap.printed) {
+            printed.current = true
+            const cvp = document.querySelector<HTMLElement>('#it-printer .cvp')
+            if (cvp) gsap.set(cvp, { y: 0, yPercent: 0 })
+          }
+          if (snap.reason === 'lang' && snap.open && snap.open in PNO) {
+            const pk = snap.open as PanelKey
+            setOpen(pk)
+            setShown(pk)
+            const navKey = (pk === 'sheet' ? 'overview' : pk) as NavKey
+            setNav(navKey)
+            setPlace(pk === 'sheet' ? labelsRef.current.page : labelsRef.current.nav[navKey])
+          }
+        }
+        restoreCam()
+      }
+
       if (y != null) {
-        if (story.current) story.current.jump(y)
-        else scrollTo({ top: y, behavior: 'instant' })
-      } else if (location.hash === '#desk') {
-        const endY = innerHeight * 11
-        if (story.current) story.current.jump(endY)
-        else scrollTo({ top: endY, behavior: 'instant' })
-        try {
-          history.replaceState(null, '', location.pathname + location.search)
-        } catch {}
+        if (story.current) story.current.jump(snap?.live ? story.current.endY() : y, () => { if (live.current) restoreLiveDetails() })
+        else {
+          scrollTo({ top: y, behavior: 'instant' })
+          if (live.current) restoreLiveDetails()
+        }
+      } else if (wantDesk) {
+        warmCloth()
+        const endY = story.current ? story.current.endY() : (stage.current.clientHeight || innerHeight) * 11
+        if (story.current) story.current.jump(endY, restoreLiveDetails)
+        else {
+          scrollTo({ top: endY, behavior: 'instant' })
+          restoreLiveDetails()
+        }
+        if (location.hash === '#desk') {
+          try {
+            history.replaceState(null, '', location.pathname + location.search)
+          } catch {}
+        }
+      }
+
+      // Play reverse FLIP when returning from `/[lang]/work/[slug]` back to the desk (mockup 2093–2101)
+      if (rflip && !reduced()) {
+        requestAnimationFrame(() => {
+          const it = document.getElementById(`it-${rflip.slug}`)
+          const ph = it?.querySelector<HTMLElement>('.ph')
+          const artHtml = ART[rflip.slug as keyof typeof ART]
+          if (!it || !ph || !artHtml) return
+          const r = ph.getBoundingClientRect()
+          const w = ph.offsetWidth * cam.current.s
+          const h = ph.offsetHeight * cam.current.s
+          if (w < 24 || r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return
+          const baseR = ITEMS.find(i => i.id === rflip.slug)?.r ?? 0
+          const rot = baseR + Number(gsap.getProperty(it, 'rotation'))
+          const clone = document.createElement('div')
+          clone.innerHTML = artHtml
+          Object.assign(clone.style, {
+            position: 'fixed',
+            left: '0px',
+            top: '0px',
+            zIndex: '120',
+            pointerEvents: 'none',
+            overflow: 'hidden',
+            borderRadius: '3px',
+            background: '#1a1714',
+            transformOrigin: 'center center',
+          })
+          const svg = clone.querySelector('svg')
+          if (svg) Object.assign(svg.style, { display: 'block', width: '100%', height: '100%' })
+          document.body.appendChild(clone)
+          gsap.set(ph, { opacity: 0 })
+          gsap.set(clone, { x: rflip.left, y: rflip.top, width: rflip.width, height: rflip.height, rotation: 0 })
+          gsap.to(clone, {
+            x: r.left + r.width / 2 - w / 2,
+            y: r.top + r.height / 2 - h / 2,
+            width: w,
+            height: h,
+            rotation: rot,
+            duration: 0.85,
+            ease: 'expo.inOut',
+            onComplete: () => {
+              gsap.set(ph, { opacity: 1 })
+              clone.remove()
+            },
+          })
+        })
       }
     }
     root?.classList.add('ready')
@@ -862,18 +1041,29 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
     requestAnimationFrame(() => clearKeepScroll())
     const onHash = () => {
       if (location.hash !== '#desk') return
-      const endY = innerHeight * 11
+      const endY = story.current ? story.current.endY() : (stage.current?.clientHeight || innerHeight) * 11
       if (story.current) story.current.jump(endY)
       else scrollTo({ top: endY, behavior: 'instant' })
       try {
         history.replaceState(null, '', location.pathname + location.search)
       } catch {}
     }
+    ScrollTrigger.addEventListener('refresh', onStRefresh)
     addEventListener('hashchange', onHash)
     addEventListener('resize', size)
     return () => {
+      ScrollTrigger.removeEventListener('refresh', onStRefresh)
       removeEventListener('hashchange', onHash)
       removeEventListener('resize', size)
+      clearTimeout(leaveT.current)
+      clearTimeout(mvT.current)
+      clearTimeout(hintsT.current)
+      clearTimeout(loupeT.current)
+      clearTimeout(idleT.current)
+      tween.current?.kill()
+      tween.current = null
+      tourTl.current?.kill()
+      tourTl.current = null
       story.current?.kill()
       story.current = null
       throwRef.current?.kill()
@@ -893,7 +1083,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
 
     const down = (e: PointerEvent) => {
       const t = e.target as Element
-      if (!live.current || e.button !== 0 || t.closest('.deskui, .panel, .item[data-open], .sheet, .nopan')) return
+      if (!live.current || e.button !== 0 || t.closest('.deskui, .tourcap, .panel, .item[data-open], .sheet, .nopan')) return
       ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY })
       el.setPointerCapture(e.pointerId)
       stop()
@@ -939,7 +1129,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       }
     }
     const wheel = (e: WheelEvent) => {
-      if (!live.current || (e.target as Element).closest('.panel, .deskui')) return
+      if (!live.current || (e.target as Element).closest('.panel, .deskui, .tourcap')) return
       // the page scrolls until the desk fills the screen, and back up from its top edge
       if (Math.abs(el.getBoundingClientRect().top) > 2) return
       const c = cam.current
@@ -992,7 +1182,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
         return
       }
       if (!live.current || t.closest('input, textarea, select, [role="menu"], .panel') || e.metaKey || e.ctrlKey || e.altKey) return
-      if ((e.key === 'Enter' || e.key === ' ') && t.matches('.item[data-open]')) {
+      if ((e.key === 'Enter' || e.key === ' ') && t.matches('.item[data-open], .sheet[data-open]')) {
         e.preventDefault()
         go(t.dataset.open as OpenKey)
         return
@@ -1001,12 +1191,15 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       const { w, h } = view.current
       if (mv) {
         e.preventDefault()
+        eraseHints()
         ease(clampCam({ s: cam.current.s, x: cam.current.x + mv[0] * 180, y: cam.current.y + mv[1] * 180 }), 0.5)
       } else if (e.key === '+' || e.key === '=') {
         e.preventDefault()
+        eraseHints()
         zoomTo(w / 2, h / 2, cam.current.s * 1.3)
       } else if (e.key === '-' || e.key === '_') {
         e.preventDefault()
+        eraseHints()
         zoomTo(w / 2, h / 2, cam.current.s / 1.3)
       } else if (e.key === '0' && !y2kBuf.current.endsWith('2')) {
         e.preventDefault()
@@ -1015,7 +1208,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
     }
     addEventListener('keydown', key)
     return () => removeEventListener('keydown', key)
-  }, [clampCam, ease, endTour, go, toggleScissors, zoomTo])
+  }, [clampCam, ease, endTour, eraseHints, go, toggleScissors, zoomTo])
 
   // ---------- night lamp spotlight + moving shadows (PLAN phase 6.4)
   useEffect(() => {
@@ -1102,7 +1295,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
     if (!el) return
     let cut: { x0: number; y0: number } | null = null
     const down = (e: PointerEvent) => {
-      if (!scOn.current || !live.current || (e.target as Element).closest('.deskui')) return
+      if (!scOn.current || !live.current || (e.target as Element).closest('.deskui, .tourcap')) return
       e.preventDefault()
       e.stopPropagation()
       cut = { x0: e.clientX, y0: e.clientY }
@@ -1150,13 +1343,22 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       refreshMini()
       setTimeout(() => toast(labelsRef.current.sc.cut, 3200), 400)
     }
+    const cancel = () => {
+      if (!cut) return
+      cut = null
+      document.body.classList.remove('cutting')
+      const cur = document.querySelector<HTMLElement>('.cur')
+      if (cur) gsap.set(cur, { rotation: 0 })
+    }
     el.addEventListener('pointerdown', down, true)
     addEventListener('pointermove', move)
     addEventListener('pointerup', up)
+    addEventListener('pointercancel', cancel)
     return () => {
       el.removeEventListener('pointerdown', down, true)
       removeEventListener('pointermove', move)
       removeEventListener('pointerup', up)
+      removeEventListener('pointercancel', cancel)
       document.body.classList.remove('scissors', 'cutting')
     }
   }, [refreshMini, toast, toggleScissors])
@@ -1176,10 +1378,10 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
         idleReset()
       }
     }
-    const onStageDown = () => {
+    const onStageDown = (e: PointerEvent) => {
       if (!live.current) return
       eraseHints()
-      if (tourOn.current) endTour()
+      if (tourOn.current && !(e.target as Element).closest('.tourtag, .tourcap')) endTour()
     }
     const onStageWheel = () => {
       if (live.current) eraseHints()
@@ -1240,20 +1442,35 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
     }
   }, [])
 
-  // ---------- reprint CV on the desk when CvPanel tailors it (PLAN phase 7.2) + header Replay button
+  // ---------- reprint CV, header Replay button, and desk snapshot before route / language navigation
   useEffect(() => {
     const onPrint = (e: Event) => {
       const who = (e as CustomEvent<string>).detail
       if (typeof who === 'string') void printCV(who)
     }
     const onReplay = () => go('replay')
+    const onBeforeLeave = (e: Event) => {
+      const kind = (e as CustomEvent<{ kind?: 'nav' | 'lang' }>).detail?.kind ?? 'nav'
+      snapshotDesk(kind)
+    }
+    const onLeaveLink = (e: MouseEvent) => {
+      if (!live.current || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return
+      const a = (e.target as Element | null)?.closest<HTMLAnchorElement>('a[href]')
+      if (!a || a.target === '_blank' || a.hasAttribute('data-go')) return
+      const href = a.getAttribute('href') || ''
+      if (href.startsWith('/') && !href.startsWith('//')) snapshotDesk('nav')
+    }
     window.addEventListener('atelier:print', onPrint)
     window.addEventListener('atelier:replay', onReplay)
+    window.addEventListener('atelier:before-leave', onBeforeLeave)
+    document.addEventListener('click', onLeaveLink, true)
     return () => {
       window.removeEventListener('atelier:print', onPrint)
       window.removeEventListener('atelier:replay', onReplay)
+      window.removeEventListener('atelier:before-leave', onBeforeLeave)
+      document.removeEventListener('click', onLeaveLink, true)
     }
-  }, [go, printCV])
+  }, [go, printCV, snapshotDesk])
 
   // ---------- 2022 easter egg: type "2022" or tap the brand five times (PLAN phase 6.7)
   useEffect(() => {
@@ -1292,21 +1509,28 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
     }
   }, [toast])
 
-  // ---------- the tape marker sits under the current section
+  // ---------- the tape marker sits under the current section (also recalcs on resize, lang, panel, fonts)
   useEffect(() => {
-    const on = tape.current?.querySelector<HTMLElement>(`[data-go="${nav}"]`)
-    const m = mark.current
-    if (!on || !m) return
-    m.style.transform = `translateX(${on.offsetLeft}px)`
-    const t = tape.current?.parentElement
-    if (t && t.scrollWidth > t.clientWidth) t.scrollTo({ left: on.offsetLeft - t.clientWidth / 2 + on.offsetWidth / 2, behavior: reduced() ? 'auto' : 'smooth' })
-  }, [nav])
+    const placeMarker = () => {
+      const on = tape.current?.querySelector<HTMLElement>(`[data-go="${nav}"]`)
+      const m = mark.current
+      if (!on || !m) return
+      m.style.transform = `translateX(${on.offsetLeft}px)`
+      const t = tape.current?.parentElement
+      if (t && t.scrollWidth > t.clientWidth) t.scrollTo({ left: on.offsetLeft - t.clientWidth / 2 + on.offsetWidth / 2, behavior: reduced() ? 'auto' : 'smooth' })
+    }
+    placeMarker()
+    addEventListener('resize', placeMarker)
+    void document.fonts?.ready.then(placeMarker)
+    return () => removeEventListener('resize', placeMarker)
+  }, [nav, lang, open])
 
   // ---------- clicks on the desk
   const onClick = (e: React.MouseEvent) => {
     const t = e.target as Element
-    // letting go of a thrown thing is not a click on it
-    if (throwRef.current?.justDragged() && t.closest('.item')) return
+    // letting go of a thrown thing is not a click on that same thing
+    const draggedItem = t.closest('.item')
+    if (draggedItem && throwRef.current?.justDragged(draggedItem)) return
     const g = t.closest<HTMLElement>('[data-go]')
     if (g && (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey)) return
     if (g) {
@@ -1384,12 +1608,12 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
           <small>0:30</small>
         </button>
 
-        <div ref={tourCap} className="deskui tourcap" hidden={!tourStep} role="status" aria-live="polite">
+        <div ref={tourCap} className="tourcap" hidden={!tourStep} role="status" aria-live="polite">
           <span className="tc-n">{tourStep ? `${tourStep.i + 1} / ${TOUR_STOPS.length}` : ''}</span>
           <p ref={tourText}>{tourStep?.text}</p>
           <button type="button" className="thread" onClick={() => endTour(true)}>
             {labels.guide.skip}
-            <span className="ar" aria-hidden="true">
+            <span className="arrow" aria-hidden="true">
               →
             </span>
           </button>

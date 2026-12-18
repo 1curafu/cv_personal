@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import type { ReactNode } from 'react'
 import ContactLetter from '@/components/simple/ContactLetter'
 import { COMMITS } from '@/components/simple/chapters'
@@ -7,6 +6,7 @@ import { plain, rich } from '@/components/ui/Rich'
 import { fitcheck, person, projects, skills } from '@/content/cv'
 import { cvDoc } from '@/content/cvDoc'
 import { localeNames, type Dict, type Locale } from '@/i18n'
+import en from '@/i18n/en'
 import AskForm from './AskForm'
 import CvPanel from './CvPanel'
 import LatestCommitRow from './LatestCommitRow'
@@ -89,12 +89,13 @@ export function renderPanels(t: Dict, lang: Locale): Record<PanelKey, ReactNode>
         <ol className="pidx">
           {projects.map((p, i) => (
             <li key={p.slug}>
-              <Link href={`/${lang}/work/${p.slug}`} data-go={`p${i}`}>
+              {/* Plain <a> so Panel's onClick intercepts cleanly (flyTo + FLIP) while Cmd/middle-click still opens a new tab */}
+              <a href={`/${lang}/work/${p.slug}`} data-go={`p${i}`}>
                 <em>{ROMAN[i]}.</em>
                 <b>{p.name}</b>
                 <span className="y">{p.year}</span>
                 <small>{t.short[i]}</small>
-              </Link>
+              </a>
             </li>
           ))}
         </ol>
@@ -165,11 +166,13 @@ export function renderPanels(t: Dict, lang: Locale): Record<PanelKey, ReactNode>
         <CvPanel
           lang={lang}
           baseDoc={cvDoc(t)}
+          enDoc={lang === 'en' ? undefined : cvDoc(en)}
           spec={cvSpec}
           labels={{
             for: t.cv.for,
             anyone: t.cv.anyone,
             pdf: t.cv.pdf,
+            pdfEn: t.cvdoc.ui.pdfEn,
             plain: t.cv.plain,
             write: t.cv.write,
             th: t.cv.th,

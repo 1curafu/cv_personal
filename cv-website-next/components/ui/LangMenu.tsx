@@ -51,6 +51,14 @@ export default function LangMenu({ current, label }: { current: Locale; label: s
     gsap.to(el, { opacity: 0, y: -8, rotation: -3, duration: 0.2, ease: 'power2.in', onComplete: finish })
   }, [])
 
+  // Keep `body.lm-open` synced so `<header>` rises above `.cord` while the menu is open (SPEC 11.6).
+  useEffect(() => {
+    document.body.classList.toggle('lm-open', open)
+    return () => {
+      document.body.classList.remove('lm-open')
+    }
+  }, [open])
+
   // On open, play the pinned paper-tag drop animation (`index.html` line 1968) and focus the current language.
   useEffect(() => {
     if (!open) return
@@ -79,12 +87,17 @@ export default function LangMenu({ current, label }: { current: Locale; label: s
   const pick = (l: Locale, via: How) => {
     remember(l)
     snd.thud(0.2)
+    if (l === current) {
+      close(via)
+      return
+    }
     setOpen(false)
     if (via) focusEl(btn.current, via)
-    if (l === current) return
-    const to = swapLocale(pathname || '/', l)
-    saveScroll(to)
-    router.push(to, { scroll: false })
+    const nextPath = swapLocale(pathname || '/', l)
+    const suffix = typeof window !== 'undefined' ? window.location.search + window.location.hash : ''
+    window.dispatchEvent(new CustomEvent('atelier:before-leave', { detail: { kind: 'lang' } }))
+    saveScroll(nextPath)
+    router.push(`${nextPath}${suffix}`, { scroll: false })
   }
 
   const onMenuKey = (e: KeyboardEvent<HTMLDivElement>) => {

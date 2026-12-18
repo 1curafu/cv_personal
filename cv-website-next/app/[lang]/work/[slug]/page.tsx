@@ -25,7 +25,10 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/work/[slug
     description: t.short[i],
     alternates: {
       canonical: `/${lang}/work/${slug}`,
-      languages: Object.fromEntries(locales.map(l => [htmlLang(l), `/${l}/work/${slug}`])),
+      languages: {
+        ...Object.fromEntries(locales.map(l => [htmlLang(l), `/${l}/work/${slug}`])),
+        'x-default': `/en/work/${slug}`,
+      },
     },
   }
 }
@@ -63,7 +66,7 @@ export default async function ProjectPage({ params }: PageProps<'/[lang]/work/[s
       <main className="pj-page" id="main">
         <header className="pj-top">
           <div className="pj-back">
-            <ProjectBack lang={lang} deskLabel={t.pj.back} simpleLabel={t.mag.case.back} />
+            <ProjectBack lang={lang} slug={p.slug} deskLabel={t.pj.back} simpleLabel={t.mag.case.back} />
           </div>
           <span className="pj-no">
             {t.pj.no} 0{i + 2}

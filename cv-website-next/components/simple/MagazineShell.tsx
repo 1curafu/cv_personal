@@ -11,7 +11,7 @@ import { COMMITS as commitMeta } from './chapters'
 import { SLOTS } from './drawings'
 import { FROM_KEY } from '@/components/work/ProjectBack'
 import { FLIP_KEY } from '@/components/work/ProjectFlip'
-import { restoreScroll, takeScroll } from '@/lib/keepScroll'
+import { clearKeepScroll, restoreScroll, takeScroll } from '@/lib/keepScroll'
 
 gsap.registerPlugin(ScrollTrigger, SplitText, Draggable, useGSAP)
 
@@ -158,33 +158,37 @@ export default function MagazineShell({ children }: { children: ReactNode }) {
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
       const fine = matchMedia('(hover: hover) and (pointer: fine)').matches
       const cleanups: (() => void)[] = []
+      let unmounted = false
       let lenis: Lenis | null = null
       let graphP = reduce ? 1 : 0
 
-      // hangers: a damped spring each, pushed by the pointer and the scroll speed
+      // hangers: a damped spring each, pushed by the pointer and the scroll speed (disabled under reduced motion)
       const swings: Swing[] = q('.hang').map(h => ({ el: h as HTMLElement, a: 0, v: 0 }))
-      const swingTick = () =>
-        swings.forEach(s => {
-          s.v += -s.a * 0.03
-          s.v *= 0.9
-          s.a = Math.max(-0.07, Math.min(0.07, s.a + s.v))
-          s.el.style.transform = `rotate(${s.a}rad)`
-        })
-      gsap.ticker.add(swingTick)
-      cleanups.push(() => gsap.ticker.remove(swingTick))
-      let lx = 0
-      const onMove = (e: PointerEvent) => {
-        const h = e.target instanceof Element ? e.target.closest('.hang') : null
-        const s = h && swings.find(s => s.el === h)
-        if (s) s.v += (e.clientX - lx) * 0.00025
-        lx = e.clientX
+      if (!reduce) {
+        const swingTick = () =>
+          swings.forEach(s => {
+            s.v += -s.a * 0.03
+            s.v *= 0.9
+            s.a = Math.max(-0.07, Math.min(0.07, s.a + s.v))
+            s.el.style.transform = `rotate(${s.a}rad)`
+          })
+        gsap.ticker.add(swingTick)
+        cleanups.push(() => gsap.ticker.remove(swingTick))
+        let lx = 0
+        const onMove = (e: PointerEvent) => {
+          const h = e.target instanceof Element ? e.target.closest('.hang') : null
+          const s = h && swings.find(s => s.el === h)
+          if (s) s.v += (e.clientX - lx) * 0.00025
+          lx = e.clientX
+        }
+        addEventListener('pointermove', onMove, { passive: true })
+        cleanups.push(() => removeEventListener('pointermove', onMove))
       }
-      addEventListener('pointermove', onMove, { passive: true })
-      cleanups.push(() => removeEventListener('pointermove', onMove))
 
-      // Save hanger artwork box on click so `/[lang]/work/[slug]` FLIPs in smoothly (boring.html lines 636–652)
+      // Save hanger artwork box on primary click so `/[lang]/work/[slug]` FLIPs in smoothly (boring.html lines 636–652)
       const railEl = one('#rail')
       const onHangClick = (e: MouseEvent) => {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
         const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a.hang') : null
         const art = a?.querySelector<HTMLElement>('.art')
         if (!a || !art) return
@@ -212,17 +216,25 @@ export default function MagazineShell({ children }: { children: ReactNode }) {
       ScrollTrigger.addEventListener('refreshInit', onRefresh)
       cleanups.push(() => ScrollTrigger.removeEventListener('refreshInit', onRefresh))
 
-      // the toolkit pile starts when it comes into view
+      // the toolkit pile starts when it comes into view (immediately static under reduced motion)
       const pile = one('#pile')
-      if (pile)
-        ScrollTrigger.create({
-          trigger: pile,
-          start: 'top 75%',
-          once: true,
-          onEnter: () => {
-            startPile(pile, fine, reduce).then(stop => cleanups.push(stop))
-          },
-        })
+      if (pile) {
+        if (reduce) {
+          pile.classList.add('static')
+        } else {
+          ScrollTrigger.create({
+            trigger: pile,
+            start: 'top 75%',
+            once: true,
+            onEnter: () => {
+              startPile(pile, fine, false).then(stop => {
+                if (unmounted) stop()
+                else cleanups.push(stop)
+              })
+            },
+          })
+        }
+      }
 
       const mm = gsap.matchMedia()
 
@@ -365,6 +377,7 @@ export default function MagazineShell({ children }: { children: ReactNode }) {
           addEventListener('mag:toc', onToc)
           cleanups.push(() => {
             gsap.ticker.remove(raf)
+            gsap.ticker.lagSmoothing(500, 33)
             document.removeEventListener('click', onClick)
             removeEventListener('mag:toc', onToc)
             lenis?.destroy()
@@ -389,19 +402,37 @@ export default function MagazineShell({ children }: { children: ReactNode }) {
           ScrollTrigger.create({ trigger: op, start: 'bottom bottom', end: 'bottom top', pin: true, pinSpacing: false })
         })
 
-        q('[data-split]').forEach(h => {
-          const s = SplitText.create(h, { type: 'lines', linesClass: 'split-line', mask: 'lines' })
-          gsap.from(s.lines, { yPercent: 105, duration: 1.2, stagger: 0.1, ease: 'expo.out', scrollTrigger: { trigger: h, start: 'top 88%' } })
-        })
+        // Wait for web fonts before SplitText measures line & word wrapping
+        const splitCleanups: (() => void)[] = []
+        const initSplits = () => {
+          if (unmounted) return
+          q('[data-split]').forEach(h => {
+            const s = SplitText.create(h, { type: 'lines', linesClass: 'split-line', mask: 'lines' })
+            const tw = gsap.from(s.lines, { yPercent: 105, duration: 1.2, stagger: 0.1, ease: 'expo.out', scrollTrigger: { trigger: h, start: 'top 88%' } })
+            splitCleanups.push(() => {
+              tw.scrollTrigger?.kill()
+              tw.kill()
+              s.revert()
+            })
+          })
+          q('[data-words]').forEach(b => {
+            const s = SplitText.create(b, { type: 'words' })
+            const tw = gsap.fromTo(s.words, { opacity: 0.12 }, { opacity: 1, stagger: 0.08, ease: 'none', scrollTrigger: { trigger: b, start: 'top 85%', end: 'bottom 55%', scrub: true } })
+            splitCleanups.push(() => {
+              tw.scrollTrigger?.kill()
+              tw.kill()
+              s.revert()
+            })
+          })
+          ScrollTrigger.refresh()
+        }
+        if (document.fonts) void document.fonts.ready.then(initSplits)
+        else initSplits()
         // fly in from alternating sides
         q('main [data-in]').forEach((n, i) =>
           gsap.from(n, { x: i % 2 ? 60 : -60, y: 30, opacity: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: n, start: 'top 90%' } }),
         )
-        // interview: words develop, the polaroid flies in, a grease pencil circles a frame
-        q('[data-words]').forEach(b => {
-          const w = SplitText.create(b, { type: 'words' }).words
-          gsap.fromTo(w, { opacity: 0.12 }, { opacity: 1, stagger: 0.08, ease: 'none', scrollTrigger: { trigger: b, start: 'top 85%', end: 'bottom 55%', scrub: true } })
-        })
+        // interview: the polaroid flies in, a grease pencil circles a frame
         gsap.from('#polaroid', { x: -260, y: 80, rotation: -28, opacity: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '#polaroid', start: 'top 85%' } })
         gsap.from('#sheet', { x: 200, rotation: 10, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '#sheet', start: 'top 92%' } })
         const gp = one<SVGPathElement>('#grease')
@@ -470,29 +501,60 @@ export default function MagazineShell({ children }: { children: ReactNode }) {
             gsap.to(this.target, { x: 0, y: 0, rotation: 0, duration: 1.6, ease: 'elastic.out(1,.3)' })
           },
         })
-        return () => drags.forEach(d => d.kill())
+        return () => {
+          drags.forEach(d => d.kill())
+          splitCleanups.forEach(fn => fn())
+        }
       })
 
       // header colour: created AFTER pinned sections so trigger positions account for pin spacers (boring.html lines 884–885)
       ScrollTrigger.create({ trigger: '#cover', start: 'top top', end: () => `+=${innerHeight * 0.6}`, toggleClass: { targets: el, className: 'hdr-light' } })
       ScrollTrigger.create({ trigger: '#back', start: 'top 70px', end: 'bottom top', toggleClass: { targets: el, className: 'hdr-dark' } })
 
-      // with reduced motion the commits are shown whole and the graph is drawn at once
-      if (reduce) q('.cmd').forEach(c => (c.textContent = c.dataset.cmd ?? ''))
+      // with reduced motion the commits are shown whole (no blinking caret) and the graph is drawn at once
+      if (reduce) {
+        q('.cmd').forEach(c => {
+          c.textContent = c.dataset.cmd ?? ''
+          c.classList.add('done')
+        })
+      }
+
+      const jumpToHash = () => {
+        if (!location.hash || location.hash.length < 2) return
+        const target = el.querySelector<HTMLElement>(location.hash)
+        if (!target) return
+        const spacer = target.parentElement?.classList.contains('pin-spacer') ? target.parentElement : target
+        const y = Math.max(0, Math.round(spacer.getBoundingClientRect().top + scrollY))
+        if (lenis) lenis.scrollTo(y, { immediate: true, force: true })
+        else scrollTo({ top: y, behavior: 'instant' })
+        ScrollTrigger.update()
+      }
 
       const onLoad = () => {
         redraw()
         layoutPieces(el)
         ScrollTrigger.refresh()
-        // a language switch keeps the reader's place
+        // a language switch keeps the reader's place; otherwise honor direct #ch2..#back hashes after pins settle
         const y = takeScroll()
-        if (y != null) restoreScroll(y)
+        if (y != null) {
+          if (lenis) {
+            lenis.scrollTo(y, { immediate: true, force: true })
+            ScrollTrigger.update()
+          } else {
+            restoreScroll(y)
+          }
+        } else if (location.hash) {
+          jumpToHash()
+          requestAnimationFrame(jumpToHash)
+        }
+        clearKeepScroll()
       }
       if (document.readyState === 'complete') requestAnimationFrame(onLoad)
       else addEventListener('load', onLoad, { once: true })
       document.fonts?.ready.then(() => ScrollTrigger.refresh())
 
       return () => {
+        unmounted = true
         cleanups.forEach(f => f())
         mm.revert()
       }

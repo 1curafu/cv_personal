@@ -91,6 +91,7 @@ export default function LampCord({ labels }: { labels: { light: string; dark: st
           trigger()
           return
         }
+        gsap.killTweensOf(el)
         gsap
           .timeline()
           .to(el, { '--pull': '34px', duration: 0.16, ease: 'power2.in' })

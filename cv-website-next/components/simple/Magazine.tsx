@@ -98,7 +98,7 @@ export default function Magazine({ lang, t }: { lang: Locale; t: Dict }) {
           </h1>
           <div className="lines">
             <div className="cl" data-cl="l">
-              <span className="wx">
+              <span className="wx" data-wx-cover="">
                 <i />
                 {m.cover.kick}
               </span>
@@ -129,7 +129,7 @@ export default function Magazine({ lang, t }: { lang: Locale; t: Dict }) {
         </div>
       </section>
 
-      <main>
+      <main id="main">
         {/* 01 THE PRODUCT */}
         <Opener id="ch1" n={1} title={m.openers[0][0]} line={m.openers[0][1]} />
         <section className="page">

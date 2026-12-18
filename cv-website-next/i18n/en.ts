@@ -613,7 +613,9 @@ const en = {
     "ui": {
       "back": "Back to the atelier",
       "pdf": "Download PDF",
+      "pdfEn": "PDF (EN)",
       "print": "Print",
+      "tailor": "Tailor",
       "making": "Making the PDF…",
       "fail": "The PDF could not be made this time. Use Print instead, it works just as well.",
       "saved": "The PDF is ready.",
@@ -689,13 +691,16 @@ const en = {
   },
   "ui": {
     "skip": "Skip to the simple version",
+    "skipMain": "Skip to content",
     "lightsOff": "Turn the lights off",
     "lightsOn": "Turn the lights on",
     "home": "Atelier Khimich, home",
     "copied": "Link copied",
     "metaTitle": "Mykhailo Khimich · Atelier",
     "metaDesc": "Fullstack developer and founder of Fitcheck. A designer’s desk with my projects, story, skills and CV.",
-    "soon": "This part of the atelier is still being sewn."
+    "soon": "This part of the atelier is still being sewn.",
+    "notFound": "Not on this desk.",
+    "notFoundSub": "The page you looked for moved or was never sewn."
   }
 }
 

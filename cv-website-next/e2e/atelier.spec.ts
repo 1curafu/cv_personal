@@ -150,9 +150,80 @@ test.describe('Atelier Khimich smoke suite', () => {
   })
 
   test('SEO endpoints return 200', async ({ request }) => {
-    for (const url of ['/robots.txt', '/sitemap.xml', '/en/opengraph-image', '/de/opengraph-image', '/ru/opengraph-image', '/ua/opengraph-image']) {
+    for (const url of ['/robots.txt', '/sitemap.xml', '/api/weather', '/en/opengraph-image', '/de/opengraph-image', '/ru/opengraph-image', '/ua/opengraph-image']) {
       const res = await request.get(url)
       expect(res.status(), url).toBe(200)
     }
+    const robots = await (await request.get('/robots.txt')).text()
+    expect(robots).toContain('sitemap.xml')
+  })
+
+  test('regression guards: redirects, localized 404, Ask clear, Tour skip, Back to live desk, direct #ch2', async ({ page, request }) => {
+    const errs: string[] = []
+    page.on('pageerror', e => errs.push(String(e)))
+
+    // /uk normalizes to /ua and uppercase /DE normalizes to /de
+    const uk = await request.get('/uk', { maxRedirects: 0 })
+    expect(uk.status()).toBe(307)
+    expect(uk.headers()['location']).toBe('/ua')
+    const deUp = await request.get('/DE/cv', { maxRedirects: 0 })
+    expect(deUp.status()).toBe(307)
+    expect(deUp.headers()['location']).toBe('/de/cv')
+
+    // Localized 404 renders in German with back-to-desk link
+    const nf = await page.goto('/de/gibts-nicht', { waitUntil: 'networkidle' })
+    expect(nf?.status()).toBe(404)
+    await expect(page.locator('h1')).toContainText('Nicht auf diesem Tisch')
+
+    // Cursor tag stays silent during the story & .world is inert behind title card
+    await page.goto('/en', { waitUntil: 'networkidle' })
+    const worldInert = await page.evaluate(() => document.querySelector<HTMLElement>('.world')?.inert)
+    expect(worldInert).toBe(true)
+    const hdrBtn = await page.locator('header button').first().boundingBox()
+    if (hdrBtn) await page.mouse.move(hdrBtn.x + hdrBtn.width / 2, hdrBtn.y + hdrBtn.height / 2)
+    await expect(page.locator('.cur')).not.toHaveClass(/big/)
+
+    // Scroll to desk: keyboard Enter opens .sheet, Ask input can be cleared, Tour Skip returns to Overview
+    await scrollToDesk(page)
+    await page.locator('.sheet').focus()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('.panel')).toHaveAttribute('aria-modal', 'true')
+    await page.keyboard.press('Escape')
+
+    await page.click('.tapenav button[data-go="ask"]')
+    await page.locator('.panel .sugg button').first().click()
+    await expect(page.locator('.panel .ans')).not.toHaveClass(/empty/, { timeout: 8_000 })
+    const askInput = page.locator('.panel input')
+    await askInput.fill('')
+    await expect(askInput).toHaveValue('')
+    await page.keyboard.press('Escape')
+
+    await page.click('.tourtag')
+    await expect(page.locator('.tourcap')).toBeVisible()
+    await page.waitForTimeout(500)
+    await page.click('.tourcap button')
+    await expect(page.locator('.tourcap')).toBeHidden()
+    await expect(page.locator('.lp-name span').first()).toHaveText('Overview')
+
+    // Open project from Work panel -> browser Back returns straight to live desk (not story start)
+    await page.click('.tapenav button[data-go="work"]')
+    await page.locator('.panel .pidx a').first().click()
+    await page.waitForURL('**/en/work/vela', { timeout: 8_000 })
+    await page.waitForTimeout(400)
+    await page.goBack()
+    await page.waitForURL('**/en', { timeout: 8_000 })
+    await expect(page.locator('.desk')).toHaveClass(/live/, { timeout: 8_000 })
+
+    // Direct load of /en/simple#ch2 scrolls cleanly to #ch2 after ScrollTrigger pins
+    await page.goto('/en/simple#ch2', { waitUntil: 'networkidle' })
+    await page.waitForTimeout(800)
+    const ch2Top = await page.evaluate(() => Math.round(document.querySelector('#ch2')?.getBoundingClientRect().top ?? 9999))
+    expect(Math.abs(ch2Top)).toBeLessThan(160)
+
+    // Non-English CV page offers both localized PDF and PDF (EN)
+    await page.goto('/de/cv', { waitUntil: 'networkidle' })
+    await expect(page.locator('.pl-acts button', { hasText: 'PDF (EN)' })).toBeVisible()
+
+    expect(errs).toEqual([])
   })
 })

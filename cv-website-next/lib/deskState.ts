@@ -8,6 +8,28 @@ type AskEntry = { q: string; answer: string; lang: string }
 const ASK_KEY = 'atelier-ask-state'
 const TAILOR_KEY = 'atelier-tailored-cv'
 const DONE_KEY = 'atelier-done-polaroids'
+const SNAP_KEY = 'atelier-desk-snap'
+export const REVERSE_FLIP_KEY = 'atelier-rflip'
+export const WORK_STEP_KEY = 'atelier-work-step'
+
+export type DeskSnapshot = {
+  live: boolean
+  cam: { x: number; y: number; s: number }
+  open: string | null
+  printed: boolean
+  cutOldCv: boolean
+  reason: 'nav' | 'lang'
+  at: number
+}
+
+export type ReverseFlipState = {
+  slug: string
+  left: number
+  top: number
+  width: number
+  height: number
+  t: number
+}
 
 const listeners = new Set<() => void>()
 const notify = () => listeners.forEach(fn => fn())
@@ -87,4 +109,63 @@ export function markPolaroidDone(slugs: string[]) {
   try {
     sessionStorage.setItem(DONE_KEY, JSON.stringify([...cur]))
   } catch {}
+}
+
+/** Save live desk state before navigating away or switching language so returning restores it seamlessly. */
+export function saveDeskSnapshot(snap: Omit<DeskSnapshot, 'at'>) {
+  try {
+    sessionStorage.setItem(SNAP_KEY, JSON.stringify({ ...snap, at: Date.now() }))
+  } catch {}
+}
+
+export function clearDeskSnapshot() {
+  try {
+    sessionStorage.removeItem(SNAP_KEY)
+  } catch {}
+}
+
+/** Read and consume the saved desk snapshot once (valid for 10 minutes). */
+export function takeDeskSnapshot(): DeskSnapshot | null {
+  try {
+    const raw = sessionStorage.getItem(SNAP_KEY)
+    if (!raw) return null
+    sessionStorage.removeItem(SNAP_KEY)
+    const parsed = JSON.parse(raw) as DeskSnapshot
+    if (!parsed || !parsed.live || Date.now() - parsed.at > 600_000) return null
+    return parsed
+  } catch {
+    return null
+  }
+}
+
+/** Capture the project plate box before leaving `/work/[slug]` so the desk can reverse-FLIP it onto the polaroid. */
+export function captureReverseFlip(slug: string) {
+  try {
+    const art = document.querySelector<HTMLElement>('[data-flip-art]')
+    if (!art) return
+    const r = art.getBoundingClientRect()
+    if (r.width < 24 || r.bottom <= 0 || r.top >= innerHeight) return
+    const payload: ReverseFlipState = {
+      slug,
+      left: r.left,
+      top: r.top,
+      width: r.width,
+      height: r.height,
+      t: Date.now(),
+    }
+    sessionStorage.setItem(REVERSE_FLIP_KEY, JSON.stringify(payload))
+  } catch {}
+}
+
+export function takeReverseFlip(): ReverseFlipState | null {
+  try {
+    const raw = sessionStorage.getItem(REVERSE_FLIP_KEY)
+    if (!raw) return null
+    sessionStorage.removeItem(REVERSE_FLIP_KEY)
+    const parsed = JSON.parse(raw) as ReverseFlipState
+    if (!parsed || Date.now() - parsed.t > 2500) return null
+    return parsed
+  } catch {
+    return null
+  }
 }

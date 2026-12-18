@@ -24,12 +24,15 @@ export async function GET() {
     const list = (await res.json()) as { sha?: string; html_url?: string; commit?: { message?: string; author?: { date?: string } } }[]
     const top = list[0]
     if (!top?.sha || !top.commit?.message) return NextResponse.json(FALLBACK)
-    return NextResponse.json({
-      hash: top.sha.slice(0, 7),
-      msg: top.commit.message.split('\n')[0].slice(0, 96),
-      date: top.commit.author?.date ?? FALLBACK.date,
-      url: top.html_url ?? FALLBACK.url,
-    })
+    return NextResponse.json(
+      {
+        hash: top.sha.slice(0, 7),
+        msg: top.commit.message.split('\n')[0].slice(0, 96),
+        date: top.commit.author?.date ?? FALLBACK.date,
+        url: top.html_url ?? FALLBACK.url,
+      },
+      { headers: { 'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=600' } },
+    )
   } catch {
     return NextResponse.json(FALLBACK)
   }

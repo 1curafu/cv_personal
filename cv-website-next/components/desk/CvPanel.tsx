@@ -14,11 +14,13 @@ const ROMAN = ['i', 'ii', 'iii']
 type Props = {
   lang: Locale
   baseDoc: CvDoc
+  enDoc?: CvDoc
   spec: [string, string][]
   labels: {
     for: string
     anyone: string
     pdf: string
+    pdfEn: string
     plain: string
     write: string
     th: string
@@ -37,7 +39,7 @@ type Props = {
  * plain CV, and lets a visitor tailor and reprint the sheet for a company or role.
  * Persists the tailored copy across panel switches and carries it into `/[lang]/cv`.
  */
-export default function CvPanel({ lang, baseDoc, spec, labels }: Props) {
+export default function CvPanel({ lang, baseDoc, enDoc, spec, labels }: Props) {
   const tailored = useSavedTailored(lang)
   const [who, setWho] = useState('')
   const [busy, setBusy] = useState(false)
@@ -81,6 +83,9 @@ export default function CvPanel({ lang, baseDoc, spec, labels }: Props) {
       </dl>
       <p className="acts">
         <PdfButton doc={doc} lang={lang} forWho={tailored?.who} labels={{ ...labels.pdfUi, pdf: labels.pdf }} />
+        {enDoc && lang !== 'en' && (
+          <PdfButton doc={enDoc} lang="en" labels={{ ...labels.pdfUi, pdf: labels.pdfEn }} />
+        )}
         <ThreadLink href={`/${lang}/cv`}>{labels.plain}</ThreadLink>
         <ThreadLink href={`mailto:${person.email}`} dir="mail">
           {labels.write}
@@ -99,26 +104,30 @@ export default function CvPanel({ lang, baseDoc, spec, labels }: Props) {
             {labels.tb}
           </ThreadLink>
         </form>
-        {busy && <p className="meta wait">{labels.wait}</p>}
-        {err && <p className="meta">{err}</p>}
-        {tailored && !busy && (
+        {(busy || err || tailored) && (
           <div className="tout" aria-live="polite">
-            <p className="tk">
-              {labels.for} <b>{tailored.who}</b>
-            </p>
-            <p className="ts">{tailored.summary}</p>
-            <ol className="steps">
-              {tailored.highlights.map((h, i) => (
-                <li key={i}>
-                  <i>{ROMAN[i]}.</i>
-                  <span>{h}</span>
-                </li>
-              ))}
-            </ol>
-            <p className="acts">
-              <PdfButton doc={doc} lang={lang} forWho={tailored.who} labels={{ ...labels.pdfUi, pdf: labels.pdf }} />
-              <ThreadLink href={`/${lang}/cv`}>{labels.plain}</ThreadLink>
-            </p>
+            {busy && <p className="meta wait">{labels.wait}</p>}
+            {err && !busy && <p className="meta">{err}</p>}
+            {tailored && !busy && (
+              <>
+                <p className="tk">
+                  {labels.for} <b>{tailored.who}</b>
+                </p>
+                <p className="ts">{tailored.summary}</p>
+                <ol className="steps">
+                  {tailored.highlights.map((h, i) => (
+                    <li key={i}>
+                      <i>{ROMAN[i]}.</i>
+                      <span>{h}</span>
+                    </li>
+                  ))}
+                </ol>
+                <p className="acts">
+                  <PdfButton doc={doc} lang={lang} forWho={tailored.who} labels={{ ...labels.pdfUi, pdf: labels.pdf }} />
+                  <ThreadLink href={`/${lang}/cv`}>{labels.plain}</ThreadLink>
+                </p>
+              </>
+            )}
           </div>
         )}
       </div>

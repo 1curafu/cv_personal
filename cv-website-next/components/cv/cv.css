@@ -6,7 +6,7 @@
   width: min(860px, calc(100vw - 32px)); margin: 0 auto; padding: 12px 0 14px;
   background: linear-gradient(var(--bg) 70%, transparent);
 }
-.pl-acts { display: flex; gap: 22px; }
+.pl-acts { display: flex; flex-wrap: wrap; gap: 6px 22px; }
 .pl-tailor {
   width: min(860px, calc(100vw - 32px)); margin: 4px auto 14px;
   display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px;

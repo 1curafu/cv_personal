@@ -37,9 +37,16 @@ type Ctx = {
   small: () => boolean
   setEra: (n: number, quiet?: boolean) => void
   setLive: (live: boolean) => void
+  onWarmCloth?: () => void
 }
 
-export type Story = { update: () => void; kill: () => void; replay: () => void; jump: (y: number) => void }
+export type Story = {
+  update: () => void
+  kill: () => void
+  replay: () => void
+  jump: (y: number, after?: () => void) => void
+  endY: () => number
+}
 
 /**
  * The story (SPEC 1 and 3): the stage is pinned for eight screens and one scrubbed
@@ -68,6 +75,7 @@ export function buildStory(c: Ctx): Story {
   const exf = () => Math.max(0.4, Math.min(1, innerWidth / 1440))
 
   let shown = -1
+  let warmed = false
   const sheetEra = (n: number) => {
     if (n === shown) return
     shown = n
@@ -79,6 +87,11 @@ export function buildStory(c: Ctx): Story {
     wipes.forEach((el, i) => el.classList.toggle('wipe', p > WIN[i][0] && p < WIN[i][1]))
     // tailor's chalk marks the real components while the Next.js page comes apart
     sites[3]?.classList.toggle('marked', p > 0.505 && p < 0.61)
+    // preload Three.js cloth midway through the story so 3D swatches are ready before landing
+    if (!warmed && p > 0.45) {
+      warmed = true
+      c.onWarmCloth?.()
+    }
     // the desk wakes once the animation (not just the scroll) has landed
     const now = p > 0.995
     if (now !== live) {
@@ -87,6 +100,16 @@ export function buildStory(c: Ctx): Story {
     }
   }
   let live = false
+
+  // keep hidden desk items out of keyboard tab order until the desk wakes
+  const worldEl = $<HTMLElement>('.world')
+  if (worldEl) worldEl.inert = true
+
+  // refresh scroll distances once the era screenshots finish decoding
+  const onShotLoad = () => ScrollTrigger.refresh()
+  shots.forEach(img => {
+    if (!img.complete) img.addEventListener('load', onShotLoad, { once: true })
+  })
 
   c.setEra(0, true)
   sheetEra(0)
@@ -166,7 +189,7 @@ export function buildStory(c: Ctx): Story {
   const st = ScrollTrigger.create({
     trigger: c.stage,
     start: 'top top',
-    end: () => `+=${innerHeight * 11}`,
+    end: () => `+=${(c.stage.clientHeight || innerHeight) * 11}`,
     pin: true,
     scrub: 1.05,
     animation: tl,
@@ -181,16 +204,19 @@ export function buildStory(c: Ctx): Story {
       c.setEra(eraAt(tl.progress()), true)
     },
     replay: () => scrollTo({ top: 0, behavior: 'smooth' }),
+    endY: () => st.end || (c.stage.clientHeight || innerHeight) * 11,
     /** Straight to a scroll position, without playing the way there. */
-    jump: (y: number) =>
+    jump: (y: number, after?: () => void) =>
       restoreScroll(y, () => {
         const p = Math.max(0, Math.min(1, (y - st.start) / Math.max(1, st.end - st.start)))
-        st.getTween()?.progress(1)
+        st.getTween()?.kill()
         tl.progress(p)
         at(p)
         c.setEra(eraAt(p), true)
+        after?.()
       }),
     kill: () => {
+      shots.forEach(img => img.removeEventListener('load', onShotLoad))
       cue.kill()
       st.kill()
       tl.kill()

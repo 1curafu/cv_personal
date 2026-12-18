@@ -133,6 +133,8 @@ type Swatch = {
   base: Float32Array
   h: Float32Array
   v: Float32Array
+  baseZ: number
+  tossing: boolean
   energy: number
 }
 
@@ -203,9 +205,9 @@ export default function Cloth({ host, isLive, isNight, lampWorld }: Props) {
         if (sp > 3) snd.fabric(Math.min(1, sp / 30), e.clientX)
       }
       if (hover !== (t?.s ?? null)) {
-        if (hover) gsap.to(hover.m.position, { z: 2, duration: 0.4 })
+        if (hover && !hover.tossing) gsap.to(hover.m.position, { z: hover.baseZ, duration: 0.4 })
         hover = t?.s ?? null
-        if (hover) gsap.to(hover.m.position, { z: 10, duration: 0.4 })
+        if (hover && !hover.tossing) gsap.to(hover.m.position, { z: hover.baseZ + 8, duration: 0.4 })
       }
       cv.style.cursor = t ? 'grab' : 'default'
       last = { x: e.clientX, y: e.clientY, t: now }
@@ -213,7 +215,7 @@ export default function Cloth({ host, isLive, isNight, lampWorld }: Props) {
 
     const onLeave = () => {
       last = null
-      if (hover) gsap.to(hover.m.position, { z: 2, duration: 0.4 })
+      if (hover && !hover.tossing) gsap.to(hover.m.position, { z: hover.baseZ, duration: 0.4 })
       hover = null
     }
 
@@ -230,6 +232,7 @@ export default function Cloth({ host, isLive, isNight, lampWorld }: Props) {
       if (!t) return
       const s = t.s
       const m = s.m
+      s.tossing = true
       snd.whoosh()
       const nx = Math.max(-Wc / 2 + 70, Math.min(Wc / 2 - 70, m.position.x + (Math.random() - 0.5) * 90))
       const ny = Math.max(-Hc / 2 + 70, Math.min(Hc / 2 - 70, m.position.y + (Math.random() - 0.5) * 70))
@@ -238,9 +241,10 @@ export default function Cloth({ host, isLive, isNight, lampWorld }: Props) {
         .to(m.position, { z: 190, duration: 0.42, ease: 'power2.out' })
         .to(m.rotation, { x: (Math.random() - 0.5) * 1.6, y: (Math.random() - 0.5) * 1.6, z: m.rotation.z + (Math.random() - 0.5) * 1.4, duration: 0.42, ease: 'power2.out' }, 0)
         .to(m.position, { x: nx, y: ny, duration: 0.9, ease: 'power1.inOut' }, 0)
-        .to(m.position, { z: 2, duration: 0.48, ease: 'power2.in' }, 0.42)
+        .to(m.position, { z: s.baseZ, duration: 0.48, ease: 'power2.in' }, 0.42)
         .to(m.rotation, { x: 0, y: 0, duration: 0.48, ease: 'power2.in' }, 0.42)
         .add(() => {
+          s.tossing = false
           snd.land()
           for (let k = 0; k < N * N; k++) s.v[k] += (Math.random() - 0.5) * 7
           s.energy = 1
@@ -285,7 +289,7 @@ export default function Cloth({ host, isLive, isNight, lampWorld }: Props) {
     }
 
     const ready = document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve()
-    void ready.then(() => {
+    void ready.then(async () => {
       if (dead) return
       skills.forEach((sk, i) => {
         const size = SZ * (skills.length > 15 ? 0.9 : 1)
@@ -303,7 +307,8 @@ export default function Cloth({ host, isLive, isNight, lampWorld }: Props) {
         const r = Math.floor(i / COLS)
         const bx = -Wc / 2 + 86 + c * stepX + ((i * 37) % 23) - 11 + (r % 2) * 10
         const by = Hc / 2 - 92 - r * 172 + ((i * 53) % 21) - 10
-        m.position.set(bx, by, 2 + i * 0.2)
+        const baseZ = 2 + i * 0.2
+        m.position.set(bx, by, baseZ)
         m.rotation.z = ((((i * 47) % 24) - 12) * Math.PI) / 180
         const sh = new THREE.Mesh(shGeo, new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false, opacity: 0.5 }))
         sh.position.set(bx, by - 8, 0.5)
@@ -324,8 +329,14 @@ export default function Cloth({ host, isLive, isNight, lampWorld }: Props) {
         }
         P.needsUpdate = true
         geo.computeVertexNormals()
-        sw.push({ m, sh, geo, base, h, v, energy: 1 })
+        sw.push({ m, sh, geo, base, h, v, baseZ, tossing: false, energy: 1 })
       })
+
+      try {
+        if (renderer.extensions.has('KHR_parallel_shader_compile')) await renderer.compileAsync(scene, camera)
+        else renderer.compile(scene, camera)
+      } catch {}
+      if (dead) return
 
       cv.addEventListener('pointermove', onMove)
       cv.addEventListener('pointerleave', onLeave)

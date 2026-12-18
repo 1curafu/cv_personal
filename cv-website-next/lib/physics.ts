@@ -72,7 +72,7 @@ export const rectOfBody = (b: Body) => ({ x: b.L + b.x, y: b.T + b.y, w: b.w, h:
  * One frame for one body: move, bounce off the edges (losing half the speed), slow down.
  * Returns true if it came to rest this frame.
  */
-export function step(b: Body, W: number, H: number): boolean {
+export function step(b: Body, W: number, H: number, tilting = false): boolean {
   if (b.held || !b.moving) return false
   let x = b.x + b.vx
   let y = b.y + b.vy
@@ -97,7 +97,7 @@ export function step(b: Body, W: number, H: number): boolean {
   b.vx *= FRICTION
   b.vy *= FRICTION
   b.va *= SPIN_FRICTION
-  if (Math.hypot(b.vx, b.vy) < REST && Math.abs(b.va) < 0.01) {
+  if (!tilting && Math.hypot(b.vx, b.vy) < REST && Math.abs(b.va) < 0.01) {
     b.moving = false
     b.vx = b.vy = b.va = 0
     return true

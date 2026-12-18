@@ -12,6 +12,7 @@ import {
   sanitizeInput,
   tailorSystemPrompt,
   tailTemplate,
+  teamLabel,
 } from '@/lib/ai'
 
 export async function POST(req: Request) {
@@ -33,12 +34,14 @@ export async function POST(req: Request) {
   const who = typeof body.who === 'string' ? sanitizeInput(body.who, 80) : ''
   if (!who) return NextResponse.json({ error: 'empty' }, { status: 400 })
 
+  const lang = typeof body.lang === 'string' && isLocale(body.lang) ? body.lang : 'en'
+
   // Refuse prompt-injection payloads with a safe grounded template
   if (looksLikeInjection(who)) {
-    return NextResponse.json({ who: 'your team', ...tailTemplate('your team'), source: 'guard' })
+    const team = teamLabel(lang)
+    return NextResponse.json({ who: team, ...tailTemplate(team, lang), source: 'guard' })
   }
 
-  const lang = typeof body.lang === 'string' && isLocale(body.lang) ? body.lang : 'en'
   const t = await getDictionary(lang)
   const system = tailorSystemPrompt(buildFacts(t), localeNames[lang])
   const userMessage = `<company_or_role>\n${who}\n</company_or_role>`
@@ -51,5 +54,5 @@ export async function POST(req: Request) {
     // fall through to grounded template
   }
 
-  return NextResponse.json({ who, ...tailTemplate(who), source: 'fallback' })
+  return NextResponse.json({ who, ...tailTemplate(who, lang), source: 'fallback' })
 }

@@ -46,7 +46,9 @@ export default function Phone({ t, ids, board, capClass = 'cap' }: { t: Dict; id
               </div>
               <div className="scr-top">
                 fitcheck<b>.</b>
-                <span className="scr-wx">{t.mag.phone.wx}</span>
+                <span className="scr-wx" data-wx-phone="">
+                  {t.mag.phone.wx}
+                </span>
               </div>
               <div className="board" id={ids ? 'board' : undefined}>
                 {board}

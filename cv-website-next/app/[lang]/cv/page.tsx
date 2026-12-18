@@ -3,8 +3,8 @@ import { notFound } from 'next/navigation'
 import Header from '@/components/site/Header'
 import CvSheetClient from '@/components/cv/CvSheetClient'
 import { cvDoc } from '@/content/cvDoc'
-import { person } from '@/content/cv'
 import { getDictionary, htmlLang, isLocale, locales } from '@/i18n'
+import en from '@/i18n/en'
 import '@/components/cv/cv.css'
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/cv'>): Promise<Metadata> {
@@ -12,11 +12,14 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/cv'>): Pro
   if (!isLocale(lang)) return {}
   const t = await getDictionary(lang)
   return {
-    title: `${person.name} · ${t.cvdoc.ui.title}`,
+    title: t.cvdoc.ui.title,
     description: t.cvdoc.summary,
     alternates: {
       canonical: `/${lang}/cv`,
-      languages: Object.fromEntries(locales.map(l => [htmlLang(l), `/${l}/cv`])),
+      languages: {
+        ...Object.fromEntries(locales.map(l => [htmlLang(l), `/${l}/cv`])),
+        'x-default': '/en/cv',
+      },
     },
   }
 }
@@ -27,7 +30,8 @@ export default async function Page({ params }: PageProps<'/[lang]/cv'>) {
   if (!isLocale(lang)) notFound()
   const t = await getDictionary(lang)
   const doc = cvDoc(t)
-  const { title: _t, ...labels } = t.cvdoc.ui
+  const enDoc = lang === 'en' ? undefined : cvDoc(en)
+  const { title: _t, tailor, ...labels } = t.cvdoc.ui
   void _t
   return (
     <>
@@ -36,13 +40,14 @@ export default async function Page({ params }: PageProps<'/[lang]/cv'>) {
         <CvSheetClient
           lang={lang}
           baseDoc={doc}
+          enDoc={enDoc}
           backHref={`/${lang}#desk`}
           labels={labels}
           tailorLabels={{
             th: t.cv.th,
             tl: t.cv.tl,
             tph: t.cv.tph,
-            tb: t.cv.tb,
+            tb: tailor,
             wait: t.desk.askWait,
             fail: t.desk.askFail,
           }}

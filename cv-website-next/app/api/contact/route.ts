@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
+import { checkRateDistributed, clientIp, isAllowedOrigin, readSmallJson } from '@/lib/ai'
 
 interface ContactBody {
   name: string
@@ -98,20 +99,31 @@ function isValidBody(b: unknown): b is ContactBody {
   if (!b || typeof b !== 'object') return false
   const { name, email, subject, message } = b as Record<string, unknown>
   return (
-    typeof name    === 'string' && name.trim().length > 0 && !/[\r\n]/.test(name) &&
-    typeof email   === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
-    typeof subject === 'string' && subject.trim().length > 0 && !/[\r\n]/.test(subject) &&
+    typeof name    === 'string' && name.trim().length > 0 && name.length <= 500 && !/[\r\n]/.test(name) &&
+    typeof email   === 'string' && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
+    typeof subject === 'string' && subject.trim().length > 0 && subject.length <= 300 && !/[\r\n]/.test(subject) &&
     typeof message === 'string' && message.trim().length > 0 && message.length <= MAX_MESSAGE_LENGTH
   )
 }
 
 export async function POST(req: NextRequest) {
-  let body: unknown
-  try {
-    body = await req.json()
-  } catch {
-    return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 })
+  if (!isAllowedOrigin(req)) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
+
+  const ip = clientIp(req)
+  if (!(await checkRateDistributed(`contact:${ip}`, 5, 60))) {
+    return NextResponse.json({ error: 'Too many messages. Please try again in a minute.' }, { status: 429 })
+  }
+
+  const parsed = await readSmallJson<unknown>(req, 12_288)
+  if (!parsed.ok) {
+    return NextResponse.json(
+      { error: parsed.status === 413 ? 'Payload too large' : 'Invalid JSON' },
+      { status: parsed.status },
+    )
+  }
+  const body = parsed.data
 
   if (!isValidBody(body)) {
     return NextResponse.json(
@@ -134,7 +146,7 @@ export async function POST(req: NextRequest) {
   const fromAddress = process.env.MAIL_FROM ?? 'onboarding@resend.dev'
 
   const resend = new Resend(apiKey)
-  const { html, text } = renderEmail(name, email, subject, message)
+  const { html, text } = renderEmail(safeName, email.trim(), safeSubject, message.trim())
 
   try {
     const { data, error } = await resend.emails.send({

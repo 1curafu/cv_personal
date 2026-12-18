@@ -242,3 +242,8 @@ html.light .mag .page{box-shadow:0 -30px 60px -24px rgba(14,14,16,.25)}
 .mag .talk[data-long] .sp { width: clamp(14px, 2.4vw, 44px); }
 .mag .lm-btn[aria-controls="toc"] svg { fill: none; stroke: currentColor; stroke-width: 1.5; transform: none; }
 .mag > header { color: var(--ink); }
+@media (max-width: 420px) {
+  .mag > header .brand { font-size: 19px; }
+  .mag > header nav { gap: 0; }
+  .mag > header .icon-btn { width: 34px; }
+}

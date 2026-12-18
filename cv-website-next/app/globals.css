@@ -89,14 +89,19 @@ em {
   outline-offset: 3px;
 }
 
-/* Skip link: hidden until focused (a.skip beats .thread, which sets position: relative). */
+/* Skip link: hidden until focused; dressed as a crisp paper slip so it never clashes with the brand. */
 a.skip {
   position: fixed;
   left: 16px;
   top: 12px;
   z-index: 200;
-  translate: 0 -200%;
-  transition: translate var(--d1) var(--eo);
+  padding: 7px 14px 10px;
+  border-radius: 2px;
+  background-color: var(--paper);
+  color: var(--paper-ink);
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.55);
+  translate: 0 -220%;
+  transition: translate var(--d1) var(--eo), background-size 0.4s var(--eo);
 }
 a.skip:focus-visible {
   translate: 0 0;
@@ -123,7 +128,8 @@ a.skip:focus-visible {
   }
   .thread .arrow {
     display: inline-block;
-    transition: translate var(--d1) var(--eo);
+    color: var(--acc);
+    transition: translate var(--d2) var(--eo);
   }
   .thread:hover,
   .thread:focus-visible {
@@ -325,6 +331,7 @@ a.skip:focus-visible {
 @media (max-width: 640px) {
   .lm-card { right: -60px; }
 }
+body.lm-open header { z-index: 96 !important; }
 
 /* ── Toast: a paper slip from the top (prototype lines 562–565) ── */
 .slip {
@@ -398,6 +405,7 @@ html.cur-on input, html.cur-on textarea { cursor: text !important; }
 body.scissors .cur .scs { display: block; }
 body.scissors .cur .ndl, body.scissors .cur .tag, body.scissors .thrc { display: none; }
 
-/* Circular theme reveal (PLAN phase 6.4) */
+/* Circular theme reveal (PLAN phase 6.4): pause CSS transitions during snapshot for a crisp wipe */
+html.theme-flipping .mag { transition: none !important; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-new(root) { z-index: 2; }

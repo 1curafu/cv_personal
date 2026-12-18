@@ -53,5 +53,5 @@ export async function POST(req: Request) {
     // fall through to grounded fallback
   }
 
-  return NextResponse.json({ answer: cannedAnswer(q), source: 'fallback' })
+  return NextResponse.json({ answer: cannedAnswer(q, lang), source: 'fallback' })
 }

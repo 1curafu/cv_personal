@@ -2,44 +2,54 @@
 
 import { useSyncExternalStore } from 'react'
 import ThreadLink from '@/components/ui/ThreadLink'
+import { captureReverseFlip } from '@/lib/deskState'
 
 export const FROM_KEY = 'atelier-work-from'
 
 const subscribe = () => () => {}
 
-function readFromDesk(lang: string): boolean {
+/** Unified origin check shared by `ProjectBack` and `ProjectControls` (Esc). */
+export function isWorkFromSimple(): boolean {
   try {
     const v = sessionStorage.getItem(FROM_KEY)
-    if (v === 'simple') return false
-    if (v === 'desk') return true
-    if (document.referrer.includes(`/${lang}/simple`)) return false
+    if (v === 'simple') return true
+    if (v === 'desk') return false
+    if (/\/(en|de|ru|ua)\/simple(\/|$|\?|#)/.test(document.referrer)) return true
   } catch {}
-  return true
+  return false
 }
 
 /**
  * Smart back link on `/[lang]/work/[slug]`: returns straight to the live atelier desk
- * when the project was opened from a polaroid, or back to the magazine rail when opened
+ * (with reverse FLIP) when opened from a polaroid, or back to the magazine rail when opened
  * from `/[lang]/simple`.
  */
 export default function ProjectBack({
   lang,
+  slug,
   deskLabel,
   simpleLabel,
 }: {
   lang: string
+  slug: string
   deskLabel: string
   simpleLabel: string
 }) {
-  const fromDesk = useSyncExternalStore(
+  const fromSimple = useSyncExternalStore(
     subscribe,
-    () => readFromDesk(lang),
-    () => true,
+    isWorkFromSimple,
+    () => false,
   )
 
   return (
-    <ThreadLink href={fromDesk ? `/${lang}#desk` : `/${lang}/simple#ch2`} dir="back">
-      {fromDesk ? deskLabel : simpleLabel}
+    <ThreadLink
+      href={fromSimple ? `/${lang}/simple#ch2` : `/${lang}#desk`}
+      dir="back"
+      onClick={() => {
+        if (!fromSimple) captureReverseFlip(slug)
+      }}
+    >
+      {fromSimple ? simpleLabel : deskLabel}
     </ThreadLink>
   )
 }

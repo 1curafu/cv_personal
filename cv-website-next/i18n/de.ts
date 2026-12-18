@@ -615,7 +615,9 @@ const de: Dict = {
     "ui": {
       "back": "Zurück ins Atelier",
       "pdf": "PDF herunterladen",
+      "pdfEn": "PDF (EN)",
       "print": "Drucken",
+      "tailor": "Anpassen",
       "making": "PDF wird erstellt…",
       "fail": "Das PDF konnte diesmal nicht erstellt werden. Drucken funktioniert genauso gut.",
       "saved": "Das PDF ist bereit.",
@@ -691,13 +693,16 @@ const de: Dict = {
   },
   "ui": {
     "skip": "Zur einfachen Version springen",
+    "skipMain": "Zum Inhalt springen",
     "lightsOff": "Licht aus",
     "lightsOn": "Licht an",
     "home": "Atelier Khimich, Startseite",
     "copied": "Link kopiert",
     "metaTitle": "Mykhailo Khimich · Atelier",
     "metaDesc": "Fullstack-Entwickler und Gründer von Fitcheck. Ein Designertisch mit meinen Projekten, meiner Geschichte, Skills und CV.",
-    "soon": "Dieser Teil des Ateliers wird noch genäht."
+    "soon": "Dieser Teil des Ateliers wird noch genäht.",
+    "notFound": "Nicht auf diesem Tisch.",
+    "notFoundSub": "Die gesuchte Seite ist umgezogen oder wurde nie genäht."
   }
 }
 

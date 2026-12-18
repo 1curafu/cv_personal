@@ -4,7 +4,8 @@ import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 import ThreadLink from '@/components/ui/ThreadLink'
 import { useToast } from '@/components/ui/Toast'
-import { FROM_KEY } from './ProjectBack'
+import { captureReverseFlip, WORK_STEP_KEY } from '@/lib/deskState'
+import { isWorkFromSimple } from './ProjectBack'
 
 /**
  * Copy-link button + keyboard navigation (`Esc` back, `←` / `→` prev/next project)
@@ -29,25 +30,40 @@ export default function ProjectControls({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null
-      if (t?.closest('input, textarea, select, [role="menu"]')) return
+      if (t?.closest('input, textarea, select, [role="menu"]') || document.body.classList.contains('lm-open')) return
       if (e.key === 'Escape') {
         e.preventDefault()
-        let toSimple = false
-        try {
-          toSimple = sessionStorage.getItem(FROM_KEY) === 'simple'
-        } catch {}
+        const toSimple = isWorkFromSimple()
+        if (!toSimple) captureReverseFlip(slug)
         router.push(toSimple ? `/${lang}/simple#ch2` : `/${lang}#desk`)
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault()
+        try {
+          sessionStorage.setItem(WORK_STEP_KEY, String(Date.now()))
+        } catch {}
         router.push(prevHref)
       } else if (e.key === 'ArrowRight') {
         e.preventDefault()
+        try {
+          sessionStorage.setItem(WORK_STEP_KEY, String(Date.now()))
+        } catch {}
         router.push(nextHref)
       }
     }
+    const onStepClick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest<HTMLAnchorElement>('.pj-nav a')
+      if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return
+      try {
+        sessionStorage.setItem(WORK_STEP_KEY, String(Date.now()))
+      } catch {}
+    }
     addEventListener('keydown', onKey)
-    return () => removeEventListener('keydown', onKey)
-  }, [lang, nextHref, prevHref, router])
+    document.addEventListener('click', onStepClick)
+    return () => {
+      removeEventListener('keydown', onKey)
+      document.removeEventListener('click', onStepClick)
+    }
+  }, [lang, nextHref, prevHref, router, slug])
 
   const copy = () => {
     const url = window.location.href

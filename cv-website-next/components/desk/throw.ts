@@ -11,8 +11,8 @@ export type Throw = {
   enable: (on: boolean) => void
   /** Gravity from phone tilt (mobile DeviceOrientationEvent). */
   setTilt: (x: number, y: number, on: boolean) => void
-  /** True right after a drag, so the click that ends it does not open the thing. */
-  justDragged: () => boolean
+  /** True right after a drag on this element, so the click that ends it does not open the thing. */
+  justDragged: (el?: Element | null) => boolean
   /** Drop an element from physics (e.g. the old CV after scissors cut it). */
   remove: (el: HTMLElement) => void
   kill: () => void
@@ -21,6 +21,8 @@ export type Throw = {
 type Opts = {
   /** Something was put down or came to rest (refresh the minimap). */
   onRest: () => void
+  /** Something moved (mark night-lamp shadows dirty). */
+  onMove?: () => void
   /** No throws and no spin, only pick up and put down (SPEC 3). */
   reduced: () => boolean
 }
@@ -30,10 +32,11 @@ type Opts = {
  * pointer, `lib/physics` for the slide after letting go. Draggable works through the
  * camera's scale, so `x` and `y` are desk pixels. A click without movement still opens.
  */
-export function createThrow({ onRest, reduced }: Opts): Throw {
+export function createThrow({ onRest, onMove, reduced }: Opts): Throw {
   const root = document.documentElement
   const all: { b: Body; el: HTMLElement; d: Draggable }[] = []
   let dragEnd = 0
+  let draggedEl: HTMLElement | null = null
   let lastThud = 0
   const tilt = { x: 0, y: 0, on: false }
 
@@ -75,6 +78,7 @@ export function createThrow({ onRest, reduced }: Opts): Throw {
         b.y = this.y
         hist.push({ x: this.x, y: this.y, t: performance.now() })
         if (hist.length > 6) hist.shift()
+        onMove?.()
       },
       onRelease() {
         b.held = false
@@ -89,6 +93,7 @@ export function createThrow({ onRest, reduced }: Opts): Throw {
       },
       onDragEnd() {
         dragEnd = performance.now()
+        draggedEl = el
       },
     })
     d.disable()
@@ -99,6 +104,7 @@ export function createThrow({ onRest, reduced }: Opts): Throw {
   const tick = () => {
     const now = performance.now()
     let rested = false
+    let movedAny = false
     for (const { b, el, d } of all) {
       if (b.held) continue
       if (tilt.on && !reduced()) {
@@ -107,13 +113,15 @@ export function createThrow({ onRest, reduced }: Opts): Throw {
         b.moving = true
       }
       if (!b.moving) continue
-      if (step(b, W, H) && !tilt.on) {
+      movedAny = true
+      if (step(b, W, H, tilt.on) && !tilt.on) {
         d.update()
         rested = true
       }
+      const speedBefore = Math.hypot(b.vx, b.vy)
       const hits = shove(b, bodies, now)
       if (hits.length && now - lastThud > 90) {
-        snd.thud(Math.min(1, Math.hypot(b.vx, b.vy) / 22))
+        snd.thud(Math.min(1, speedBefore / 22))
         lastThud = now
       }
       for (const o of hits) {
@@ -122,6 +130,7 @@ export function createThrow({ onRest, reduced }: Opts): Throw {
       }
       gsap.set(el, { x: b.x, y: b.y, rotation: b.rot })
     }
+    if (movedAny) onMove?.()
     if (rested) onRest()
   }
   gsap.ticker.add(tick)
@@ -143,7 +152,8 @@ export function createThrow({ onRest, reduced }: Opts): Throw {
       tilt.y = y
       tilt.on = on
     },
-    justDragged: () => performance.now() - dragEnd < 300,
+    justDragged: (el?: Element | null) =>
+      performance.now() - dragEnd < 300 && (!el || !draggedEl || el === draggedEl),
     remove(el) {
       const i = all.findIndex(a => a.el === el)
       if (i < 0) return

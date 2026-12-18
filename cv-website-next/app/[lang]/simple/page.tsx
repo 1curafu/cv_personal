@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Header from '@/components/site/Header'
+import LiveWeather from '@/components/shared/LiveWeather'
 import Contents from '@/components/simple/Contents'
 import Magazine from '@/components/simple/Magazine'
 import MagazineShell from '@/components/simple/MagazineShell'
@@ -18,7 +19,10 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/simple'>):
     title: t.simple.title,
     alternates: {
       canonical: `/${lang}/simple`,
-      languages: Object.fromEntries(locales.map(l => [htmlLang(l), `/${l}/simple`])),
+      languages: {
+        ...Object.fromEntries(locales.map(l => [htmlLang(l), `/${l}/simple`])),
+        'x-default': '/en/simple',
+      },
     },
   }
 }
@@ -54,6 +58,7 @@ export default async function Page({ params }: PageProps<'/[lang]/simple'>) {
         }
       />
       <Magazine lang={lang} t={t} />
+      <LiveWeather lang={lang} />
     </MagazineShell>
   )
 }

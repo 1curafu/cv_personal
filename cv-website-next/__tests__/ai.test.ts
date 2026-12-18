@@ -102,11 +102,17 @@ describe('ai helpers', () => {
     expect(parseTailored('{"summary":"","highlights":[]}')).toBeNull()
   })
 
-  it('fallbacks return grounded answers', () => {
-    expect(cannedAnswer('Tell me about Fitcheck')).toContain('400k')
-    const t = tailTemplate('iOS mobile team')
+  it('fallbacks return grounded localized answers across all 4 languages', () => {
+    expect(cannedAnswer('Tell me about Fitcheck', 'en')).toContain('400k')
+    expect(cannedAnswer('Welche Sprachen spricht er?', 'de')).toContain('Ukrainisch')
+    expect(cannedAnswer('Чи шукає він роботу?', 'ua')).toContain('Collana AG')
+    expect(cannedAnswer('Что такое Fitcheck?', 'ru')).toContain('стартап')
+    const t = tailTemplate('iOS mobile team', 'en')
     expect(t.highlights).toHaveLength(3)
     expect(t.highlights[0]).toContain('Swift')
     expect(t.order).toHaveLength(3)
+    const tDe = tailTemplate('Collana AG', 'de')
+    expect(tDe.summary).toContain('Fullstack-Entwickler')
+    expect(tDe.highlights[0]).toContain('Gründer von Fitcheck')
   })
 })

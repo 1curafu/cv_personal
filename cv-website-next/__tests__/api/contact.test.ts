@@ -1,3 +1,4 @@
+/** @jest-environment node */
 // jest.mock is hoisted above imports by Jest — mocks are active when route.ts loads
 jest.mock('next/server', () => ({
   NextRequest: jest.fn(),
@@ -21,15 +22,19 @@ process.env.RESEND_API_KEY = 're_test_key'
 process.env.MAIL_TO = 'owner@example.com'
 
 import { POST } from '@/app/api/contact/route'
+import { resetRates } from '@/lib/ai'
 
-type MockRequest = { json: () => Promise<unknown> }
+type MockRequest = { json: () => Promise<unknown>; headers?: Headers }
 
-function makeRequest(body: unknown): MockRequest {
-  return { json: async () => body }
+function makeRequest(body: unknown, headers?: Record<string, string>): MockRequest {
+  return { json: async () => body, headers: headers ? new Headers(headers) : undefined }
 }
 
 describe('POST /api/contact', () => {
-  beforeEach(() => sendMock.mockClear())
+  beforeEach(() => {
+    sendMock.mockClear()
+    resetRates()
+  })
 
   it('returns 400 when required fields are missing', async () => {
     const res = await POST(makeRequest({ name: 'Alice' }) as never)
@@ -142,5 +147,24 @@ describe('POST /api/contact', () => {
       subject: 'Hello', message: 'Test message',
     }) as never)
     expect(res.status).toBe(500)
+  })
+
+  it('returns 403 for cross-site origin requests', async () => {
+    const res = await POST(makeRequest(
+      { name: 'Alice', email: 'alice@example.com', subject: 'Hi', message: 'Hello' },
+      { host: 'cv.vercel.app', origin: 'https://evil.example' },
+    ) as never)
+    expect(res.status).toBe(403)
+    expect(sendMock).not.toHaveBeenCalled()
+  })
+
+  it('rate-limits bursts from the same IP with 429', async () => {
+    const body = { name: 'Alice', email: 'alice@example.com', subject: 'Hi', message: 'Hello' }
+    for (let i = 0; i < 5; i++) {
+      const r = await POST(makeRequest(body, { 'x-forwarded-for': '203.0.113.10' }) as never)
+      expect(r.status).toBe(200)
+    }
+    const blocked = await POST(makeRequest(body, { 'x-forwarded-for': '203.0.113.10' }) as never)
+    expect(blocked.status).toBe(429)
   })
 })

@@ -18,8 +18,8 @@ export default async function Kit({ params }: PageProps<'/[lang]/kit'>) {
   const [kicker, title, facts] = t.fc.tag
   return (
     <>
-      <Header lang={lang} t={t} />
-      <main className="mx-auto grid w-[min(980px,calc(100%-40px))] gap-16 pt-32 pb-24">
+      <Header lang={lang} t={t} homeHref={`/${lang}#desk`} />
+      <main id="main" className="mx-auto grid w-[min(980px,calc(100%-40px))] gap-16 pt-32 pb-24">
         <section className="grid gap-5">
           <p className="text-[11px] font-extrabold uppercase tracking-[0.26em] text-acc">{kicker}</p>
           <h1 className="font-display text-[clamp(40px,6vw,76px)] font-medium leading-[0.95]">
@@ -41,7 +41,7 @@ export default async function Kit({ params }: PageProps<'/[lang]/kit'>) {
           <div className="flex flex-wrap gap-x-6 gap-y-1">
             <ThreadLink href={fitcheck.appStore}>{t.fc.store}</ThreadLink>
             <ThreadLink href={`/${lang}/cv`}>{t.cv.plain}</ThreadLink>
-            <ThreadLink href="/cv.pdf" dir="download">
+            <ThreadLink href={`/${lang}/cv`} dir="download">
               {t.cv.pdf}
             </ThreadLink>
             <ThreadLink href={`mailto:${person.email}`}>{t.cv.write}</ThreadLink>

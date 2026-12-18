@@ -12,10 +12,10 @@ type Labels = { label: string; ph: string; btn: string; try: string; sugg: strin
  */
 export default function AskForm({ lang, labels }: { lang: string; labels: Labels }) {
   const saved = useSavedAsk(lang)
-  const [q, setQ] = useState('')
+  const [q, setQ] = useState<string | null>(null)
   const [status, setStatus] = useState<'idle' | 'wait' | 'fail'>('idle')
 
-  const inputValue = q || saved?.q || ''
+  const inputValue = q ?? saved?.q ?? ''
   const displayKind = status === 'wait' ? 'wait' : status === 'fail' ? 'fail' : saved ? 'answer' : 'empty'
   const displayText =
     status === 'wait' ? labels.wait : status === 'fail' ? labels.fail : saved ? saved.answer : labels.empty

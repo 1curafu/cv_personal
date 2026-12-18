@@ -1,25 +1,12 @@
 import type { Metadata } from 'next'
-import { Cormorant_Garamond, Manrope } from 'next/font/google'
 import { notFound } from 'next/navigation'
 import { ThemeProvider } from 'next-themes'
 import NeedleCursor from '@/components/cursor/NeedleCursor'
+import SkipLink from '@/components/site/SkipLink'
 import { ToastProvider } from '@/components/ui/Toast'
 import { getDictionary, htmlLang, isLocale, locales } from '@/i18n'
+import { cormorant, manrope } from '../fonts'
 import '../globals.css'
-
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin', 'cyrillic'],
-  weight: ['500', '600', '700'],
-  style: ['normal', 'italic'],
-  variable: '--font-cormorant',
-  display: 'swap',
-})
-
-const manrope = Manrope({
-  subsets: ['latin', 'cyrillic'],
-  variable: '--font-manrope',
-  display: 'swap',
-})
 
 /** Only the four languages exist; anything else is a 404. */
 export const dynamicParams = false
@@ -29,14 +16,21 @@ export async function generateMetadata({ params }: LayoutProps<'/[lang]'>): Prom
   const { lang } = await params
   if (!isLocale(lang)) return {}
   const t = await getDictionary(lang)
-  const origin = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'https://cv-website-next.vercel.app')
+  const origin =
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : 'https://cv-personal-hazel.vercel.app')
   return {
     metadataBase: new URL(origin),
     title: { default: t.ui.metaTitle, template: `%s · ${t.ui.metaTitle}` },
     description: t.ui.metaDesc,
     alternates: {
       canonical: `/${lang}`,
-      languages: Object.fromEntries(locales.map(l => [htmlLang(l), `/${l}`])),
+      languages: {
+        ...Object.fromEntries(locales.map(l => [htmlLang(l), `/${l}`])),
+        'x-default': '/en',
+      },
     },
   }
 }
@@ -50,16 +44,14 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(location.hash==='#desk'){document.documentElement.dataset.keepScroll='1'}else{var s=JSON.parse(sessionStorage.getItem('atelier-keep-y')||'');if(s&&s.to===location.pathname&&s.y>0&&Date.now()-s.at<15000)document.documentElement.dataset.keepScroll='1'}}catch(e){}`,
+            __html: `try{if(location.hash==='#desk'){document.documentElement.dataset.keepScroll='1'}else{var s=JSON.parse(sessionStorage.getItem('atelier-keep-y')||'null');if(s&&s.to===location.pathname&&s.y>0&&Date.now()-s.at<15000){document.documentElement.dataset.keepScroll='1'}else if(/^\\/(en|de|ru|ua)\\/?$/.test(location.pathname)){var d=JSON.parse(sessionStorage.getItem('atelier-desk-snap')||'null');if(d&&d.live&&Date.now()-d.at<600000)document.documentElement.dataset.keepScroll='1'}}}catch(e){}`,
           }}
         />
       </head>
       <body>
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} themes={['dark', 'light']}>
           <ToastProvider>
-            <a href={`/${lang}/simple`} className="skip thread">
-              {t.ui.skip}
-            </a>
+            <SkipLink lang={lang} simpleLabel={t.ui.skip} mainLabel={t.ui.skipMain} />
             {children}
             <NeedleCursor labels={t.mag.cur} />
           </ToastProvider>
