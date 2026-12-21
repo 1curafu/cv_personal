@@ -194,7 +194,8 @@ const en = {
   },
   "story": {
     "h": "From a Python course <em>to founder</em>",
-    "latest": "Latest commit"
+    "latest": "Latest commit",
+    "live": "Live from GitHub"
   },
   "talk": {
     "h": "On code, craft and <em>what's next</em>",
@@ -424,14 +425,12 @@ const en = {
       ],
       [
         "The <i>Toolkit</i>",
-        "Every tool, tagged like a garment."
+        "What I work with, the strongest first."
       ]
     ],
     "fcKicker": "Fitcheck · my startup · 2026",
     "phone": {
-      "wx": "☀ 18° · Work",
-      "cap": "Look 1 · Work",
-      "capP": "Light layers for a mild, sunny day.",
+      "alt": "The Fitcheck app on an iPhone: today's looks, built from your own closet",
       "today": "Today",
       "looks": "3 looks",
       "platforms": "Platforms",
@@ -472,9 +471,11 @@ const en = {
       "photo": "Mykhailo Khimich"
     },
     "tk": {
-      "core": "Core stack",
-      "level": "level 1 — 5",
-      "drag": "Drag the tags around"
+      "best": "Strongest",
+      "good": "Confident",
+      "learn": "Learning",
+      "hint": "Pick a tool to see where it is at work.",
+      "site": "this website"
     },
     "back": {
       "kicker": "Back cover · letters to the editor",

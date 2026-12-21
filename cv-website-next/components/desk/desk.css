@@ -170,13 +170,10 @@ html.light .desk{color-scheme:light;--ink2:color-mix(in srgb,#0E0E10 66%,#EDE6D8
 .desk .face.front{padding:1.5cqw;background:linear-gradient(135deg,#d9d3ca 0%,#8d8780 18%,#56524e 40%,#2d2b29 55%,#7c776f 78%,#e2ddd5 100%);box-shadow:0 0 0 .25cqw rgba(0,0,0,.55),0 4cqw 8cqw -2cqw rgba(0,0,0,.55),0 22cqw 40cqw -18cqw rgba(0,0,0,.7)}
 .desk .face.front::before{content:'';position:absolute;inset:.55cqw;border-radius:15cqw;border:.35cqw solid rgba(255,255,255,.22);pointer-events:none}
 .desk .bezel{position:relative;width:100%;height:100%;border-radius:14cqw;background:#000;padding:2.6cqw;box-shadow:inset 0 0 0 .3cqw #1a1a1a}
-.desk .screen{position:relative;width:100%;height:100%;border-radius:11.6cqw;overflow:hidden;background:#0E0E10;color:#EDE6D8;display:flex;flex-direction:column;padding:15cqw 7cqw 9cqw;gap:4cqw}
+.desk .screen{position:relative;width:100%;height:100%;border-radius:11.6cqw;overflow:hidden;background:#0E0E10;color:#EDE6D8;}
+.desk .scr{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
 .desk .island{position:absolute;left:50%;top:3.2cqw;transform:translateX(-50%);width:30cqw;height:8.6cqw;border-radius:99px;background:#000;z-index:4;box-shadow:0 0 0 .2cqw #050505}
 .desk .island::after{content:'';position:absolute;right:4.2cqw;top:50%;width:3.6cqw;height:3.6cqw;margin-top:-1.8cqw;border-radius:50%;background:radial-gradient(circle at 35% 35%,#2b3550 0 18%,#0b0f1a 40%,#000 70%)}
-.desk .sbar{position:absolute;inset:4.6cqw 7.5cqw auto;display:flex;justify-content:space-between;align-items:center;font:600 4.2cqw/1 -apple-system,'SF Pro Text',var(--font-manrope),sans-serif;color:#EDE6D8;z-index:3}
-.desk .sbar .ic{display:flex;gap:1.6cqw;align-items:center}
-.desk .sbar svg{height:3.4cqw;width:auto;display:block}
-.desk .homebar{position:absolute;left:50%;bottom:2.4cqw;transform:translateX(-50%);width:36cqw;height:1.3cqw;border-radius:99px;background:rgba(237,230,216,.85);z-index:3}
 .desk .glare{position:absolute;inset:0;border-radius:11.6cqw;pointer-events:none;z-index:6;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.07) 38%,rgba(255,255,255,.015) 48%,transparent 49%)}
 .desk .btnside{position:absolute;width:1.2cqw;border-radius:.6cqw;background:linear-gradient(90deg,#3c3936,#a29c93 50%,#4a4642)}
 .desk .btnside.l{left:-.9cqw}
@@ -201,16 +198,8 @@ html.light .desk{color-scheme:light;--ink2:color-mix(in srgb,#0E0E10 66%,#EDE6D8
 .desk .lz3{left:30cqw;top:17cqw}
 .desk .flash{position:absolute;left:58cqw;top:8cqw;width:7cqw;height:7cqw;border-radius:50%;background:radial-gradient(circle,#fff6e0,#d9c9a3 60%,#7d7466)}
 .desk .lidar{position:absolute;left:58cqw;top:33cqw;width:6cqw;height:6cqw;border-radius:50%;background:radial-gradient(circle,#1b1b1b 40%,#3c3a38 60%,#8d877f)}
-.desk .scr-top{display:flex;justify-content:space-between;align-items:center;font:600 7cqw var(--font-cormorant),serif}
-.desk .scr-top b{color:#B86A47}
-.desk .scr-wx{font:600 3.6cqw var(--font-manrope),sans-serif;color:rgba(237,230,216,.6)}
 .desk .it-fc .phone{width:100%}
 .desk .it-fc .in{perspective:1400px}
-.desk .board{flex:1;position:relative;border-radius:4cqw}
-.desk .gp{position:absolute}
-.desk .gp svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
-.desk .cap2{font:500 3.6cqw/1.35 var(--font-manrope),sans-serif;color:rgba(237,230,216,.85)}
-.desk .cap2 b{display:block;font:600 6cqw var(--font-cormorant),serif;color:#EDE6D8}
 .desk .garment svg{width:100%;height:100%;display:block;filter:drop-shadow(0 14px 14px rgba(0,0,0,.45))}
 .desk .trace{padding:26px 30px 30px;border-radius:3px;background:rgba(244,239,229,.93);color:#0E0E10;background-image:linear-gradient(rgba(14,14,16,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(14,14,16,.05) 1px,transparent 1px);background-size:24px 24px}
 .desk .trace .h b{display:block;font:500 38px/1 var(--font-cormorant),serif;margin-top:6px}
@@ -339,6 +328,13 @@ html.light .desk{color-scheme:light;--ink2:color-mix(in srgb,#0E0E10 66%,#EDE6D8
 .desk .panel h2{font:500 clamp(40px,3.5vw,54px)/.96 var(--font-cormorant),serif;letter-spacing:-.02em;margin:4px 0 16px}
 .desk .panel h3{font:500 28px/1.05 var(--font-cormorant),serif;margin:0 0 8px}
 .desk .panel p{color:var(--ink2);font-size:15px;line-height:1.6;margin:0 0 12px}
+.desk .gh{margin:20px 0 26px}
+.desk .gh-h{margin:0 0 6px;font:italic 500 21px var(--font-cormorant),serif;color:var(--acc)}
+.desk .gh ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+.desk .gh li{display:grid;gap:1px;padding:8px 0;border-bottom:1px solid var(--line)}
+.desk .gh a{font-size:14px;font-weight:600;line-height:1.4;overflow-wrap:anywhere;color:inherit;text-decoration:none}
+.desk .gh a:hover{text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}
+.desk .gh span{font-size:12px;color:var(--ink2)}
 .desk .spec{margin:18px 0 6px;border-top:1px solid var(--ink)}
 .desk .spec > div{display:grid;grid-template-columns:116px minmax(0,1fr);gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}
 .desk .spec dt{font:700 10.5px/1.75 var(--font-manrope),sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
@@ -419,6 +415,15 @@ html.light .desk{color-scheme:light;--ink2:color-mix(in srgb,#0E0E10 66%,#EDE6D8
 .desk .cov .c-m{position:absolute;left:0;right:0;bottom:4vh;text-align:center;font:italic 500 clamp(15px,1.2vw,19px) var(--font-cormorant),serif;color:rgba(237,230,216,.85)}
 .desk .cov .c-bc{display:flex!important;align-items:flex-end;gap:12px;margin-top:16px!important;font:700 11px/1.3 var(--font-manrope),sans-serif!important;letter-spacing:.16em;text-transform:uppercase;text-align:left}
 .desk .cov .c-bc svg{width:110px;height:40px}
+/* by day the cover is printed on paper, like the magazine's */
+html.light .desk .e4,html.light .desk .e4 .pg.cov{background:#EDE6D8;color:#0E0E10}
+html.light .desk .e4 .chrome{background:#E0D7C5;border-color:#CFC4AE;color:#6B6356}
+html.light .desk .e4 .dots i{background:#C3B79F}
+html.light .desk .e4 .addr{background:#EDE6D8;border-color:#CFC4AE;color:#0E0E10}
+html.light .desk .cov .c-mast{color:#0E0E10}
+html.light .desk .cov b i{color:#9A5236}
+html.light .desk .cov .c-iss,html.light .desk .cov .c-l>span,html.light .desk .cov .c-r>span,html.light .desk .cov .c-m{color:rgba(14,14,16,.76)}
+
 @media(max-width:860px){
 .desk .cov .c-iss .hs{display:none}
 .desk .cov .c-mast{top:7vh;font-size:21vw}

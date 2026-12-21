@@ -19,6 +19,8 @@ export type DeskSnapshot = {
   printed: boolean
   cutOldCv: boolean
   reason: 'nav' | 'lang'
+  /** Left in the middle of the story: how far it was (0 to 1). Only when `live` is false. */
+  p?: number
   at: number
 }
 
@@ -126,15 +128,15 @@ export function clearDeskSnapshot() {
   } catch {}
 }
 
-/** Read and consume the saved desk snapshot once (valid for 10 minutes). */
+/** Read and consume the saved snapshot once: a desk for 10 minutes, a place in the story for the afternoon. */
 export function takeDeskSnapshot(): DeskSnapshot | null {
   try {
     const raw = sessionStorage.getItem(SNAP_KEY)
     if (!raw) return null
     sessionStorage.removeItem(SNAP_KEY)
     const parsed = JSON.parse(raw) as DeskSnapshot
-    if (!parsed || !parsed.live || Date.now() - parsed.at > 600_000) return null
-    return parsed
+    if (!parsed || (!parsed.live && typeof parsed.p !== 'number')) return null
+    return Date.now() - parsed.at > (parsed.live ? 600_000 : 6 * 3_600_000) ? null : parsed
   } catch {
     return null
   }

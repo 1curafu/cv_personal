@@ -196,7 +196,8 @@ const de: Dict = {
   },
   "story": {
     "h": "Vom Python-Kurs <em>zum Gründer</em>",
-    "latest": "Letzter Commit"
+    "latest": "Letzter Commit",
+    "live": "Live von GitHub"
   },
   "talk": {
     "h": "Über Code, Handwerk und <em>was kommt</em>",
@@ -426,14 +427,12 @@ const de: Dict = {
       ],
       [
         "Das <i>Werkzeug</i>",
-        "Jedes Tool mit einem Etikett wie ein Kleidungsstück."
+        "Womit ich arbeite, das Stärkste zuerst."
       ]
     ],
     "fcKicker": "Fitcheck · mein Startup · 2026",
     "phone": {
-      "wx": "☀ 18° · Arbeit",
-      "cap": "Look 1 · Arbeit",
-      "capP": "Leichte Schichten für einen milden, sonnigen Tag.",
+      "alt": "Die Fitcheck-App auf einem iPhone: die Looks von heute aus dem eigenen Kleiderschrank",
       "today": "Heute",
       "looks": "3 Looks",
       "platforms": "Plattformen",
@@ -474,9 +473,11 @@ const de: Dict = {
       "photo": "Mykhailo Khimich"
     },
     "tk": {
-      "core": "Kern-Stack",
-      "level": "Niveau 1 — 5",
-      "drag": "Zieh die Etiketten herum"
+      "best": "Am stärksten",
+      "good": "Sicher",
+      "learn": "Am Lernen",
+      "hint": "Wähl ein Tool und sieh, wo es im Einsatz ist.",
+      "site": "diese Website"
     },
     "back": {
       "kicker": "Rückseite · Leserbriefe",

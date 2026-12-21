@@ -9,7 +9,7 @@ import { localeNames, type Dict, type Locale } from '@/i18n'
 import en from '@/i18n/en'
 import AskForm from './AskForm'
 import CvPanel from './CvPanel'
-import LatestCommitRow from './LatestCommitRow'
+import LiveCommits from '@/components/shared/LiveCommits'
 import type { PanelKey } from './layout'
 
 const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi']
@@ -104,7 +104,7 @@ export function renderPanels(t: Dict, lang: Locale): Record<PanelKey, ReactNode>
     story: (
       <>
         <h2>{rich(t.story.h)}</h2>
-        <LatestCommitRow label={t.story.latest} lang={lang} />
+        <LiveCommits label={t.story.live} lang={lang} />
         <ol className="tl">
           {t.timeline.map(([date, title, d], i) => (
             <li key={i}>

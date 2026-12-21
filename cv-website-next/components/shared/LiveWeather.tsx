@@ -31,16 +31,10 @@ function applyWeather(data: WeatherPayload, lang: Locale) {
       el.textContent = coverLine
     }
   })
-  document.querySelectorAll<HTMLElement>('[data-wx-phone]').forEach(el => {
-    const cur = el.textContent || ''
-    const idx = cur.indexOf('·')
-    const suffix = idx >= 0 ? cur.slice(idx) : ''
-    el.textContent = `${data.icon} ${data.temp}° ${suffix}`.trim()
-  })
 }
 
 /**
- * Quietly hydrates the magazine cover and Fitcheck phone with live Rapperswil-Jona weather
+ * Quietly hydrates the magazine cover with live Rapperswil-Jona weather
  * from `/api/weather` (cached 30 min). Static copy renders immediately on SSR and offline.
  */
 export default function LiveWeather({ lang }: { lang: Locale }) {

@@ -44,7 +44,7 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(location.hash.indexOf('#desk')===0){document.documentElement.dataset.keepScroll='1'}else{var s=JSON.parse(sessionStorage.getItem('atelier-keep-y')||'null');if(s&&s.to===location.pathname&&s.y>0&&Date.now()-s.at<15000){document.documentElement.dataset.keepScroll='1'}else if(/^\\/(en|de|ru|ua)\\/?$/.test(location.pathname)){var d=JSON.parse(sessionStorage.getItem('atelier-desk-snap')||'null');if(d&&d.live&&Date.now()-d.at<600000)document.documentElement.dataset.keepScroll='1'}}}catch(e){}`,
+            __html: `try{if(location.hash.indexOf('#desk')===0){document.documentElement.dataset.keepScroll='1'}else{var s=JSON.parse(sessionStorage.getItem('atelier-keep-y')||'null');if(s&&s.to===location.pathname&&s.y>0&&Date.now()-s.at<15000){document.documentElement.dataset.keepScroll='1'}else if(/^\\/(en|de|ru|ua)\\/?$/.test(location.pathname)){var d=JSON.parse(sessionStorage.getItem('atelier-desk-snap')||'null');if(d&&(d.live?Date.now()-d.at<600000:d.p>.02))document.documentElement.dataset.keepScroll='1'}}}catch(e){}`,
           }}
         />
       </head>

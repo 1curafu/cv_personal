@@ -128,12 +128,63 @@ test('the magazine keeps the chapter through a resize, and the exact place on Ba
   expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThan(12)
 })
 
-test('the magazine header is light on the dark cover and dark on the paper after it', async ({ page }) => {
-  await page.goto('/en/simple')
+test('both covers of the magazine follow the theme, and the language card stays readable', async ({ page }) => {
+  // relative luminance of a computed rgb() colour
+  const lum = (sel: string, prop: 'color' | 'backgroundColor') =>
+    page.locator(sel).first().evaluate((el, p) => {
+      const [r, g, b] = getComputedStyle(el)[p as 'color'].match(/[\d.]+/g)!.map(v => ((+v / 255 + 0.055) / 1.055) ** 2.4)
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }, prop)
+  const contrast = async (text: string, on: string) => {
+    const [a, b] = [await lum(text, 'color'), await lum(on, 'backgroundColor')].sort((x, y) => y - x)
+    return (a + 0.05) / (b + 0.05)
+  }
+  const seen: number[][] = []
+  for (const theme of ['dark', 'light']) {
+    await page.addInitScript(t => localStorage.setItem('theme', t), theme)
+    await page.goto('/en/simple')
+    await page.waitForTimeout(1200)
+    seen.push([await lum('.cover-page', 'backgroundColor'), await lum('.backcover', 'backgroundColor')])
+    expect(await contrast('.cover-page', '.cover-page')).toBeGreaterThan(7)
+    expect(await contrast('.backcover', '.backcover')).toBeGreaterThan(4.5)
+    await page.locator('.lm-btn[aria-haspopup]').click()
+    expect(await contrast('.lm-card button[lang="de"]', '.lm-card')).toBeGreaterThan(7)
+  }
+  expect(seen[1][0]).toBeGreaterThan(seen[0][0] + 0.5)
+  expect(seen[1][1]).toBeGreaterThan(seen[0][1] + 0.1)
+})
+
+test('the way back from the simple version leads to the same place in the story', async ({ page }) => {
+  await page.goto('/en')
   await page.waitForTimeout(1500)
-  await expect(page.locator('.mag')).toHaveClass(/hdr-light/)
-  for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 200)
-  await expect(page.locator('.mag')).not.toHaveClass(/hdr-light/, { timeout: 4_000 })
+  for (const f of [0, 0.4]) {
+    const y = await page.evaluate(f => {
+      const to = Math.round((document.documentElement.scrollHeight - innerHeight) * f)
+      scrollTo({ top: to, behavior: 'instant' })
+      return to
+    }, f)
+    await page.waitForTimeout(800)
+    await page.locator('a[href="/en/simple"]').first().evaluate(el => (el as HTMLElement).click())
+    await page.waitForURL('**/simple')
+    await page.waitForTimeout(800)
+    await page.locator('a[href="/en#desk"]').first().evaluate(el => (el as HTMLElement).click())
+    await page.waitForURL(u => !u.pathname.includes('simple'))
+    await page.waitForTimeout(1500)
+    await expect(page.locator('.desk')).not.toHaveClass(/live/)
+    expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThan(12)
+  }
+})
+
+test('the phone in the magazine walks through the real screens of the app', async ({ page }) => {
+  await page.goto('/en/simple')
+  await page.waitForTimeout(2000)
+  const top = await page.locator('#fc').evaluate(el => el.getBoundingClientRect().top + scrollY)
+  const on = (k: string) => page.locator(`#phone [data-scr="${k}"]`)
+  for (const [far, screen, lit] of [[0.45, 'add', 0], [1.15, 'today', 1], [1.5, 'look', 2], [0.45, 'add', 0]] as const) {
+    await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), top + (page.viewportSize()?.height ?? 900) * far)
+    await expect(on(screen)).toHaveCSS('visibility', 'visible', { timeout: 4_000 })
+    await expect.poll(() => page.locator('#fc .steps li > :first-child').evaluateAll(l => l.map(e => +getComputedStyle(e).opacity > 0.9))).toEqual([0, 1, 2].map(i => i === lit))
+  }
 })
 
 test('Back returns to the live desk on a slow device too', async ({ page }) => {

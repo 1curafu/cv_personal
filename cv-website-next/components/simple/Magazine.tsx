@@ -3,13 +3,15 @@ import Link from 'next/link'
 import FactsLine from '@/components/ui/FactsLine'
 import Rich from '@/components/ui/Rich'
 import ThreadLink from '@/components/ui/ThreadLink'
+import LiveCommits from '@/components/shared/LiveCommits'
 import Phone from '@/components/shared/Phone'
-import { fitcheck, person, projects, skills } from '@/content/cv'
+import { fitcheck, person, projects } from '@/content/cv'
 import type { Dict, Locale } from '@/i18n'
 import ContactLetter from './ContactLetter'
 import CopyEmail from './CopyEmail'
 import { CHAPTERS, COMMITS, PAGES } from './chapters'
-import { ART, GARMENTS, HANGER, SLOTS } from './drawings'
+import { ART, HANGER } from './drawings'
+import Toolkit from './Toolkit'
 import portrait from './portrait.webp'
 
 const ROMAN = ['i.', 'ii.', 'iii.']
@@ -26,7 +28,7 @@ function Barcode() {
   return (
     <svg viewBox="0 0 120 46" aria-hidden="true">
       {bars.map((b, i) => (
-        <rect key={i} x={b.x} y="0" width={b.w} height="46" fill="#EDE6D8" />
+        <rect key={i} x={b.x} y="0" width={b.w} height="46" fill="currentColor" />
       ))}
     </svg>
   )
@@ -60,7 +62,7 @@ export default function Magazine({ lang, t }: { lang: Locale; t: Dict }) {
   const accentFrom = talk.lastIndexOf(' ') + 1
   return (
     <>
-      {/* COVER: turns like a page and shows the contents under it */}
+      {/* COVER: turns like a page and shows the contents under it; paper by day, ink by night */}
       <section className="cover" id="cover">
         <div className="under">
           <div>
@@ -84,7 +86,7 @@ export default function Magazine({ lang, t }: { lang: Locale; t: Dict }) {
         <div className="cover-page" id="coverPage">
           <Image src={portrait} alt={m.iv.photo} priority sizes="(max-width: 860px) 56vw, 380px" />
           <div className="shade" />
-          <div className="issue k" style={{ color: 'rgba(237,230,216,.85)' }}>
+          <div className="issue k" style={{ color: 'color-mix(in srgb, var(--cov-ink) 85%, transparent)' }}>
             <span>{m.issueLine[0]}</span>
             <span className="hide-sm">{m.issueLine[1]}</span>
             <span className="hide-sm">{m.issueLine[2]}</span>
@@ -117,7 +119,7 @@ export default function Magazine({ lang, t }: { lang: Locale; t: Dict }) {
               <span>{m.cover.rs}</span>
               <div className="barcode" style={{ marginTop: 16 }}>
                 <Barcode />
-                <span className="k" style={{ color: 'rgba(237,230,216,.85)' }}>
+                <span className="k" style={{ color: 'color-mix(in srgb, var(--cov-ink) 85%, transparent)' }}>
                   {m.cover.bar[0]}
                   <br />
                   {m.cover.bar[1]}
@@ -170,12 +172,7 @@ export default function Magazine({ lang, t }: { lang: Locale; t: Dict }) {
                 <div className="stage-bg">
                   <div className="glow" />
                 </div>
-                <Phone t={t} ids />
-                <div id="pieces">
-                  {SLOTS.map(s => (
-                    <Html key={s.k} className="piece" html={GARMENTS[s.k]} />
-                  ))}
-                </div>
+                <Phone t={t} story />
                 <div className="float f1">
                   <span className="k">{m.phone.today}</span>
                   <b>{m.phone.looks}</b>
@@ -309,7 +306,6 @@ export default function Magazine({ lang, t }: { lang: Locale; t: Dict }) {
                     <span />
                     <div className="meta lbl">
                       <span style={{ color: 'var(--ink)' }}>{date}</span>
-                      <span>{COMMITS[i].hash}</span>
                     </div>
                     <div className="body">
                       <span className="cmd" data-cmd={`$ git commit -m "${title}"`} />
@@ -327,6 +323,7 @@ export default function Magazine({ lang, t }: { lang: Locale; t: Dict }) {
               <span>— internship/collana</span>
               <span style={{ color: 'var(--acc)' }}>— feature/fitcheck</span>
             </div>
+            <LiveCommits label={t.story.live} lang={lang} />
           </div>
         </section>
 
@@ -334,31 +331,14 @@ export default function Magazine({ lang, t }: { lang: Locale; t: Dict }) {
         <Opener id="ch5" n={5} title={m.openers[4][0]} line={m.openers[4][1]} />
         <section className="page" style={{ paddingBottom: 'clamp(110px,12vw,170px)' }}>
           <div className="wrap">
-            <div className="pile" id="pile" data-cur="drag">
-              {skills.map(s => (
-                <div key={s.name} className={s.core ? 'tg hot' : 'tg'}>
-                  {s.name}
-                  <small aria-label={`${s.level} / 5`}>
-                    {'●'.repeat(s.level)}
-                    {'○'.repeat(5 - s.level)}
-                  </small>
-                </div>
-              ))}
-            </div>
-            <div className="tk-legend">
-              <span>
-                <b style={{ color: 'var(--acc)' }}>■</b> {m.tk.core}
-              </span>
-              <span>●●●●● {m.tk.level}</span>
-              <span>{m.tk.drag}</span>
-            </div>
+            <Toolkit labels={m.tk} />
           </div>
         </section>
 
         {/* BACK COVER */}
         <section className="backcover" id="back">
           <div className="wrap">
-            <p className="k" style={{ color: '#0E0E10' }}>
+            <p className="k" style={{ color: 'var(--back-ink)' }}>
               {m.back.kicker}
             </p>
             <h2 className="talk" id="talk" aria-label={talk} data-cur="drag" data-long={talk.length > 12 || undefined}>

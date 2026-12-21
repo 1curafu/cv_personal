@@ -572,9 +572,12 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
 
   const snapshotDesk = useCallback(
     (reason: 'nav' | 'lang', override?: { cam?: Cam; open?: PanelKey | null }) => {
-      if (!live.current) return
+      // still in the story: remember how far, so the way back leads there and not onto the desk
+      const p = live.current ? undefined : Math.max(0, Math.min(1, scrollY / Math.max(1, story.current?.endY() ?? 1)))
+      if (p !== undefined && reason === 'lang') return
       saveDeskSnapshot({
-        live: true,
+        live: live.current,
+        p,
         cam: override?.cam ?? cam.current,
         open: override && 'open' in override ? (override.open ?? null) : openRef.current,
         printed: printed.current,
@@ -973,13 +976,13 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
 
       let restoredOnce = false
       const restoreCam = () => {
-        if (snap?.cam && Number.isFinite(snap.cam.s) && snap.cam.s > 0.1) {
+        if (snap?.live && snap.cam && Number.isFinite(snap.cam.s) && snap.cam.s > 0.1) {
           Object.assign(cam.current, clampCam(snap.cam))
           apply()
         }
       }
       const restoreLiveDetails = () => {
-        if (!snap) return
+        if (!snap?.live) return
         if (!restoredOnce) {
           restoredOnce = true
           if (snap.cutOldCv) {
@@ -1016,7 +1019,8 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       } else if (wantDesk) {
         warmCloth()
         const endY = story.current ? story.current.endY() : (stage.current.clientHeight || innerHeight) * 11
-        if (story.current) story.current.jump(endY, restoreLiveDetails)
+        if (story.current && snap && !snap.live) story.current.jump(Math.round(endY * (snap.p ?? 0)))
+        else if (story.current) story.current.jump(endY, restoreLiveDetails)
         else {
           scrollTo({ top: endY, behavior: 'instant' })
           restoreLiveDetails()
@@ -1541,7 +1545,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       snapshotDesk(kind)
     }
     const onLeaveLink = (e: MouseEvent) => {
-      if (!live.current || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return
       const a = (e.target as Element | null)?.closest<HTMLAnchorElement>('a[href]')
       if (!a || a.target === '_blank' || a.hasAttribute('data-go')) return
       const href = a.getAttribute('href') || ''

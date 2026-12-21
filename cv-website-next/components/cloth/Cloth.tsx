@@ -198,6 +198,13 @@ export default function Cloth({ host, isLive, isNight, lampWorld }: Props) {
     const COLS = skills.length > 15 ? 6 : 5
     const stepX = (Wc - 172) / (COLS - 1)
 
+    /** What was put down last lies on top, with its shadow on whatever is under it. */
+    let top = 0
+    const stack = (m: THREE.Object3D, sh: THREE.Object3D) => {
+      sh.renderOrder = ++top
+      m.renderOrder = ++top
+    }
+
     let dead = false
     let io: IntersectionObserver | null = null
 
@@ -242,9 +249,10 @@ export default function Cloth({ host, isLive, isNight, lampWorld }: Props) {
       s.toss?.kill()
       gsap.killTweensOf(m.position)
       s.tossing = true
+      stack(m, s.sh)
       snd.whoosh()
-      const nx = Math.max(-Wc / 2 + 70, Math.min(Wc / 2 - 70, s.home.x + (Math.random() - 0.5) * 90))
-      const ny = Math.max(-Hc / 2 + 70, Math.min(Hc / 2 - 70, s.home.y + (Math.random() - 0.5) * 70))
+      const nx = Math.max(-Wc / 2 + 70, Math.min(Wc / 2 - 70, s.home.x + (Math.random() - 0.5) * 28))
+      const ny = Math.max(-Hc / 2 + 70, Math.min(Hc / 2 - 70, s.home.y + (Math.random() - 0.5) * 24))
       s.toss = gsap
         .timeline({ onUpdate: () => { s.energy = 1 } })
         .to(m.position, { z: 190, duration: 0.42, ease: 'power2.out' })
@@ -282,7 +290,8 @@ export default function Cloth({ host, isLive, isNight, lampWorld }: Props) {
       if (!r.width || !r.height) return null
       ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
       ray.setFromCamera(ndc, camera)
-      const o = ray.intersectObjects(sw.map(s => s.m))[0]
+      // the one you see on top, not the one nearest by depth
+      const o = ray.intersectObjects(sw.map(s => s.m)).sort((a, b) => b.object.renderOrder - a.object.renderOrder)[0]
       if (!o || !o.uv) return null
       const s = sw.find(x => x.m === o.object)
       return s ? { s, uv: o.uv } : null
@@ -315,6 +324,9 @@ export default function Cloth({ host, isLive, isNight, lampWorld }: Props) {
           side: THREE.DoubleSide,
           transparent: true,
           alphaTest: 0.5,
+          // Swatches lie on top of each other like paper. By depth their waves would cut through.
+          depthTest: false,
+          depthWrite: false,
         })
         const m = new THREE.Mesh(geo, mat)
         const c = i % COLS
@@ -324,8 +336,9 @@ export default function Cloth({ host, isLive, isNight, lampWorld }: Props) {
         const baseZ = 2 + i * 0.2
         m.position.set(bx, by, baseZ)
         m.rotation.z = ((((i * 47) % 24) - 12) * Math.PI) / 180
-        const sh = new THREE.Mesh(shGeo, new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false, opacity: 0.5 }))
+        const sh = new THREE.Mesh(shGeo, new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthTest: false, depthWrite: false, opacity: 0.5 }))
         sh.position.set(bx, by - 8, 0.5)
+        stack(m, sh)
         scene.add(sh)
         scene.add(m)
         const P = geo.attributes.position

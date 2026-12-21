@@ -113,4 +113,13 @@ export const skills: Skill[] = [
   { name: 'Angular', level: 1, core: false },
 ]
 
+/** What this site itself is built with. */
+const SITE = ['TypeScript', 'React', 'Next.js', 'Tailwind', 'HTML & CSS', 'Responsive UI', 'Git']
+
+/** Where a tool is at work, taken from the stacks above; `site` stands for this website. */
+export function usedIn(skill: string): string[] {
+  const at = (stack: readonly string[]) => stack.includes(skill) || (skill === 'REST APIs' && stack.includes('APIs'))
+  return [...[fitcheck, ...projects].filter(p => at(p.stack)).map(p => p.name), ...(SITE.includes(skill) ? ['site'] : [])]
+}
+
 export const references = 'Two teachers from BWZ Rapperswil, available on request.'

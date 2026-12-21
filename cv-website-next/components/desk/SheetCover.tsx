@@ -51,7 +51,7 @@ export default function SheetCover({ t }: { t: Dict }) {
           <span className="c-bc">
             <svg viewBox="0 0 120 46" aria-hidden="true">
               {Array.from({ length: 34 }, (_, k) => (
-                <rect key={k} x={k * 3.5} y="0" width={[1, 2, 1, 1.5, 2.5][k % 5]} height={k % 7 === 0 ? 46 : 40} fill="#EDE6D8" />
+                <rect key={k} x={k * 3.5} y="0" width={[1, 2, 1, 1.5, 2.5][k % 5]} height={k % 7 === 0 ? 46 : 40} fill="currentColor" />
               ))}
             </svg>
             <span>

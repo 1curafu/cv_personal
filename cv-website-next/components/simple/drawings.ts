@@ -8,77 +8,10 @@ export const ART: Record<'vela' | 'trails' | 'sky', string> = {
   "sky": "<svg viewBox=\"0 0 400 300\" preserveAspectRatio=\"xMidYMid slice\"><rect width=\"400\" height=\"300\" fill=\"#231d18\"/><circle cx=\"290\" cy=\"100\" r=\"74\" fill=\"#B86A47\" opacity=\".18\"/><circle cx=\"290\" cy=\"100\" r=\"44\" fill=\"#d68a5f\"/><text x=\"36\" y=\"130\" fill=\"#EDE6D8\" font-size=\"78\" font-family=\"Georgia,serif\">21°</text><text x=\"40\" y=\"160\" fill=\"#a89a85\" font-size=\"12\" style=\"font-family:var(--font-manrope),sans-serif\">RAPPERSWIL · CLEAR</text><g transform=\"translate(36 200)\"><rect width=\"56\" height=\"62\" rx=\"12\" fill=\"#EDE6D8\" opacity=\".07\"/><text x=\"28\" y=\"24\" text-anchor=\"middle\" fill=\"#a89a85\" font-size=\"10\" style=\"font-family:var(--font-manrope),sans-serif\">MO</text><text x=\"28\" y=\"48\" text-anchor=\"middle\" fill=\"#EDE6D8\" font-size=\"17\" font-family=\"Georgia,serif\">19°</text></g><g transform=\"translate(104 200)\"><rect width=\"56\" height=\"62\" rx=\"12\" fill=\"#EDE6D8\" opacity=\".07\"/><text x=\"28\" y=\"24\" text-anchor=\"middle\" fill=\"#a89a85\" font-size=\"10\" style=\"font-family:var(--font-manrope),sans-serif\">TU</text><text x=\"28\" y=\"48\" text-anchor=\"middle\" fill=\"#EDE6D8\" font-size=\"17\" font-family=\"Georgia,serif\">22°</text></g><g transform=\"translate(172 200)\"><rect width=\"56\" height=\"62\" rx=\"12\" fill=\"#EDE6D8\" opacity=\".07\"/><text x=\"28\" y=\"24\" text-anchor=\"middle\" fill=\"#a89a85\" font-size=\"10\" style=\"font-family:var(--font-manrope),sans-serif\">WE</text><text x=\"28\" y=\"48\" text-anchor=\"middle\" fill=\"#EDE6D8\" font-size=\"17\" font-family=\"Georgia,serif\">17°</text></g><g transform=\"translate(240 200)\"><rect width=\"56\" height=\"62\" rx=\"12\" fill=\"#EDE6D8\" opacity=\".07\"/><text x=\"28\" y=\"24\" text-anchor=\"middle\" fill=\"#a89a85\" font-size=\"10\" style=\"font-family:var(--font-manrope),sans-serif\">TH</text><text x=\"28\" y=\"48\" text-anchor=\"middle\" fill=\"#EDE6D8\" font-size=\"17\" font-family=\"Georgia,serif\">15°</text></g><g transform=\"translate(308 200)\"><rect width=\"56\" height=\"62\" rx=\"12\" fill=\"#EDE6D8\" opacity=\".07\"/><text x=\"28\" y=\"24\" text-anchor=\"middle\" fill=\"#a89a85\" font-size=\"10\" style=\"font-family:var(--font-manrope),sans-serif\">FR</text><text x=\"28\" y=\"48\" text-anchor=\"middle\" fill=\"#EDE6D8\" font-size=\"17\" font-family=\"Georgia,serif\">20°</text></g></svg>"
 }
 
-/** Garments that fly into the phone, one per slot. */
+/** Garments lying on the desk. */
 export const GARMENTS: Record<string, string> = {
   "jacket": "<svg viewBox=\"0 0 100 100\"><path d=\"M30 8 L42 4 Q50 12 58 4 L70 8 L94 26 L86 46 L76 40 L76 96 L24 96 L24 40 L14 46 L6 26 Z\" fill=\"#B86A47\"/><path d=\"M50 12 V96\" stroke=\"#7a3f26\" stroke-width=\"2\"/><path d=\"M42 4 L50 24 L58 4\" fill=\"none\" stroke=\"#7a3f26\" stroke-width=\"2\"/><rect x=\"30\" y=\"54\" width=\"12\" height=\"10\" rx=\"2\" fill=\"#a65c3c\"/><rect x=\"58\" y=\"54\" width=\"12\" height=\"10\" rx=\"2\" fill=\"#a65c3c\"/></svg>",
-  "tee": "<svg viewBox=\"0 0 100 100\"><path d=\"M34 10 Q50 22 66 10 L92 24 L82 44 L72 38 L72 92 L28 92 L28 38 L18 44 L8 24 Z\" fill=\"#EDE6D8\"/><path d=\"M38 12 Q50 22 62 12\" fill=\"none\" stroke=\"#c9bfae\" stroke-width=\"2.5\"/></svg>",
-  "pants": "<svg viewBox=\"0 0 100 100\"><path d=\"M26 4 H74 L80 96 H56 L50 34 L44 96 H20 Z\" fill=\"#34333a\"/><path d=\"M26 12 H74\" stroke=\"#24232a\" stroke-width=\"2\"/><path d=\"M50 12 V34\" stroke=\"#24232a\" stroke-width=\"1.5\"/></svg>",
   "shoes": "<svg viewBox=\"0 0 100 60\"><path d=\"M6 22 Q8 8 22 8 L34 8 Q38 20 52 22 L80 28 Q96 32 96 44 L96 50 L6 50 Z\" fill=\"#f4efe6\"/><path d=\"M6 44 H96 V52 Q96 56 92 56 H10 Q6 56 6 52 Z\" fill=\"#B86A47\"/><path d=\"M30 14 L40 22 M36 12 L46 21\" stroke=\"#c9bfae\" stroke-width=\"2\"/></svg>",
-  "bag": "<svg viewBox=\"0 0 100 100\"><path d=\"M34 34 Q34 10 50 10 Q66 10 66 34\" fill=\"none\" stroke=\"#8a6a4f\" stroke-width=\"5\"/><path d=\"M18 34 H82 L76 94 H24 Z\" fill=\"#a98463\"/><path d=\"M18 34 H82\" stroke=\"#8a6a4f\" stroke-width=\"3\"/></svg>"
 }
-
-/** Where each garment lands on the phone board (fractions of the board) and where it flies in from. */
-export const SLOTS = [
-  {
-    "k": "jacket",
-    "x": 0.02,
-    "y": 0.02,
-    "w": 0.52,
-    "h": 0.46,
-    "from": {
-      "x": -900,
-      "y": -380,
-      "rotate": -50
-    }
-  },
-  {
-    "k": "tee",
-    "x": 0.5,
-    "y": 0.05,
-    "w": 0.46,
-    "h": 0.38,
-    "from": {
-      "x": 900,
-      "y": -420,
-      "rotate": 45
-    }
-  },
-  {
-    "k": "pants",
-    "x": 0.14,
-    "y": 0.46,
-    "w": 0.4,
-    "h": 0.52,
-    "from": {
-      "x": -760,
-      "y": 460,
-      "rotate": 35
-    }
-  },
-  {
-    "k": "bag",
-    "x": 0.6,
-    "y": 0.4,
-    "w": 0.32,
-    "h": 0.3,
-    "from": {
-      "x": 820,
-      "y": 120,
-      "rotate": -40
-    }
-  },
-  {
-    "k": "shoes",
-    "x": 0.54,
-    "y": 0.74,
-    "w": 0.42,
-    "h": 0.22,
-    "from": {
-      "x": 640,
-      "y": 520,
-      "rotate": 30
-    }
-  }
-] as const
 
 export const HANGER = "<svg class=\"hook\" viewBox=\"0 0 60 70\" aria-hidden=\"true\"><path d=\"M30 34 V22 C30 14 40 14 40 8 C40 2 34 0 30 0 C26 0 22 3 22 7\" fill=\"none\" stroke=\"#c9c2b8\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M30 34 L4 62 Q2 66 6 66 H54 Q58 66 56 62 Z\" fill=\"none\" stroke=\"#c9c2b8\" stroke-width=\"3\" stroke-linejoin=\"round\"/></svg>"

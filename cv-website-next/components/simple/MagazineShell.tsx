@@ -8,7 +8,6 @@ import { Draggable } from 'gsap/Draggable'
 import { useGSAP } from '@gsap/react'
 import Lenis from 'lenis'
 import { CHAPTERS, COMMITS as commitMeta } from './chapters'
-import { SLOTS } from './drawings'
 import { FROM_KEY } from '@/components/work/ProjectBack'
 import { FLIP_KEY } from '@/components/work/ProjectFlip'
 import { fixedStep } from '@/lib/fixedStep'
@@ -57,95 +56,31 @@ function drawGraph(root: HTMLElement, progress: number) {
   g.innerHTML = `<defs><clipPath id="gclip"><rect id="gcr" x="-20" y="0" width="400" height="${progress * hr.height}"/></clipPath></defs><g fill="none" stroke-width="2" stroke-linecap="round" clip-path="url(#gclip)">${paths}</g>${dots}`
 }
 
-/** Puts the garments over the phone board, so they can fly into place. */
-function layoutPieces(root: HTMLElement) {
-  const stage = root.querySelector('#stage')
-  const board = root.querySelector('#board')
-  if (!stage || !board) return
-  const st = stage.getBoundingClientRect()
-  const b = board.getBoundingClientRect()
-  root.querySelectorAll<HTMLElement>('.piece').forEach((el, i) => {
-    const sl = SLOTS[i]
-    Object.assign(el.style, {
-      left: `${b.left - st.left + sl.x * b.width}px`,
-      top: `${b.top - st.top + sl.y * b.height}px`,
-      width: `${sl.w * b.width}px`,
-      height: `${sl.h * b.height}px`,
-    })
-  })
-}
-
-/** The toolkit tags fall into a pile and can be thrown around (matter-js, loaded on demand). */
-async function startPile(box: HTMLElement, fine: boolean, still: boolean): Promise<() => void> {
-  if (still) {
-    box.classList.add('static')
-    return () => {}
-  }
-  const M = (await import('matter-js')).default
-  const { Engine, Bodies, Composite, Mouse, MouseConstraint } = M
-  const W = box.clientWidth
-  const H = box.clientHeight
-  const engine = Engine.create({ gravity: { x: 0, y: 1.1, scale: 0.001 } })
-  const t = 80
-  Composite.add(engine.world, [
-    Bodies.rectangle(W / 2, H - 16 + t / 2, W * 2, t, { isStatic: true }),
-    Bodies.rectangle(-t / 2, H / 2, t, H * 3, { isStatic: true }),
-    Bodies.rectangle(W + t / 2, H / 2, t, H * 3, { isStatic: true }),
-  ])
-  const items = [...box.querySelectorAll<HTMLElement>('.tg')].map((el, i) => {
-    const w = el.offsetWidth
-    const h = el.offsetHeight
-    const b = Bodies.rectangle(40 + Math.random() * (W - 80), -80 - i * 70, w, h, {
-      chamfer: { radius: 8 },
-      restitution: 0.25,
-      friction: 0.4,
-      angle: (Math.random() - 0.5) * 1.2,
-    })
-    Composite.add(engine.world, b)
-    return { el, b, w, h }
-  })
-  const root = document.documentElement
-  const grab = () => (root.dataset.cur = 'grab')
-  const drop = () => delete root.dataset.cur
-  if (fine) {
-    const mouse = Mouse.create(box)
-    // let the page scroll over the pile
-    const mm = mouse as unknown as { mousewheel: EventListener }
-    box.removeEventListener('wheel', mm.mousewheel)
-    box.removeEventListener('mousewheel', mm.mousewheel)
-    box.removeEventListener('DOMMouseScroll', mm.mousewheel)
-    Composite.add(engine.world, MouseConstraint.create(engine, { mouse, constraint: { stiffness: 0.2 } as never }))
-    box.addEventListener('mousedown', grab)
-    addEventListener('mouseup', drop)
-  }
-  let visible = true
-  const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting))
-  io.observe(box)
-  let last = performance.now()
-  let raf = 0
-  const step = (now: number) => {
-    raf = requestAnimationFrame(step)
-    const dt = Math.min(now - last, 32)
-    last = now
-    if (!visible) return
-    Engine.update(engine, dt)
-    for (const { el, b, w, h } of items)
-      el.style.transform = `translate(${b.position.x - w / 2}px,${b.position.y - h / 2}px) rotate(${b.angle}rad)`
-  }
-  raf = requestAnimationFrame(step)
-  return () => {
-    cancelAnimationFrame(raf)
-    io.disconnect()
-    box.removeEventListener('mousedown', grab)
-    removeEventListener('mouseup', drop)
-    Engine.clear(engine)
-  }
+/** The app walks through its real screens: the closet, adding a piece, today's looks, the full look. */
+function appStory(tl: gsap.core.Timeline, el: HTMLElement, at: number) {
+  const scr = (k: string) => el.querySelector(`#phone [data-scr="${k}"]`)
+  const steps = [...el.querySelectorAll('#fc .steps li')]
+  // The step the screen is about is lit, the others wait. Their contents, as the rows themselves
+  // are still flying in (`data-in`) and two tweens must not share one opacity.
+  const lit = (i: number, n: number) => (n < 0 || i === n ? 1 : 0.42)
+  const step = (n: number, t: number) =>
+    steps.forEach((li, i) => tl.fromTo(li.children, { opacity: lit(i, n - 1) }, { opacity: lit(i, n), duration: 0.35, ease: 'none', immediateRender: false }, t))
+  // a new screen slides over the last one, as on the phone
+  const push = (k: string, t: number) => tl.set(scr(k), { autoAlpha: 1 }, t).fromTo(scr(k), { xPercent: 100 }, { xPercent: 0, duration: 0.7 }, t)
+  gsap.set([scr('add'), scr('today'), scr('look')], { autoAlpha: 0 })
+  gsap.set(scr('closet'), { autoAlpha: 1 })
+  step(0, at - 0.3)
+  tl.to(scr('add'), { autoAlpha: 1, duration: 0.4, ease: 'none' }, at + 0.5)
+  step(1, at + 1.9)
+  push('today', at + 1.9)
+  step(2, at + 3.4)
+  push('look', at + 3.4)
 }
 
 /**
  * Wraps the magazine and runs all of its motion (ported from the approved mockup):
  * the cover turning like a page, the phone story, the rail of hangers, chapter openers,
- * the interview, the git graph, the toolkit pile and the falling "Let's talk".
+ * the interview, the git graph, the toolkit and the falling "Let's talk".
  */
 export default function MagazineShell({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null)
@@ -292,36 +227,10 @@ export default function MagazineShell({ children }: { children: ReactNode }) {
 
       const redraw = () => drawGraph(el, graphP)
       drawGraph(el, graphP)
-      layoutPieces(el)
       addEventListener('resize', redraw)
       cleanups.push(() => removeEventListener('resize', redraw))
-      const onRefresh = () => {
-        gsap.set(q('.piece'), { clearProps: 'transform' })
-        layoutPieces(el)
-        redraw()
-      }
-      ScrollTrigger.addEventListener('refreshInit', onRefresh)
-      cleanups.push(() => ScrollTrigger.removeEventListener('refreshInit', onRefresh))
-
-      // the toolkit pile starts when it comes into view (immediately static under reduced motion)
-      const pile = one('#pile')
-      if (pile) {
-        if (reduce) {
-          pile.classList.add('static')
-        } else {
-          ScrollTrigger.create({
-            trigger: pile,
-            start: 'top 75%',
-            once: true,
-            onEnter: () => {
-              startPile(pile, fine, false).then(stop => {
-                if (unmounted) stop()
-                else cleanups.push(stop)
-              })
-            },
-          })
-        }
-      }
+      ScrollTrigger.addEventListener('refreshInit', redraw)
+      cleanups.push(() => ScrollTrigger.removeEventListener('refreshInit', redraw))
 
       const mm = gsap.matchMedia()
 
@@ -336,18 +245,10 @@ export default function MagazineShell({ children }: { children: ReactNode }) {
 
         const tl = gsap.timeline({ defaults: { ease: 'power3.inOut' } })
         tl.fromTo('#ph3d', { rotateY: 180, rotateX: 8, scale: 0.9 }, { rotateY: 0, rotateX: 0, scale: 1, duration: 1.2 })
-        SLOTS.forEach((sl, i) =>
-          tl.fromTo(
-            q('.piece')[i],
-            { x: sl.from.x, y: sl.from.y, rotation: sl.from.rotate, scale: 1.7, opacity: 0 },
-            { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, duration: 1, ease: 'power3.out' },
-            1 + i * 0.35,
-          ),
-        )
-        tl.to('#board', { borderColor: 'rgba(237,230,216,0)', duration: 0.3 }, '>-.2')
-          .fromTo('#cap', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5 })
-          .from('.float', { y: 30, opacity: 0, stagger: 0.2, duration: 0.6 }, '<')
-          .to({}, { duration: 0.5 })
+        appStory(tl, el, 1.2)
+        tl.from('.float.f1', { y: 30, opacity: 0, duration: 0.6 }, 3.4)
+          .from('.float.f2', { y: 30, opacity: 0, duration: 0.6 }, 4.9)
+          .to({}, { duration: 0.6 })
         ScrollTrigger.create({ trigger: '#fc', start: 'center 53%', end: '+=170%', pin: true, scrub: 0.8, animation: tl, anticipatePin: 1 })
 
         const st = one('#stage')
@@ -394,15 +295,7 @@ export default function MagazineShell({ children }: { children: ReactNode }) {
       mm.add('(max-width: 860px) and (prefers-reduced-motion: no-preference)', () => {
         const tl = gsap.timeline({ defaults: { ease: 'power3.inOut' } })
         tl.fromTo('#ph3d', { rotateY: 180 }, { rotateY: 0, duration: 1 })
-        SLOTS.forEach((sl, i) =>
-          tl.fromTo(
-            q('.piece')[i],
-            { x: sl.from.x * 0.5, y: sl.from.y * 0.5, rotation: sl.from.rotate, opacity: 0 },
-            { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.8, ease: 'power3.out' },
-            0.8 + i * 0.2,
-          ),
-        )
-        tl.fromTo('#cap', { opacity: 0 }, { opacity: 1, duration: 0.4 })
+        appStory(tl, el, 1.2)
         ScrollTrigger.create({ trigger: '#stage', start: 'top 70%', once: true, animation: tl, refreshPriority: -1 })
         const rail = one('#rail')
         let px = 0
@@ -526,6 +419,11 @@ export default function MagazineShell({ children }: { children: ReactNode }) {
           gsap.fromTo(gp, { strokeDasharray: gl, strokeDashoffset: gl }, { strokeDashoffset: 0, duration: 1.1, ease: 'power2.inOut', delay: 0.5, scrollTrigger: { trigger: '#sheet', start: 'top 85%' } })
         }
 
+        // toolkit: the names rise into their lines, the strongest first
+        q('.tier').forEach(t => {
+          gsap.from(t.querySelectorAll('.tool > span'), { yPercent: 110, duration: 1, stagger: 0.04, ease: 'expo.out', scrollTrigger: { trigger: t, start: 'top 85%' } })
+        })
+
         // archive: the graph draws top to bottom, commits are typed
         graphP = 0
         redraw()
@@ -593,23 +491,6 @@ export default function MagazineShell({ children }: { children: ReactNode }) {
       })
 
       // header colour: created AFTER pinned sections so trigger positions account for pin spacers (boring.html lines 884–885)
-      // The dark cover needs light type from the very first pixel until it has gone: on a desktop it
-      // turns like a page (most of the way through its pin), elsewhere it scrolls out under the header.
-      const coverEl = one('#cover')
-      const turns = matchMedia('(min-width: 861px) and (prefers-reduced-motion: no-preference)')
-      const onCover = () => {
-        if (!coverEl) return
-        const end = turns.matches ? innerHeight * 1.1 * 0.8 : coverEl.offsetHeight - 48
-        el.classList.toggle('hdr-light', scrollY < end)
-      }
-      onCover()
-      addEventListener('scroll', onCover, { passive: true })
-      ScrollTrigger.addEventListener('refresh', onCover)
-      cleanups.push(() => {
-        removeEventListener('scroll', onCover)
-        ScrollTrigger.removeEventListener('refresh', onCover)
-        el.classList.remove('hdr-light')
-      })
       ScrollTrigger.create({ trigger: '#back', start: 'top 70px', end: 'bottom top', toggleClass: { targets: el, className: 'hdr-dark' } })
 
       // with reduced motion the commits are shown whole (no blinking caret) and the graph is drawn at once
@@ -630,7 +511,6 @@ export default function MagazineShell({ children }: { children: ReactNode }) {
 
       const onLoad = () => {
         redraw()
-        layoutPieces(el)
         ScrollTrigger.refresh()
         // a language switch keeps the reader's place; otherwise honor direct #ch2..#back hashes after pins settle
         const y = takeScroll()

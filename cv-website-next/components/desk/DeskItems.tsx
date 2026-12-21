@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { rich } from '@/components/ui/Rich'
 import Phone from '@/components/shared/Phone'
-import { ART, GARMENTS, SLOTS } from '@/components/simple/drawings'
+import { ART, GARMENTS } from '@/components/simple/drawings'
 import { COMMITS } from '@/components/simple/chapters'
 import { person, projects, skills } from '@/content/cv'
 import type { Dict } from '@/i18n'
@@ -67,7 +67,7 @@ function Pattern({ t }: { t: Dict }) {
             const head = 'head' in c && c.head
             return (
               <circle
-                key={c.hash}
+                key={c.br + i}
                 cx={lx(c.lane)}
                 cy={ys[i]}
                 r={head ? 8 : 6}
@@ -138,18 +138,7 @@ function inner(t: Dict, it: Item): ReactNode {
       return <div style={{ position: 'relative', width: '100%', height: '100%' }} {...svg(STAMP)} />
     case 'fc':
       return (
-        <Phone
-          t={t}
-          capClass="cap2"
-          board={SLOTS.map(sl => (
-            <div
-              key={sl.k}
-              className="gp"
-              style={{ left: `${sl.x * 100}%`, top: `${sl.y * 100}%`, width: `${sl.w * 100}%`, height: `${sl.h * 100}%` }}
-              {...svg(GARMENTS[sl.k])}
-            />
-          ))}
-        />
+        <Phone t={t} />
       )
     case 'jacket':
     case 'shoes':
