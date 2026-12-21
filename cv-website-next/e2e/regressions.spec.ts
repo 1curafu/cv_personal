@@ -175,6 +175,46 @@ test('the way back from the simple version leads to the same place in the story'
   }
 })
 
+test('the scenes still follow the scroll after coming back, a language switch and a replay', async ({ page }) => {
+  const era = () => page.locator('.desk .site').evaluateAll(l => l.findIndex(e => getComputedStyle(e).visibility === 'visible'))
+  const to = async (f: number) => {
+    await page.evaluate(f => scrollTo({ top: (document.documentElement.scrollHeight - innerHeight) * f, behavior: 'instant' }), f)
+    await page.waitForTimeout(200)
+  }
+  const follows = async () => {
+    await to(0.48)
+    await expect.poll(era, { timeout: 4_000 }).toBe(2)
+    await to(0.12)
+    await expect.poll(era, { timeout: 4_000 }).toBe(0)
+  }
+  const thereAndBack = async () => {
+    await page.locator('a[href="/en/simple"]').first().evaluate(el => (el as HTMLElement).click())
+    await page.waitForURL('**/simple')
+    await page.waitForTimeout(900)
+    await page.locator('a[href="/en#desk"]').first().evaluate(el => (el as HTMLElement).click())
+    await page.waitForURL(u => !u.pathname.includes('simple'))
+    await page.waitForTimeout(1500)
+  }
+  await page.goto('/en')
+  await page.waitForTimeout(1500)
+  await thereAndBack()
+  await follows()
+
+  await desk(page)
+  await thereAndBack()
+  await expect(page.locator('.desk')).toHaveClass(/live/)
+  await page.evaluate(() => dispatchEvent(new Event('atelier:replay')))
+  await expect(page.locator('.desk')).not.toHaveClass(/live/, { timeout: 6_000 })
+  await expect.poll(() => page.evaluate(() => scrollY), { timeout: 6_000 }).toBe(0)
+  await follows()
+
+  await page.locator('.lm-btn[aria-haspopup]').evaluate(el => (el as HTMLElement).click())
+  await page.locator('.lm-card button[lang="ru"]').evaluate(el => (el as HTMLElement).click())
+  await page.waitForURL('**/ru')
+  await page.waitForTimeout(1500)
+  await follows()
+})
+
 test('the phone in the magazine walks through the real screens of the app', async ({ page }) => {
   await page.goto('/en/simple')
   await page.waitForTimeout(2000)

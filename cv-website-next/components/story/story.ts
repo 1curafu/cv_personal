@@ -204,6 +204,12 @@ export function buildStory(c: Ctx): Story {
     invalidateOnRefresh: true,
   })
 
+  /**
+   * Ends the scrub where it is heading, so the timeline can be set by hand. Never kill it: it is
+   * the one tween that ties the scenes to the scroll, and GSAP does not make another.
+   */
+  const land = () => st.getTween()?.progress(1)
+
   // the window changed while the desk was awake: go straight back to where the visitor was,
   // or the story would stay rewound and the desk dead
   const onRefreshInit = () => {
@@ -233,7 +239,7 @@ export function buildStory(c: Ctx): Story {
     if (!held) return
     clearTimeout(settle)
     scrollTo({ top: st.end, behavior: 'instant' })
-    st.getTween()?.kill()
+    land()
     tl.progress(1)
     held = false
     at(1)
@@ -257,7 +263,7 @@ export function buildStory(c: Ctx): Story {
     jump: (y: number, after?: () => void) =>
       restoreScroll(y, () => {
         const p = Math.max(0, Math.min(1, (y - st.start) / Math.max(1, st.end - st.start)))
-        st.getTween()?.kill()
+        land()
         tl.progress(p)
         at(p)
         c.setEra(eraAt(p), true)
