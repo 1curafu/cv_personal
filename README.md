@@ -77,8 +77,8 @@ The site runs without any of them; only the contact form needs its keys to send 
 | `MAIL_FROM` | Sender address, once you have your own domain in Resend |
 | `ANTHROPIC_API_KEY` | Live answers and tailored CVs |
 | `ANTHROPIC_MODEL` | Another Claude model than the default |
-| `AI_DAILY_CAP` | Limit of Claude calls a day per instance (300 by default) |
-| `GITHUB_TOKEN` | A higher rate limit for the latest commit |
+| `AI_DAILY_CAP` | Limit of Claude calls a day (300 by default; shared between instances with Upstash) |
+| `GITHUB_TOKEN` | A higher rate limit for the latest commits |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Rate limits shared between instances |
 | `NEXT_PUBLIC_SITE_URL` | The public address, if it is not the Vercel one |
 

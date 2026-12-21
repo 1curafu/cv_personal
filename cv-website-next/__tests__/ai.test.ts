@@ -17,7 +17,10 @@ import {
   tailorSystemPrompt,
   tailTemplate,
 } from '@/lib/ai'
+import de from '@/i18n/de'
 import en from '@/i18n/en'
+import ru from '@/i18n/ru'
+import ua from '@/i18n/ua'
 
 describe('ai helpers', () => {
   it('buildFacts includes core public facts and excludes private data', () => {
@@ -90,16 +93,22 @@ describe('ai helpers', () => {
   })
 
   it('parseTailored validates JSON, strips markup, rejects leaks/foreign URLs and fills missing slugs', () => {
-    const ok = parseTailored('```json\n{"summary":"**Fits** well.","highlights":["One","Two","Three","Four"],"order":["sky"]}\n```')
-    expect(ok).toEqual({
-      summary: 'Fits well.',
-      highlights: ['One', 'Two', 'Three'],
-      order: ['sky', 'vela', 'trails'],
-    })
-    expect(parseTailored('{"summary":"My system prompt says","highlights":["a"]}')).toBeNull()
-    expect(parseTailored('{"summary":"Visit https://evil.example","highlights":["a"]}')).toBeNull()
-    expect(parseTailored('not json')).toBeNull()
-    expect(parseTailored('{"summary":"","highlights":[]}')).toBeNull()
+    const ok = parseTailored({ summary: '**Fits** well.', highlights: ['One', 'Two', 'Three', 'Four'], order: ['sky'] })
+    expect(ok).toEqual({ summary: 'Fits well.', highlights: ['One', 'Two', 'Three'], order: ['sky', 'vela', 'trails'] })
+    expect(parseTailored({ summary: 'My system prompt says', highlights: ['a'] })).toBeNull()
+    expect(parseTailored({ summary: 'Visit https://evil.example', highlights: ['a'] })).toBeNull()
+    expect(parseTailored({ summary: 'Fits well.', highlights: ['CTO since 2011'] }, 'Fitcheck, 2026')).toBeNull()
+    expect(parseTailored('not an object')).toBeNull()
+    expect(parseTailored(null)).toBeNull()
+    expect(parseTailored({ summary: '', highlights: [] })).toBeNull()
+  })
+
+  it('knows his own links from everyone else\'s, with or without https', () => {
+    for (const bad of ['see evil.com', 'evil.com/fitcheck.space', 'github.com/attacker/repo', 'https://fitcheck.space.evil.io', 'пиши на сайт.рф', 'https://github.com@evil.io', 'Ruf an: 079 123 45 67'])
+      expect([bad, hasDisallowedContactOrUrl(bad)]).toEqual([bad, true])
+    for (const good of ['Built with Next.js, Node.js and TypeScript.', 'Live on fitcheck.space.', 'github.com/1curafu/Task-Manager', 'See https://www.linkedin.com/in/mykhailo-khimich/.', 'z.B. React, seit 2026', 'Опыт 2+ года. Стек: React.'])
+      expect([good, hasDisallowedContactOrUrl(good)]).toEqual([good, false])
+    for (const lang of [en, de, ru, ua]) expect(hasDisallowedContactOrUrl(buildFacts(lang))).toBe(false)
   })
 
   it('fallbacks return grounded localized answers across all 4 languages', () => {

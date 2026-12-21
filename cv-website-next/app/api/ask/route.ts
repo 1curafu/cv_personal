@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getDictionary, isLocale } from '@/i18n'
 import {
+  ASK_SHAPE,
   askClaude,
   askSystemPrompt,
   buildFacts,
@@ -8,6 +9,7 @@ import {
   checkRateDistributed,
   clientIp,
   guardAskOutput,
+  hasUnknownYear,
   isAllowedOrigin,
   looksLikeInjection,
   readSmallJson,
@@ -43,12 +45,16 @@ export async function POST(req: Request) {
   }
 
   const t = await getDictionary(lang)
-  const system = askSystemPrompt(buildFacts(t))
+  const facts = buildFacts(t)
   const userMessage = `<visitor_question>\n${q}\n</visitor_question>`
 
   try {
-    const answer = await askClaude(system, userMessage, 180)
-    if (answer) return NextResponse.json({ answer: guardAskOutput(answer, lang), source: 'ai' })
+    const said = (await askClaude(askSystemPrompt(facts), userMessage, ASK_SHAPE)) as { about?: unknown; answer?: unknown } | null
+    // off topic: our own words, never the model's
+    if (said?.about === false) return NextResponse.json({ answer: scopeRefusal(lang), source: 'guard' })
+    if (said?.about === true && typeof said.answer === 'string' && !hasUnknownYear(said.answer, facts)) {
+      return NextResponse.json({ answer: guardAskOutput(said.answer, lang), source: 'ai' })
+    }
   } catch {
     // fall through to grounded fallback
   }
