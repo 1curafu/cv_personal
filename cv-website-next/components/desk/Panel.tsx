@@ -94,6 +94,19 @@ export default function Panel({
     }
   }, [open])
 
+  // the window changed size: the paper takes its place for the new layout at once
+  useEffect(() => {
+    if (!open) return
+    const size = () => {
+      const p = el.current
+      if (!p) return
+      gsap.killTweensOf(p)
+      gsap.set(p, { x: 0, y: small() && !full.current ? halfY() : 0, rotation: 0 })
+    }
+    addEventListener('resize', size)
+    return () => removeEventListener('resize', size)
+  }, [open])
+
   // focus stays inside
   useEffect(() => {
     if (!open) return

@@ -246,6 +246,10 @@ a.skip:focus-visible {
   translate: -50% 0;
   transition-delay: 0.3s;
 }
+/* the last button of the header sits at the edge of the window: its tooltip opens inwards */
+header nav > [data-tip]:last-child::after { left: auto; right: 0; translate: 0 -4px; }
+header nav > [data-tip]:last-child:hover::after,
+header nav > [data-tip]:last-child:focus-visible::after { translate: 0 0; }
 @media (hover: none) {
   [data-tip]::after { display: none; }
 }

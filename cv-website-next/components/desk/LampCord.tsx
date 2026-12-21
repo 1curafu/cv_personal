@@ -19,11 +19,13 @@ export default function LampCord({ labels }: { labels: { light: string; dark: st
   const knob = useRef<HTMLSpanElement>(null)
   const drag = useRef<{ y0: number; max: number } | null>(null)
   const skip = useRef(false)
+  /** The pull a click plays, and whether its switch is still to come. */
+  const pull = useRef<gsap.core.Timeline | null>(null)
+  const due = useRef(false)
 
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setMounted(true), [])
   const dark = !mounted || resolvedTheme !== 'light'
-  const next = dark ? 'light' : 'dark'
   const label = dark ? labels.light : labels.dark
 
   const knobXY = (): [number, number] => {
@@ -40,10 +42,20 @@ export default function LampCord({ labels }: { labels: { light: string; dark: st
     else gsap.to(el, { '--pull': '0px', duration: 1.2, ease: 'elastic.out(1,.28)' })
   }
 
+  /** A new pull takes over from the last one; a switch that was still to come happens now. */
+  const takeOver = () => {
+    pull.current?.kill()
+    pull.current = null
+    if (btn.current) gsap.killTweensOf(btn.current)
+    if (due.current) trigger()
+  }
+  useEffect(() => () => void pull.current?.kill(), [])
+
   const trigger = () => {
+    due.current = false
     const [x, y] = knobXY()
     snd.click()
-    flipTheme(next, setTheme, x, y)
+    flipTheme(setTheme, x, y)
   }
 
   return (
@@ -57,7 +69,7 @@ export default function LampCord({ labels }: { labels: { light: string; dark: st
         if (e.button !== 0) return
         drag.current = { y0: e.clientY, max: 0 }
         e.currentTarget.setPointerCapture(e.pointerId)
-        gsap.killTweensOf(e.currentTarget)
+        takeOver()
       }}
       onPointerMove={e => {
         const d = drag.current
@@ -91,8 +103,9 @@ export default function LampCord({ labels }: { labels: { light: string; dark: st
           trigger()
           return
         }
-        gsap.killTweensOf(el)
-        gsap
+        takeOver()
+        due.current = true
+        pull.current = gsap
           .timeline()
           .to(el, { '--pull': '34px', duration: 0.16, ease: 'power2.in' })
           .add(trigger)

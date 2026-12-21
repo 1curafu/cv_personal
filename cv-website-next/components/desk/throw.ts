@@ -1,5 +1,6 @@
 import gsap from 'gsap'
 import { Draggable } from 'gsap/Draggable'
+import { FRAME } from '@/lib/fixedStep'
 import { boundsOf, makeBody, shove, step, throwOf, type Body, type Sample } from '@/lib/physics'
 import { snd } from '@/lib/sound'
 import { H, ITEMS, W } from './layout'
@@ -13,6 +14,10 @@ export type Throw = {
   setTilt: (x: number, y: number, on: boolean) => void
   /** True right after a drag on this element, so the click that ends it does not open the thing. */
   justDragged: (el?: Element | null) => boolean
+  /** Can this element be picked up? (Everything else lets the desk pan under the finger.) */
+  owns: (el: Element) => boolean
+  /** Let go of whatever is held, without a throw (a second finger landed: it is a pinch). */
+  release: () => void
   /** Drop an element from physics (e.g. the old CV after scissors cut it). */
   remove: (el: HTMLElement) => void
   kill: () => void
@@ -101,20 +106,21 @@ export function createThrow({ onRest, onMove, reduced }: Opts): Throw {
   }
 
   const bodies = all.map(a => a.b)
-  const tick = () => {
+  const tick = (_time?: number, delta = FRAME) => {
     const now = performance.now()
+    const k = Math.min(3, delta / FRAME)
     let rested = false
     let movedAny = false
     for (const { b, el, d } of all) {
       if (b.held) continue
       if (tilt.on && !reduced()) {
-        b.vx += tilt.x
-        b.vy += tilt.y
+        b.vx += tilt.x * k
+        b.vy += tilt.y * k
         b.moving = true
       }
       if (!b.moving) continue
       movedAny = true
-      if (step(b, W, H, tilt.on) && !tilt.on) {
+      if (step(b, W, H, tilt.on, k) && !tilt.on) {
         d.update()
         rested = true
       }
@@ -154,6 +160,20 @@ export function createThrow({ onRest, onMove, reduced }: Opts): Throw {
     },
     justDragged: (el?: Element | null) =>
       performance.now() - dragEnd < 300 && (!el || !draggedEl || el === draggedEl),
+    owns: el => all.some(a => a.el === el),
+    release() {
+      for (const { b, el, d } of all) {
+        if (!b.held) continue
+        d.disable()
+        d.enable()
+        b.held = false
+        b.moving = false
+        b.x = Number(gsap.getProperty(el, 'x'))
+        b.y = Number(gsap.getProperty(el, 'y'))
+        el.classList.remove('held')
+      }
+      delete root.dataset.cur
+    },
     remove(el) {
       const i = all.findIndex(a => a.el === el)
       if (i < 0) return

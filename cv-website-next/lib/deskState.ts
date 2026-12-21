@@ -114,7 +114,9 @@ export function markPolaroidDone(slugs: string[]) {
 /** Save live desk state before navigating away or switching language so returning restores it seamlessly. */
 export function saveDeskSnapshot(snap: Omit<DeskSnapshot, 'at'>) {
   try {
-    sessionStorage.setItem(SNAP_KEY, JSON.stringify({ ...snap, at: Date.now() }))
+    // plain numbers only: GSAP hangs a circular `_gsap` cache on the live camera object
+    const { x, y, s } = snap.cam
+    sessionStorage.setItem(SNAP_KEY, JSON.stringify({ ...snap, cam: { x, y, s }, at: Date.now() }))
   } catch {}
 }
 

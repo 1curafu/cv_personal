@@ -7,14 +7,18 @@ import { SplitText } from 'gsap/SplitText'
 import { Draggable } from 'gsap/Draggable'
 import { useGSAP } from '@gsap/react'
 import Lenis from 'lenis'
-import { COMMITS as commitMeta } from './chapters'
+import { CHAPTERS, COMMITS as commitMeta } from './chapters'
 import { SLOTS } from './drawings'
 import { FROM_KEY } from '@/components/work/ProjectBack'
 import { FLIP_KEY } from '@/components/work/ProjectFlip'
+import { fixedStep } from '@/lib/fixedStep'
+import { amendEntry, pageHash, rememberRoute, setHash } from '@/lib/hash'
 import { clearKeepScroll, restoreScroll, takeScroll } from '@/lib/keepScroll'
 
 gsap.registerPlugin(ScrollTrigger, SplitText, Draggable, useGSAP)
 
+/** A chapter and how far into it the reader is (0 to 1). */
+type Place = { i: number; f: number }
 type Swing = { el: HTMLElement; a: number; v: number }
 
 const laneColor = (l: number) =>
@@ -150,6 +154,7 @@ export default function MagazineShell({ children }: { children: ReactNode }) {
     () => {
       const el = root.current
       if (!el) return
+      rememberRoute()
       try {
         sessionStorage.setItem(FROM_KEY, 'simple')
       } catch {}
@@ -165,13 +170,19 @@ export default function MagazineShell({ children }: { children: ReactNode }) {
       // hangers: a damped spring each, pushed by the pointer and the scroll speed (disabled under reduced motion)
       const swings: Swing[] = q('.hang').map(h => ({ el: h as HTMLElement, a: 0, v: 0 }))
       if (!reduce) {
-        const swingTick = () =>
+        const due = fixedStep()
+        const swingTick = () => {
+          const steps = due(performance.now())
+          if (!steps) return
           swings.forEach(s => {
-            s.v += -s.a * 0.03
-            s.v *= 0.9
-            s.a = Math.max(-0.07, Math.min(0.07, s.a + s.v))
+            for (let i = 0; i < steps; i++) {
+              s.v += -s.a * 0.03
+              s.v *= 0.9
+              s.a = Math.max(-0.07, Math.min(0.07, s.a + s.v))
+            }
             s.el.style.transform = `rotate(${s.a}rad)`
           })
+        }
         gsap.ticker.add(swingTick)
         cleanups.push(() => gsap.ticker.remove(swingTick))
         let lx = 0
@@ -202,6 +213,82 @@ export default function MagazineShell({ children }: { children: ReactNode }) {
       }
       railEl?.addEventListener('click', onHangClick)
       cleanups.push(() => railEl?.removeEventListener('click', onHangClick))
+
+      /** Where a chapter starts. A pinned one sits in a pin spacer: measure that, not the moving element. */
+      const topOf = (n: HTMLElement) => {
+        const spacer = n.parentElement?.classList.contains('pin-spacer') ? n.parentElement : n
+        return Math.max(0, Math.round(spacer.getBoundingClientRect().top + scrollY))
+      }
+      const cut = (y: number) => {
+        if (lenis) {
+          lenis.resize()
+          lenis.scrollTo(y, { immediate: true, force: true })
+        } else scrollTo({ top: y, behavior: 'instant' })
+        ScrollTrigger.update()
+      }
+
+      // The reader's place: a chapter and how far into it, because pixels mean something else
+      // after a resize. It survives a turned phone, a resized window and Back from a project.
+      const marks = ['cover', ...CHAPTERS].map(id => document.getElementById(id)).filter((n): n is HTMLElement => !!n)
+      const tops = () => [...marks.map(topOf), document.documentElement.scrollHeight - innerHeight]
+      const placeNow = (): Place => {
+        const t = tops()
+        let i = 0
+        while (i < marks.length - 1 && t[i + 1] <= scrollY + 1) i++
+        return { i, f: Math.max(0, Math.min(1, (scrollY - t[i]) / Math.max(1, t[i + 1] - t[i]))) }
+      }
+      let place: Place = { i: 0, f: 0 }
+      let width = innerWidth
+      let kept: Place | null = null
+      let keptT: ReturnType<typeof setTimeout> | undefined
+      let placeT: ReturnType<typeof setTimeout> | undefined
+      const goKept = () => {
+        if (!kept) return
+        const t = tops()
+        cut(Math.round(t[kept.i] + kept.f * (t[kept.i + 1] - t[kept.i])))
+      }
+      /** Stay at `p` while the layout settles (pins, fonts and the refresh all move things). */
+      const hold = (p: Place) => {
+        kept = p
+        goKept()
+        clearTimeout(keptT)
+        keptT = setTimeout(() => {
+          goKept()
+          kept = null
+          place = placeNow()
+        }, 700)
+      }
+      const onPlace = () => {
+        if (kept || placeT || innerWidth !== width) return
+        placeT = setTimeout(() => {
+          placeT = undefined
+          if (!kept && innerWidth === width) place = placeNow()
+        }, 120)
+      }
+      const onWidth = () => {
+        if (innerWidth === width) return
+        width = innerWidth
+        hold(kept ?? place)
+      }
+      // leaving through a link: the place goes into this history entry, for the way back
+      const onLeave = (e: MouseEvent) => {
+        const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href^="/"]') : null
+        if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return
+        amendEntry({ magPlace: placeNow() })
+      }
+      addEventListener('scroll', onPlace, { passive: true })
+      addEventListener('resize', onWidth)
+      ScrollTrigger.addEventListener('refresh', goKept)
+      document.addEventListener('click', onLeave, true)
+      cleanups.push(() => {
+        clearTimeout(keptT)
+        clearTimeout(placeT)
+        removeEventListener('scroll', onPlace)
+        removeEventListener('resize', onWidth)
+        ScrollTrigger.removeEventListener('refresh', goKept)
+        document.removeEventListener('click', onLeave, true)
+      })
+      const left = (history.state as { magPlace?: Place } | null)?.magPlace
 
       const redraw = () => drawGraph(el, graphP)
       drawGraph(el, graphP)
@@ -340,9 +427,7 @@ export default function MagazineShell({ children }: { children: ReactNode }) {
            */
           const glideTo = (target: HTMLElement) => {
             if (!lenis) return
-            // a pinned chapter sits in a pin spacer: measure that, not the moving element
-            const spacer = target.parentElement?.classList.contains('pin-spacer') ? target.parentElement : target
-            const y = Math.max(0, Math.round(spacer.getBoundingClientRect().top + scrollY))
+            const y = topOf(target)
             const d = y - scrollY
             const near = innerHeight * 1.1
             const glide = () => lenis?.scrollTo(y, { duration: 1.4, easing: t => 1 - Math.pow(1 - t, 4), force: true })
@@ -370,7 +455,7 @@ export default function MagazineShell({ children }: { children: ReactNode }) {
             if (!target) return
             e.preventDefault()
             glideTo(target)
-            history.replaceState(null, '', a.getAttribute('href'))
+            setHash(a.getAttribute('href') ?? '')
           }
           const onToc = (e: Event) => ((e as CustomEvent<boolean>).detail ? lenis?.stop() : lenis?.start())
           document.addEventListener('click', onClick)
@@ -508,7 +593,23 @@ export default function MagazineShell({ children }: { children: ReactNode }) {
       })
 
       // header colour: created AFTER pinned sections so trigger positions account for pin spacers (boring.html lines 884–885)
-      ScrollTrigger.create({ trigger: '#cover', start: 'top top', end: () => `+=${innerHeight * 0.6}`, toggleClass: { targets: el, className: 'hdr-light' } })
+      // The dark cover needs light type from the very first pixel until it has gone: on a desktop it
+      // turns like a page (most of the way through its pin), elsewhere it scrolls out under the header.
+      const coverEl = one('#cover')
+      const turns = matchMedia('(min-width: 861px) and (prefers-reduced-motion: no-preference)')
+      const onCover = () => {
+        if (!coverEl) return
+        const end = turns.matches ? innerHeight * 1.1 * 0.8 : coverEl.offsetHeight - 48
+        el.classList.toggle('hdr-light', scrollY < end)
+      }
+      onCover()
+      addEventListener('scroll', onCover, { passive: true })
+      ScrollTrigger.addEventListener('refresh', onCover)
+      cleanups.push(() => {
+        removeEventListener('scroll', onCover)
+        ScrollTrigger.removeEventListener('refresh', onCover)
+        el.classList.remove('hdr-light')
+      })
       ScrollTrigger.create({ trigger: '#back', start: 'top 70px', end: 'bottom top', toggleClass: { targets: el, className: 'hdr-dark' } })
 
       // with reduced motion the commits are shown whole (no blinking caret) and the graph is drawn at once
@@ -520,14 +621,11 @@ export default function MagazineShell({ children }: { children: ReactNode }) {
       }
 
       const jumpToHash = () => {
-        if (!location.hash || location.hash.length < 2) return
-        const target = el.querySelector<HTMLElement>(location.hash)
+        const hash = pageHash(location.hash)
+        const target = hash && document.getElementById(hash.slice(1))
         if (!target) return
-        const spacer = target.parentElement?.classList.contains('pin-spacer') ? target.parentElement : target
-        const y = Math.max(0, Math.round(spacer.getBoundingClientRect().top + scrollY))
-        if (lenis) lenis.scrollTo(y, { immediate: true, force: true })
-        else scrollTo({ top: y, behavior: 'instant' })
-        ScrollTrigger.update()
+        if (hash !== location.hash) setHash(hash)
+        cut(topOf(target))
       }
 
       const onLoad = () => {
@@ -537,12 +635,10 @@ export default function MagazineShell({ children }: { children: ReactNode }) {
         // a language switch keeps the reader's place; otherwise honor direct #ch2..#back hashes after pins settle
         const y = takeScroll()
         if (y != null) {
-          if (lenis) {
-            lenis.scrollTo(y, { immediate: true, force: true })
-            ScrollTrigger.update()
-          } else {
-            restoreScroll(y)
-          }
+          if (lenis) cut(y)
+          else restoreScroll(y)
+        } else if (left) {
+          hold(left)
         } else if (location.hash) {
           jumpToHash()
           requestAnimationFrame(jumpToHash)

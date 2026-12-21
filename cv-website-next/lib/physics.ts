@@ -70,12 +70,17 @@ export const rectOfBody = (b: Body) => ({ x: b.L + b.x, y: b.T + b.y, w: b.w, h:
 
 /**
  * One frame for one body: move, bounce off the edges (losing half the speed), slow down.
+ * `k` is the length of the frame in 60 Hz frames (0.5 on a 120 Hz display): the slide is
+ * summed exactly, so a throw lands in the same place on every screen.
  * Returns true if it came to rest this frame.
  */
-export function step(b: Body, W: number, H: number, tilting = false): boolean {
+export function step(b: Body, W: number, H: number, tilting = false, k = 1): boolean {
   if (b.held || !b.moving) return false
-  let x = b.x + b.vx
-  let y = b.y + b.vy
+  const f = FRICTION ** k
+  const g = (1 - f) / (1 - FRICTION)
+  const sf = SPIN_FRICTION ** k
+  let x = b.x + b.vx * g
+  let y = b.y + b.vy * g
   const lim = boundsOf(b, W, H)
   if (x < lim.minX) {
     x = lim.minX
@@ -93,10 +98,10 @@ export function step(b: Body, W: number, H: number, tilting = false): boolean {
   }
   b.x = x
   b.y = y
-  b.rot += b.va
-  b.vx *= FRICTION
-  b.vy *= FRICTION
-  b.va *= SPIN_FRICTION
+  b.rot += (b.va * (1 - sf)) / (1 - SPIN_FRICTION)
+  b.vx *= f
+  b.vy *= f
+  b.va *= sf
   if (!tilting && Math.hypot(b.vx, b.vy) < REST && Math.abs(b.va) < 0.01) {
     b.moving = false
     b.vx = b.vy = b.va = 0

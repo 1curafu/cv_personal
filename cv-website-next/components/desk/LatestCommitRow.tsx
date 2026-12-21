@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
-type Commit = { hash: string; msg: string; date: string; url: string }
+type Commit = { hash: string; msg: string; date?: string; url: string }
 
 /**
  * Latest commit row inside Panel 05 (Story), matching the prototype's `spec` row
@@ -24,6 +24,7 @@ export default function LatestCommitRow({ label, lang }: { label: string; lang: 
     }
   }, [])
 
+  // GitHub out of reach: no row is better than a wrong one
   if (!commit) return null
   const when = commit.date
     ? new Date(commit.date).toLocaleDateString(lang === 'ua' ? 'uk' : lang, { day: 'numeric', month: 'short', year: 'numeric' })

@@ -38,6 +38,10 @@ type Ctx = {
   setEra: (n: number, quiet?: boolean) => void
   setLive: (live: boolean) => void
   onWarmCloth?: () => void
+  /** A refresh is about to rewind the story under the live desk: remember the camera. */
+  onHold: () => void
+  /** The live desk is back after a refresh rewound the story: put the camera where it was. */
+  onResettle: () => void
 }
 
 export type Story = {
@@ -92,6 +96,8 @@ export function buildStory(c: Ctx): Story {
       warmed = true
       c.onWarmCloth?.()
     }
+    // a refresh rewinds the timeline to measure it: the desk sleeps through that
+    if (held) return
     // the desk wakes once the animation (not just the scroll) has landed
     const now = p > 0.995
     if (now !== live) {
@@ -100,6 +106,8 @@ export function buildStory(c: Ctx): Story {
     }
   }
   let live = false
+  /** True while a refresh (resize, turned phone) rewinds the story under the live desk. */
+  let held = false
 
   // keep hidden desk items out of keyboard tab order until the desk wakes
   const worldEl = $<HTMLElement>('.world')
@@ -125,7 +133,7 @@ export function buildStory(c: Ctx): Story {
   const lines = $$('.ttl .ln > span')
   document.fonts?.ready.then(() => {
     if (scrolled) return
-    gsap.from(lines, { yPercent: 115, duration: 1.3, stagger: 0.12, ease: 'expo.out', delay: 0.05 })
+    gsap.from(lines, { yPercent: 130, duration: 1.3, stagger: 0.12, ease: 'expo.out', delay: 0.05 })
     gsap.from($$('.ttl .k, .ttl .sub'), { opacity: 0, y: 14, duration: 1, stagger: 0.5, ease: 'power3.out', delay: 0.4 })
   })
   const cue = gsap.fromTo($('.ttl .cue'), { scaleY: 0, transformOrigin: '50% 0%' }, { scaleY: 1, duration: 1.4, ease: 'power2.inOut', repeat: -1, repeatDelay: 0.4, yoyo: true, delay: 1.2 })
@@ -196,6 +204,46 @@ export function buildStory(c: Ctx): Story {
     invalidateOnRefresh: true,
   })
 
+  // the window changed while the desk was awake: go straight back to where the visitor was,
+  // or the story would stay rewound and the desk dead
+  const onRefreshInit = () => {
+    if (!live || held) return
+    held = true
+    c.onHold()
+  }
+  // Hold from the resize itself: a taller window clamps the scroll before the refresh comes.
+  // A phone's address bar sliding away does not count: the stage is 100svh and stays as it was.
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches
+  const boxNow = () => [innerWidth, fine ? innerHeight : 0]
+  let box = boxNow()
+  let settle: ReturnType<typeof setTimeout> | undefined
+  const onResize = () => {
+    const now = boxNow()
+    if (now[0] === box[0] && now[1] === box[1]) return
+    box = now
+    if (!live) return
+    onRefreshInit()
+    // ScrollTrigger refreshes 200 ms after the last resize, but skips some on phones
+    clearTimeout(settle)
+    settle = setTimeout(() => {
+      if (held) ScrollTrigger.refresh()
+    }, 450)
+  }
+  const onRefresh = () => {
+    if (!held) return
+    clearTimeout(settle)
+    scrollTo({ top: st.end, behavior: 'instant' })
+    st.getTween()?.kill()
+    tl.progress(1)
+    held = false
+    at(1)
+    c.setEra(4, true)
+    c.onResettle()
+  }
+  addEventListener('resize', onResize)
+  ScrollTrigger.addEventListener('refreshInit', onRefreshInit)
+  ScrollTrigger.addEventListener('refresh', onRefresh)
+
   return {
     /** Redraw after the page re-rendered (a language switch resets the classes). */
     update: () => {
@@ -217,6 +265,10 @@ export function buildStory(c: Ctx): Story {
       }),
     kill: () => {
       shots.forEach(img => img.removeEventListener('load', onShotLoad))
+      clearTimeout(settle)
+      removeEventListener('resize', onResize)
+      ScrollTrigger.removeEventListener('refreshInit', onRefreshInit)
+      ScrollTrigger.removeEventListener('refresh', onRefresh)
       cue.kill()
       st.kill()
       tl.kill()

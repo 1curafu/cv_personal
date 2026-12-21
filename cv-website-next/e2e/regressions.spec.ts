@@ -1,0 +1,182 @@
+import { expect, test, type Page } from '@playwright/test'
+
+/** Bugs found in the audit of 21 Dec 2026: each of these once broke the desk or the magazine. */
+
+const desk = async (page: Page, path = '/en#desk') => {
+  await page.goto(path)
+  await expect(page.locator('.desk')).toHaveClass(/live/, { timeout: 15_000 })
+  await page.waitForTimeout(900)
+}
+const nav = (page: Page, key: string) => page.locator(`.tapenav [data-go="${key}"]`).evaluate(el => (el as HTMLElement).click())
+const cam = (page: Page) => page.locator('.desk .world').evaluate(el => (el as HTMLElement).style.transform)
+
+test('the desk stays awake when the window is resized or the phone is turned', async ({ page }) => {
+  await desk(page)
+  for (const [width, height] of [[1100, 760], [1100, 860], [390, 844], [844, 390], [1440, 900]]) {
+    await page.setViewportSize({ width, height })
+    await page.waitForTimeout(900)
+    await expect(page.locator('.desk')).toHaveClass(/live/)
+  }
+  // the whole desk is in view again, framed for the real window
+  expect(await cam(page)).toContain('scale(0.486486)')
+})
+
+test('the CV opens over another panel, and not after the visitor has moved on', async ({ page }) => {
+  await desk(page)
+  await nav(page, 'cv')
+  await page.waitForTimeout(500)
+  await nav(page, 'overview')
+  await page.waitForTimeout(3200)
+  await expect(page.locator('.desk')).not.toHaveClass(/p-open/)
+
+  await page.reload()
+  await page.goto('/de#desk')
+  await expect(page.locator('.desk')).toHaveClass(/live/, { timeout: 15_000 })
+  await nav(page, 'ask')
+  await expect(page.locator('#desk-pno')).toContainText('08')
+  await nav(page, 'cv')
+  await expect(page.locator('#desk-pno')).toContainText('09', { timeout: 6_000 })
+})
+
+test('a language switch keeps the open panel and the printed CV', async ({ page }) => {
+  await desk(page)
+  await nav(page, 'cv')
+  await expect(page.locator('#desk-pno')).toContainText('09', { timeout: 6_000 })
+  await page.locator('.lm-btn[aria-haspopup]').evaluate(el => (el as HTMLElement).click())
+  await page.locator('.lm-card button[lang="ru"]').evaluate(el => (el as HTMLElement).click())
+  await page.waitForURL('**/ru')
+  await expect(page.locator('.desk')).toHaveClass(/p-open/, { timeout: 6_000 })
+  await expect(page.locator('#desk-pno')).toContainText('09')
+})
+
+test('Back works after opening the desk directly, and the address stays clean', async ({ page }) => {
+  await desk(page)
+  await page.locator('#it-vela').click()
+  await page.waitForURL('**/work/vela')
+  await page.waitForTimeout(1200)
+  await page.goBack()
+  await expect(page.locator('.desk')).toHaveClass(/live/, { timeout: 10_000 })
+  await page.waitForTimeout(900)
+  await page.locator('#it-vela').click()
+  await page.waitForURL('**/work/vela')
+  await page.waitForTimeout(1200)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.desk')).toHaveClass(/live/, { timeout: 10_000 })
+  expect(new URL(page.url()).hash).toBe('')
+})
+
+test('quick pulls of the lamp cord all count', async ({ page }) => {
+  await desk(page)
+  const box = (await page.locator('.cord .ck').boundingBox())!
+  for (let i = 0; i < 2; i++) {
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+    await page.waitForTimeout(350)
+  }
+  await page.waitForTimeout(1500)
+  await expect(page.locator('.desk')).toHaveClass(/night/)
+  // the keyboard is even faster: three presses end on light
+  await page.locator('.cord').focus()
+  for (let i = 0; i < 3; i++) {
+    await page.keyboard.press('Enter')
+    await page.waitForTimeout(250)
+  }
+  await page.waitForTimeout(1500)
+  await expect(page.locator('.desk')).not.toHaveClass(/night/)
+})
+
+test('dragging the page in the middle moves the desk, a click still opens it', async ({ page }) => {
+  await desk(page)
+  const before = await cam(page)
+  await page.mouse.move(720, 440)
+  await page.mouse.down()
+  await page.mouse.move(640, 400, { steps: 6 })
+  await page.mouse.up()
+  await page.waitForTimeout(1200)
+  expect(await cam(page)).not.toBe(before)
+  await expect(page.locator('.desk')).not.toHaveClass(/p-open/)
+  await page.mouse.click(620, 400)
+  await expect(page.locator('#desk-pno')).toContainText('00')
+})
+
+test('the magazine keeps the chapter through a resize, and the exact place on Back', async ({ page }) => {
+  const top = (id: string) =>
+    page.evaluate(id => {
+      const n = document.getElementById(id)!
+      const s = n.parentElement!.classList.contains('pin-spacer') ? n.parentElement! : n
+      return Math.abs(Math.round(s.getBoundingClientRect().top))
+    }, id)
+  await page.goto('/en/simple#ch4')
+  await expect.poll(() => top('ch4'), { timeout: 8_000 }).toBeLessThan(4)
+  await page.waitForTimeout(1000)
+  for (const [width, height] of [[1100, 760], [390, 844], [1440, 900]]) {
+    await page.setViewportSize({ width, height })
+    await page.waitForTimeout(1200)
+    expect(await top('ch4')).toBeLessThan(12)
+  }
+
+  await page.goto('/en/simple#ch2')
+  await page.waitForTimeout(2500)
+  for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 400)
+  await page.waitForTimeout(1500)
+  const y = await page.evaluate(() => scrollY)
+  await page.locator('a.hang[href*="trails"]').click({ force: true })
+  await page.waitForURL('**/work/trails')
+  await page.waitForTimeout(800)
+  await page.goBack()
+  await expect.poll(() => page.evaluate(() => scrollY), { timeout: 8_000 }).toBeGreaterThan(y - 12)
+  await page.waitForTimeout(1200)
+  expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThan(12)
+})
+
+test('the magazine header is light on the dark cover and dark on the paper after it', async ({ page }) => {
+  await page.goto('/en/simple')
+  await page.waitForTimeout(1500)
+  await expect(page.locator('.mag')).toHaveClass(/hdr-light/)
+  for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 200)
+  await expect(page.locator('.mag')).not.toHaveClass(/hdr-light/, { timeout: 4_000 })
+})
+
+test('Back returns to the live desk on a slow device too', async ({ page }) => {
+  await desk(page)
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 })
+  await page.locator('#it-vela').click()
+  await page.waitForURL('**/work/vela')
+  await page.waitForTimeout(1200)
+  await page.goBack()
+  await expect(page.locator('.desk')).toHaveClass(/live/, { timeout: 10_000 })
+})
+
+test('the CV clears the desk before it prints, so the printer can be seen', async ({ page }) => {
+  await desk(page)
+  await nav(page, 'ask')
+  await expect(page.locator('.desk')).toHaveClass(/p-open/)
+  await nav(page, 'cv')
+  await expect(page.locator('.desk')).not.toHaveClass(/p-open/, { timeout: 1_000 })
+  await expect(page.locator('#it-printer .printer')).toHaveClass(/busy/)
+  await expect(page.locator('#desk-pno')).toContainText('09', { timeout: 6_000 })
+  await expect(page.locator('.desk')).toHaveClass(/p-open/)
+})
+
+test('without a known commit the desk leaves the row out', async ({ page }) => {
+  await page.route('**/api/commit', r => r.fulfill({ json: { msg: null } }))
+  await desk(page)
+  await expect(page.locator('#lcm')).toBeHidden()
+})
+
+test('the phone cover shows both teasers, clear of the photo and of each other', async ({ page }) => {
+  for (const [width, height] of [[320, 568], [390, 760], [430, 800]]) {
+    await page.setViewportSize({ width, height })
+    for (const lang of ['en', 'de', 'ru', 'ua']) {
+      await page.goto(`/${lang}/simple`)
+      await page.waitForTimeout(2600)
+      const gaps = await page.evaluate(() => {
+        const r = (s: string) => document.querySelector(s)!.getBoundingClientRect()
+        const [img, l, rt, mid] = ['#coverPage img', '[data-cl="l"]', '[data-cl="r"]', '[data-cl="b"]'].map(r)
+        const [first, last] = ['#mast span:first-child', '#mast span:last-child'].map(r)
+        return [l.top - img.bottom, rt.top - img.bottom, rt.left - l.right, mid.top - Math.max(l.bottom, rt.bottom), innerHeight - mid.bottom, l.left, innerWidth - rt.right, first.left, innerWidth - last.right]
+      })
+      for (const g of gaps) expect(g, `${lang} ${width}px: ${gaps.map(Math.round)}`).toBeGreaterThan(4)
+    }
+  }
+})

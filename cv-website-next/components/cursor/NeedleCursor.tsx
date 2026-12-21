@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
+import { fixedStep } from '@/lib/fixedStep'
 
 export type CursorLabels = { open: string; visit: string; drag: string }
 
@@ -56,7 +57,30 @@ export default function NeedleCursor({ labels }: { labels: CursorLabels }) {
     }
     size()
 
+    /** Pulls the thread's segments back to their length; the first point hangs on the needle. */
+    const relax = (r: { x: number; y: number }[]) => {
+      for (let it = 0; it < 4; it++)
+        for (let i = 1; i < NPT; i++) {
+          const a = r[i - 1]
+          const b = r[i]
+          const dx = b.x - a.x
+          const dy = b.y - a.y
+          const d = Math.hypot(dx, dy) || 1
+          const f = (d - SEG) / d
+          if (i === 1) {
+            b.x -= dx * f
+            b.y -= dy * f
+          } else {
+            a.x += dx * f * 0.5
+            a.y += dy * f * 0.5
+            b.x -= dx * f * 0.5
+            b.y -= dy * f * 0.5
+          }
+        }
+    }
+    const due = fixedStep()
     const tick = () => {
+      const steps = due(performance.now())
       if (!seen) return
       if (document.body.classList.contains('scissors')) {
         if (box) {
@@ -75,35 +99,21 @@ export default function NeedleCursor({ labels }: { labels: CursorLabels }) {
       r0.x = r0.px = ax
       r0.y = r0.py = ay
       let kin = 0
-      for (let i = 1; i < NPT; i++) {
-        const p = rope[i]
-        const vx = (p.x - p.px) * 0.9
-        const vy = (p.y - p.py) * 0.9 + 0.32
-        p.px = p.x
-        p.py = p.y
-        p.x += vx
-        p.y += vy
-        kin += Math.abs(vx) + Math.abs(vy - 0.32)
-      }
-      for (let it = 0; it < 4; it++)
+      for (let n = 0; n < steps; n++) {
+        kin = 0
         for (let i = 1; i < NPT; i++) {
-          const a = rope[i - 1]
-          const b = rope[i]
-          const dx = b.x - a.x
-          const dy = b.y - a.y
-          const d = Math.hypot(dx, dy) || 1
-          const f = (d - SEG) / d
-          if (i === 1) {
-            b.x -= dx * f
-            b.y -= dy * f
-          } else {
-            a.x += dx * f * 0.5
-            a.y += dy * f * 0.5
-            b.x -= dx * f * 0.5
-            b.y -= dy * f * 0.5
-          }
+          const p = rope[i]
+          const vx = (p.x - p.px) * 0.9
+          const vy = (p.y - p.py) * 0.9 + 0.32
+          p.px = p.x
+          p.py = p.y
+          p.x += vx
+          p.y += vy
+          kin += Math.abs(vx) + Math.abs(vy - 0.32)
         }
-      if (!moved && kin < 0.25) awake--
+        relax(rope)
+      }
+      if (steps && !moved && kin < 0.25) awake--
       if (box) tg.clearRect(box[0], box[1], box[2] - box[0], box[3] - box[1])
       let x0 = 1e9
       let y0 = 1e9

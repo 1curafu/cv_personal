@@ -20,7 +20,7 @@ export default function ThemeToggle({ labels }: { labels: { on: string; off: str
       onClick={e => {
         const r = e.currentTarget.getBoundingClientRect()
         snd.click()
-        flipTheme(dark ? 'light' : 'dark', setTheme, r.left + r.width / 2, r.top + r.height / 2)
+        flipTheme(setTheme, r.left + r.width / 2, r.top + r.height / 2)
       }}
     >
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">

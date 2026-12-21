@@ -24,6 +24,8 @@ import {
   takeDeskSnapshot,
   takeReverseFlip,
 } from '@/lib/deskState'
+import { FRAME } from '@/lib/fixedStep'
+import { pageHash, rememberRoute, setHash } from '@/lib/hash'
 import { clearKeepScroll, takeScroll } from '@/lib/keepScroll'
 import { snd } from '@/lib/sound'
 import { createThrow, type Throw } from './throw'
@@ -144,6 +146,10 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
   const leaveT = useRef<ReturnType<typeof setTimeout>>(undefined)
   const commitTyped = useRef(false)
   const y2kBuf = useRef('')
+  /** Counts what the visitor asked for, so a slow answer (the printer) knows it is late. */
+  const asked = useRef(0)
+  /** The last press turned into a pan of the desk: its click opens nothing. */
+  const panned = useRef(false)
   const [tourStep, setTourStep] = useState<{ i: number; text: string } | null>(null)
   const [clothHost, setClothHost] = useState<HTMLElement | null>(null)
   const eraN = useRef(-1)
@@ -467,7 +473,8 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
     const lb = labelsRef.current
     const mob = small()
     const list = [
-      { d: 'M1392 452 C 1470 488, 1620 490, 1702 446 M1676 432 l27 14 -25 16 M1418 434 l-27 17 28 12', t: mob ? lb.guide.phone[0] : lb.hints[0], t2: mob ? lb.guide.phone[1] : '', x: mob ? 1360 : 1430, y: 418 },
+      // two lines on a phone: start higher, so the arrow does not strike through the second
+      { d: 'M1392 452 C 1470 488, 1620 490, 1702 446 M1676 432 l27 14 -25 16 M1418 434 l-27 17 28 12', t: mob ? lb.guide.phone[0] : lb.hints[0], t2: mob ? lb.guide.phone[1] : '', x: mob ? 1360 : 1430, y: mob ? 366 : 418 },
       { d: 'M2700 1380 C 2690 1420, 2650 1440, 2598 1452 M2622 1432 l-26 20 30 6', t: lb.hints[1], t2: lb.hints[2], x: 2640, y: 1316 },
       { d: 'M1918 1918 C 1898 1940, 1872 1946, 1850 1940 M1872 1924 l-23 15 24 10', t: lb.hints[3], t2: '', x: 1926, y: 1908 },
     ]
@@ -568,7 +575,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       if (!live.current) return
       saveDeskSnapshot({
         live: true,
-        cam: override?.cam ?? { ...cam.current },
+        cam: override?.cam ?? cam.current,
         open: override && 'open' in override ? (override.open ?? null) : openRef.current,
         printed: printed.current,
         cutOldCv: !document.getElementById('it-oldcv'),
@@ -582,6 +589,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
   const go = useCallback(
     (key: OpenKey | 'overview' | 'replay') => {
       clearTimeout(leaveT.current)
+      const mine = ++asked.current
       eraseHints()
       visited.current.add(/^p\d$/.test(key) ? 'work' : key)
       if (key === 'scissors') {
@@ -597,7 +605,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
         clearDeskSnapshot()
         setOpen(null)
         toggleScissors(false)
-        if (location.hash === '#desk') history.replaceState(null, '', location.pathname + location.search)
+        if (pageHash(location.hash) === '#desk') setHash('')
         scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' })
         return
       }
@@ -653,11 +661,14 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
         const r0 = rectOf(['printer'])
         r0.h += 340
         const c0 = camFor(r0, false, 1.3)
+        // an open panel would cover the printer: it steps aside, the CV panel comes when the sheet is out
+        setOpen(null)
         setNav('cv')
         setPlace(labels.nav.cv)
         flyTo(c0)
         void printCV().then(() => {
-          if (!live.current || openRef.current) return
+          // unless the visitor went elsewhere meanwhile
+          if (!live.current || asked.current !== mine) return
           setOpen('cv')
           setShown('cv')
         })
@@ -700,6 +711,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       return
     }
     tourOn.current = true
+    asked.current++
     if (tourCap.current) gsap.killTweensOf(tourCap.current)
     eraseHints()
     setOpen(null)
@@ -788,9 +800,13 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
           fetch('/api/commit')
             .then(r => (r.ok ? r.json() : null))
             .then((c: { hash?: string; msg?: string; date?: string } | null) => {
-              if (!c?.msg) return
               const meta = document.getElementById('lcm-meta')
               const el = document.getElementById('lcm')
+              if (!c?.msg) {
+                // GitHub is out of reach: no row is better than a wrong one
+                el?.closest('li')?.setAttribute('hidden', '')
+                return
+              }
               if (meta) {
                 const d = c.date ? new Date(c.date).toLocaleDateString(lang === 'ua' ? 'uk' : lang, { day: 'numeric', month: 'short', year: 'numeric' }) : ''
                 meta.textContent = [c.hash, d].filter(Boolean).join(' · ')
@@ -816,7 +832,9 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
             .catch(() => {})
         }
       } else {
-        clearDeskSnapshot()
+        // On a slow device this desk is still running when the next page resets the scroll. That is
+        // not a rewind: the snapshot just saved is what Back needs.
+        if (location.pathname === `/${lang}`) clearDeskSnapshot()
         clearTimeout(leaveT.current)
         setOpen(null)
         toggleScissors(false)
@@ -856,23 +874,16 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
 
   // ---------- size, first frame
   useEffect(() => {
-    let pinLive = false
-    const onStRefresh = () => {
-      if (!pinLive || !story.current) return
-      pinLive = false
-      const endY = story.current.endY()
-      scrollTo({ top: endY, behavior: 'instant' })
-      ScrollTrigger.update()
-    }
-    const size = () => {
+    rememberRoute()
+    /** The camera to come back to after a refresh. */
+    let keep: Cam | null = null
+    let keepDesk = false
+    /** Reads the window and lays the grown page out for it. */
+    const measure = () => {
       const el = stage.current
       if (!el) return
       const w = innerWidth
       const h = el.clientHeight || innerHeight
-      const first = !sized.current
-      sized.current = true
-      const wasDesk = Math.abs(cam.current.s - camDesk().s) < 1e-3
-      const wasLive = live.current
       view.current = { w, h }
       // the grown page: one viewport plus the browser bar, scaled to SW desk pixels
       const k = SW / w
@@ -880,12 +891,32 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       sheetBox.current = { x: 1800 - SW / 2, y: 1150 - sh / 2, w: SW, h: sh }
       const s = sheetEl.current
       if (s) Object.assign(s.style, { width: `${w}px`, height: `${h + CH}px`, left: `${sheetBox.current.x}px`, top: `${sheetBox.current.y}px`, transform: `scale(${k})` })
+    }
+    /** The live camera after the window changed: the open panel's object, the whole desk, or as it was. */
+    const reframe = (whole: boolean) => {
+      const key = openRef.current
+      Object.assign(cam.current, key ? camFor(rectOf(GROUPS[key])) : whole ? camDesk() : clampCam(cam.current))
+    }
+    const isWhole = () => Math.abs(cam.current.s - camDesk().s) < 1e-3
+    let resized = false
+    const size = () => {
+      const first = !sized.current
+      sized.current = true
+      const whole = !first && (resized ? keepDesk : isWhole())
+      measure()
       refreshMini()
       if (first) return
-      if (wasLive && story.current) pinLive = true
-      if (live.current) Object.assign(cam.current, wasDesk ? camDesk() : clampCam(cam.current))
+      resized = true
+      keepDesk = whole
+      if (live.current) {
+        // a flight under way was aimed at the old window
+        stop()
+        reframe(whole)
+      }
       apply()
+      keep = plain(cam.current)
     }
+    const plain = ({ x, y, s }: Cam): Cam => ({ x, y, s })
     size()
     // Ensure work-page back links know the visitor is on the atelier desk (not stale /simple)
     try {
@@ -914,6 +945,17 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
         setEra,
         setLive,
         onWarmCloth: warmCloth,
+        onHold: () => {
+          keep = plain(cam.current)
+        },
+        onResettle: () => {
+          if (keep) Object.assign(cam.current, keep)
+          // the pin held the stage at its old height until now: frame again with the real one
+          if (resized) reframe(keepDesk)
+          resized = false
+          refreshMini()
+          apply()
+        },
         small,
         camEvo: (f: number) => {
           const { w, h } = view.current
@@ -927,7 +969,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       const y = takeScroll()
       const snap = takeDeskSnapshot()
       const rflip = takeReverseFlip()
-      const wantDesk = location.hash === '#desk' || !!snap || !!rflip
+      const wantDesk = pageHash(location.hash) === '#desk' || !!snap || !!rflip
 
       let restoredOnce = false
       const restoreCam = () => {
@@ -979,11 +1021,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
           scrollTo({ top: endY, behavior: 'instant' })
           restoreLiveDetails()
         }
-        if (location.hash === '#desk') {
-          try {
-            history.replaceState(null, '', location.pathname + location.search)
-          } catch {}
-        }
+        if (pageHash(location.hash) === '#desk') setHash('')
       }
 
       // Play reverse FLIP when returning from `/[lang]/work/[slug]` back to the desk (mockup 2093–2101)
@@ -1040,19 +1078,18 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
     }
     requestAnimationFrame(() => clearKeepScroll())
     const onHash = () => {
-      if (location.hash !== '#desk') return
+      if (pageHash(location.hash) !== '#desk') return
       const endY = story.current ? story.current.endY() : (stage.current?.clientHeight || innerHeight) * 11
       if (story.current) story.current.jump(endY)
       else scrollTo({ top: endY, behavior: 'instant' })
-      try {
-        history.replaceState(null, '', location.pathname + location.search)
-      } catch {}
+      setHash('')
     }
-    ScrollTrigger.addEventListener('refresh', onStRefresh)
+    // pins are off for a moment here, so the stage has its real height for the story to measure
+    ScrollTrigger.addEventListener('revert', measure)
     addEventListener('hashchange', onHash)
     addEventListener('resize', size)
     return () => {
-      ScrollTrigger.removeEventListener('refresh', onStRefresh)
+      ScrollTrigger.removeEventListener('revert', measure)
       removeEventListener('hashchange', onHash)
       removeEventListener('resize', size)
       clearTimeout(leaveT.current)
@@ -1077,33 +1114,74 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
     const el = stage.current
     if (!el) return
     const ptrs = new Map<number, { x: number; y: number }>()
-    let pan: { x: number; y: number; cx: number; cy: number; vx: number; vy: number; t: number; lx: number; ly: number } | null = null
-    let pinch: { d: number; s: number } | null = null
+    /** `soft`: the press began on something that opens, so it is a tap until it moves. */
+    let pan: { x: number; y: number; cx: number; cy: number; vx: number; vy: number; t: number; lx: number; ly: number; soft: boolean } | null = null
+    let pinch: { d: number; x: number; y: number } | null = null
     const root = document.documentElement
+
+    const startPan = (x: number, y: number, soft: boolean) => {
+      pan = { x, y, cx: cam.current.x, cy: cam.current.y, vx: 0, vy: 0, t: performance.now(), lx: x, ly: y, soft }
+    }
+    const fingers = () => {
+      const [a, b] = [...ptrs.values()]
+      return { d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+    }
+    const grab = (id: number) => {
+      try {
+        el.setPointerCapture(id)
+      } catch {}
+      root.dataset.cur = 'grab'
+    }
 
     const down = (e: PointerEvent) => {
       const t = e.target as Element
-      if (!live.current || e.button !== 0 || t.closest('.deskui, .tourcap, .panel, .item[data-open], .sheet, .nopan')) return
-      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY })
-      el.setPointerCapture(e.pointerId)
-      stop()
-      if (ptrs.size === 1) pan = { x: e.clientX, y: e.clientY, cx: cam.current.x, cy: cam.current.y, vx: 0, vy: 0, t: performance.now(), lx: e.clientX, ly: e.clientY }
-      if (ptrs.size === 2) {
-        const [a, b] = [...ptrs.values()]
-        pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: cam.current.s }
-        pan = null
+      if (e.isPrimary) {
+        panned.current = false
+        ptrs.clear()
+        pan = pinch = null
       }
-      root.dataset.cur = 'grab'
+      if (!live.current || e.button !== 0 || t.closest('.deskui, .tourcap, .panel')) return
+      const it = t.closest('.item[data-open], .sheet')
+      // loose things are picked up, fabric is stroked; from anything else the desk moves
+      const hold = !!t.closest('.nopan') || (!!it && !!throwRef.current?.owns(it))
+      if (hold && e.pointerType !== 'touch') return
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (ptrs.size === 1 && !hold) {
+        stop()
+        startPan(e.clientX, e.clientY, !!it)
+        if (!it) grab(e.pointerId)
+      }
+      if (ptrs.size === 2) {
+        // two fingers always zoom, whatever lies under them
+        stop()
+        throwRef.current?.release()
+        pan = null
+        pinch = fingers()
+        panned.current = true
+        for (const id of ptrs.keys()) grab(id)
+      }
     }
     const move = (e: PointerEvent) => {
       if (!ptrs.has(e.pointerId)) return
       ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY })
       if (pinch && ptrs.size === 2) {
-        const [a, b] = [...ptrs.values()]
-        zoomTo((a.x + b.x) / 2, (a.y + b.y) / 2, (pinch.s * Math.hypot(a.x - b.x, a.y - b.y)) / pinch.d, true)
+        // the point between the fingers stays between the fingers
+        const f = fingers()
+        const s = Math.max(small() ? 0.2 : 0.3, Math.min(2.2, (cam.current.s * f.d) / pinch.d))
+        const c = zoomAround(cam.current, pinch.x, pinch.y, s)
+        Object.assign(cam.current, clampCam({ s, x: c.x + f.x - pinch.x, y: c.y + f.y - pinch.y }))
+        pinch = f
+        apply()
         return
       }
       if (!pan) return
+      if (pan.soft) {
+        if (Math.hypot(e.clientX - pan.x, e.clientY - pan.y) < 7) return
+        startPan(e.clientX, e.clientY, false)
+        panned.current = true
+        grab(e.pointerId)
+        return
+      }
       const now = performance.now()
       const dt = Math.max(1, now - pan.t)
       pan.vx = (e.clientX - pan.lx) / dt
@@ -1117,8 +1195,14 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
     const up = (e: PointerEvent) => {
       if (!ptrs.has(e.pointerId)) return
       ptrs.delete(e.pointerId)
+      if (pinch && ptrs.size === 1) {
+        // one finger stays down after a pinch: it goes on moving the desk
+        const [q] = [...ptrs.values()]
+        startPan(q.x, q.y, false)
+      }
       if (ptrs.size < 2) pinch = null
       if (ptrs.size === 0) delete root.dataset.cur
+      if (pan?.soft) pan = null
       if (pan && ptrs.size === 0) {
         const c = cam.current
         // a flick keeps gliding for a moment
@@ -1237,9 +1321,12 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
     addEventListener('resize', onResize)
 
     let raf = 0
+    let lastTick = performance.now()
     const tick = () => {
       const lp = lampPos.current
-      const k2 = reduced() ? 1 : 0.12
+      const now = performance.now()
+      const k2 = reduced() ? 1 : 1 - 0.88 ** Math.min(4, (now - lastTick) / FRAME)
+      lastTick = now
       const dx = lp.tx - lp.x
       const dy = lp.ty - lp.y
       if (Math.abs(dx) + Math.abs(dy) > 0.4 || shadowDirty.current) {
@@ -1528,6 +1615,10 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
   // ---------- clicks on the desk
   const onClick = (e: React.MouseEvent) => {
     const t = e.target as Element
+    if (panned.current) {
+      panned.current = false
+      if (!t.closest('.deskui, .tourcap')) return
+    }
     // letting go of a thrown thing is not a click on that same thing
     const draggedItem = t.closest('.item')
     if (draggedItem && throwRef.current?.justDragged(draggedItem)) return

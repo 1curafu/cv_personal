@@ -4,6 +4,8 @@ import gsap from 'gsap'
 import { useEffect } from 'react'
 import * as THREE from 'three'
 import { skills } from '@/content/cv'
+import { fixedStep } from '@/lib/fixedStep'
+import { ripple } from '@/lib/ripple'
 import { snd } from '@/lib/sound'
 
 type Props = {
@@ -134,6 +136,10 @@ type Swatch = {
   h: Float32Array
   v: Float32Array
   baseZ: number
+  /** Where the swatch belongs: tosses land around it, so the samples stay readable. */
+  home: { x: number; y: number; r: number }
+  toss: gsap.core.Timeline | null
+  lastZ: number
   tossing: boolean
   energy: number
 }
@@ -232,21 +238,29 @@ export default function Cloth({ host, isLive, isNight, lampWorld }: Props) {
       if (!t) return
       const s = t.s
       const m = s.m
+      // a second click catches the swatch in the air and throws it again from there
+      s.toss?.kill()
+      gsap.killTweensOf(m.position)
       s.tossing = true
       snd.whoosh()
-      const nx = Math.max(-Wc / 2 + 70, Math.min(Wc / 2 - 70, m.position.x + (Math.random() - 0.5) * 90))
-      const ny = Math.max(-Hc / 2 + 70, Math.min(Hc / 2 - 70, m.position.y + (Math.random() - 0.5) * 70))
-      gsap
+      const nx = Math.max(-Wc / 2 + 70, Math.min(Wc / 2 - 70, s.home.x + (Math.random() - 0.5) * 90))
+      const ny = Math.max(-Hc / 2 + 70, Math.min(Hc / 2 - 70, s.home.y + (Math.random() - 0.5) * 70))
+      s.toss = gsap
         .timeline({ onUpdate: () => { s.energy = 1 } })
         .to(m.position, { z: 190, duration: 0.42, ease: 'power2.out' })
-        .to(m.rotation, { x: (Math.random() - 0.5) * 1.6, y: (Math.random() - 0.5) * 1.6, z: m.rotation.z + (Math.random() - 0.5) * 1.4, duration: 0.42, ease: 'power2.out' }, 0)
+        .to(m.rotation, { x: (Math.random() - 0.5) * 1.6, y: (Math.random() - 0.5) * 1.6, z: s.home.r + (Math.random() - 0.5) * 0.9, duration: 0.42, ease: 'power2.out' }, 0)
         .to(m.position, { x: nx, y: ny, duration: 0.9, ease: 'power1.inOut' }, 0)
         .to(m.position, { z: s.baseZ, duration: 0.48, ease: 'power2.in' }, 0.42)
         .to(m.rotation, { x: 0, y: 0, duration: 0.48, ease: 'power2.in' }, 0.42)
         .add(() => {
           s.tossing = false
+          s.toss = null
           snd.land()
-          for (let k = 0; k < N * N; k++) s.v[k] += (Math.random() - 0.5) * 7
+          // it lands on one corner first and the wave runs across the cloth
+          const cx = Math.random() * (N - 1)
+          const cy = Math.random() * (N - 1)
+          for (let y = 0; y < N; y++)
+            for (let x = 0; x < N; x++) s.v[y * N + x] += 5 * Math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / 14)
           s.energy = 1
         }, 0.9)
     }
@@ -329,7 +343,7 @@ export default function Cloth({ host, isLive, isNight, lampWorld }: Props) {
         }
         P.needsUpdate = true
         geo.computeVertexNormals()
-        sw.push({ m, sh, geo, base, h, v, baseZ, tossing: false, energy: 1 })
+        sw.push({ m, sh, geo, base, h, v, baseZ, home: { x: bx, y: by, r: m.rotation.z }, toss: null, lastZ: baseZ, tossing: false, energy: 1 })
       })
 
       try {
@@ -347,6 +361,7 @@ export default function Cloth({ host, isLive, isNight, lampWorld }: Props) {
       let visible = true
       let force = 3
       let lastL = ''
+      const due = fixedStep()
       io = new IntersectionObserver(([en]) => {
         visible = en.isIntersecting
         if (visible) force = 2
@@ -356,6 +371,7 @@ export default function Cloth({ host, isLive, isNight, lampWorld }: Props) {
       const ix = item?.offsetLeft ?? 2110
       const iy = item?.offsetTop ?? 1390
       renderer.setAnimationLoop(() => {
+        const steps = due(performance.now())
         if (!visible) return
         const night = isNight()
         const lw = lampWorld()
@@ -375,18 +391,20 @@ export default function Cloth({ host, isLive, isNight, lampWorld }: Props) {
           any = true
           const { h, v, base, geo } = s
           const P = geo.attributes.position
-          let e = 0
-          for (let y = 1; y < N - 1; y++)
-            for (let x = 1; x < N - 1; x++) {
-              const k = y * N + x
-              v[k] += (h[k - 1] + h[k + 1] + h[k - N] + h[k + N] - 4 * h[k]) * 0.18 - h[k] * 0.02
+          if (steps) {
+            // air drag: the edges trail behind while the swatch flies up and billow as it falls
+            const dz = (s.m.position.z - s.lastZ) / steps
+            s.lastZ = s.m.position.z
+            const drag = s.tossing ? Math.max(-14, Math.min(14, dz)) * 0.09 : 0
+            let e = 0
+            for (let i = 0; i < steps; i++) {
+              if (drag)
+                for (let y = 0; y < N; y++)
+                  for (let x = 0; x < N; x++) v[y * N + x] -= drag * (((x / (N - 1)) * 2 - 1) ** 2 + ((y / (N - 1)) * 2 - 1) ** 2)
+              e = ripple(h, v, N)
             }
-          for (let k = 0; k < N * N; k++) {
-            v[k] *= 0.955
-            h[k] += v[k]
-            e += Math.abs(v[k])
+            s.energy = s.energy >= 1 ? 0.5 : e
           }
-          s.energy = s.energy >= 1 ? 0.5 : e / (N * N)
           for (let k = 0; k < N * N; k++) P.setZ(k, base[k] + h[k])
           P.needsUpdate = true
           geo.computeVertexNormals()
@@ -411,6 +429,7 @@ export default function Cloth({ host, isLive, isNight, lampWorld }: Props) {
       cv.removeEventListener('pointerup', onUp)
       cv.removeEventListener('click', onClick)
       for (const s of sw) {
+        s.toss?.kill()
         gsap.killTweensOf(s.m.position)
         gsap.killTweensOf(s.m.rotation)
         s.geo.dispose()
