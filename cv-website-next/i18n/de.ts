@@ -150,7 +150,7 @@ const de: Dict = {
   "short": [
     "Team-Task-Manager: Kanban, Kalender, Echtzeit, Rollen.",
     "Wanderrouten auf interaktiven Karten für einen Tour-Anbieter.",
-    "Zwei Wetter-APIs in einer klaren Oberfläche."
+    "Wetter und Ortssuche in einer klaren Oberfläche."
   ],
   "pjx": [
     [
@@ -172,7 +172,7 @@ const de: Dict = {
     [
       "Alle, die zum Himmel schauen",
       [
-        "Zwei Wetter-APIs in einer Ansicht vereint",
+        "OpenWeather und Google Places in einer Ansicht vereint",
         "Genaue, ortsbezogene Bedingungen",
         "Eine klare, responsive Oberfläche"
       ]
@@ -335,7 +335,7 @@ const de: Dict = {
   "projectsLong": [
     "Ein Fullstack-Tool für Teamarbeit und Aufgabenverwaltung — Kanban, Kalender, Echtzeit-Updates und Team-Rollen, gebaut mit Next.js und Supabase (Auth, Storage, Row-Level-Security).",
     "Eine App zur Verwaltung von Wanderrouten für einen lokalen Tour-Anbieter — Routen auf interaktiven Karten planen und teilen, mit Live-Wetter, GPX-Import/-Export und Echtzeit-Sync, gestützt auf Clerk-Auth und Supabase.",
-    "Eine Wetter-App, die zwei separate APIs in einer sauberen, responsiven Oberfläche für präzise, ortsbezogene Vorhersagen vereint."
+    "Eine Wetter-App, die OpenWeather und Google Places in einer sauberen, responsiven Oberfläche für präzise, ortsbezogene Vorhersagen vereint."
   ],
   "guide": {
     "tag": "Zeig mir den Tisch",

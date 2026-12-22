@@ -4,7 +4,7 @@ import {
   ASK_SHAPE,
   askClaude,
   askSystemPrompt,
-  buildFacts,
+  buildAskFacts,
   cannedAnswer,
   checkRateDistributed,
   clientIp,
@@ -45,7 +45,7 @@ export async function POST(req: Request) {
   }
 
   const t = await getDictionary(lang)
-  const facts = buildFacts(t)
+  const facts = buildAskFacts(t)
   const userMessage = `<visitor_question>\n${q}\n</visitor_question>`
 
   try {

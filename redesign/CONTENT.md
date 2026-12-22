@@ -26,7 +26,7 @@ numbers and emails) are deliberately **not** stored here and must never be publi
 | --- | --- | --- | --- | --- |
 | Vela Works (team task manager) | 2026 | Next.js · TypeScript · Supabase | https://www.vela.works/ | https://github.com/1curafu/Task-Manager |
 | Trails Management (hiking routes for a tour company) | 2026 | React · TypeScript · Supabase | https://trails-management-app.vercel.app | https://github.com/bwz-imst24a-projects/trails-management-app-mykhailo |
-| SkyLi Weathercast (two weather APIs) | 2025 | JavaScript · Node · APIs | https://skyli-weathercast.onrender.com/ | https://github.com/1curafu/SkyLi-Weathercast |
+| SkyLi Weathercast (OpenWeather and Google Places) | 2025 | JavaScript · Node · APIs | https://skyli-weathercast.onrender.com/ | https://github.com/1curafu/SkyLi-Weathercast |
 
 ## Education
 
@@ -48,6 +48,11 @@ Auth & Data 3 · Python 3 · C# 3 · SQL 3 · Git 4 · Bash 3 · Angular 1.
 
 Swift 3 and Kotlin 2 confirmed by Mykhailo on 6 Dec 2026. Removed from the old CV: Java,
 PowerShell, Django as a skill, MySQL, MariaDB, SQLite, WinForms, WPF, operating systems.
+
+## For the AI
+
+`cv-website-next/content/about.ts` holds what the AI may tell visitors beyond this file, from
+Mykhailo's own answers of 22 December 2026. The reason for the move in 2022, pay and permits stay private.
 
 ## References
 

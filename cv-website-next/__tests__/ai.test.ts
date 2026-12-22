@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import {
   askSystemPrompt,
+  buildAskFacts,
   buildFacts,
   cannedAnswer,
   checkRate,
@@ -30,6 +31,23 @@ describe('ai helpers', () => {
     expect(f).toContain('Collana AG')
     expect(f).toContain('Vela Works')
     expect(f).not.toMatch(/\+\d{2}|birthday|birth date|street/i)
+  })
+
+  it('the knowledge base stays public, and the personal part stays off the CV', () => {
+    for (const lang of [en, de, ru, ua]) {
+      const f = buildAskFacts(lang)
+      expect(hasDisallowedContactOrUrl(f)).toBe(false)
+      expect(f).not.toMatch(/[<>]|\+\d{2}|nationality|years old|\bborn\b|\bwar\b/i)
+      expect(f).toContain('freelance')
+      expect(f).toContain('perfectionist')
+      expect(buildFacts(lang)).not.toMatch(/perfectionist|Outside of code|Money and terms|not actively looking/)
+    }
+  })
+
+  it('a long answer ends with a whole sentence', () => {
+    const cut = guardAskOutput('He builds things that work. '.repeat(40), 'en')
+    expect(cut.length).toBeLessThanOrEqual(560)
+    expect(cut.endsWith('work.')).toBe(true)
   })
 
   it('sanitizeInput strips angle brackets, control chars, zero-width chars and normalizes NFKC', () => {

@@ -148,7 +148,7 @@ const en = {
   "short": [
     "Team task manager: Kanban, calendar, realtime, roles.",
     "Hiking routes on interactive maps for a tour company.",
-    "Two weather APIs in one clean interface."
+    "Weather and city search in one clean interface."
   ],
   "pjx": [
     [
@@ -170,7 +170,7 @@ const en = {
     [
       "Anyone checking the sky",
       [
-        "Two separate weather APIs merged into one view",
+        "OpenWeather and Google Places merged into one view",
         "Accurate, location-based conditions",
         "A clean, responsive interface"
       ]
@@ -333,7 +333,7 @@ const en = {
   "projectsLong": [
     "A full-stack team collaboration and task manager — Kanban, calendar, realtime updates and team roles, built on Next.js with Supabase auth, storage and row-level security.",
     "A hiking-trails manager built for a local tour company — plan and share routes on interactive maps with live weather, GPX import/export and realtime sync, backed by Clerk auth and Supabase.",
-    "A weather forecast app combining two separate APIs into one clean, responsive interface for accurate, location-based conditions."
+    "A weather forecast app combining OpenWeather and Google Places in one clean, responsive interface for accurate, location-based conditions."
   ],
   "guide": {
     "tag": "Show me around",
