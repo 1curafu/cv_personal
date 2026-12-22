@@ -15,6 +15,7 @@ export const work: Record<string, string[]> = {
     'He builds Fitcheck alone: code, design and marketing.',
     'The idea came from his own problem of deciding what to wear in the morning, and from his love of fashion.',
     'How it works: photograph each piece once, the background is removed on the phone and tags are suggested; then pick an occasion (work, everyday, weekend, evening) and get three outfits from your own closet for the forecast, each with one line on why it works.',
+    'The hardest part was getting really good outfits from the AI: pieces that go together in colour, fabric and formality and fit the weather and the occasion. Fitcheck compares all of that across the whole closet before it picks a look.',
     'Also in the app: a wear diary, Style DNA (your style read from your own closet) and sharing a look.',
     'Free plan: three daily looks for every occasion, three rerolls a day, up to 50 pieces. Pro adds unlimited rerolls and pieces, styling around one piece, check before you buy, packing mode, what to buy next and cost per wear. As of December 2026 Pro is CHF 5.90 a month or CHF 59 a year, with 7 days free.',
     'Privacy: cut-outs are made on the phone, photos are stored privately in the EU, the AI sees each photo once to suggest tags, and there are no tracking cookies.',
@@ -49,8 +50,14 @@ export const work: Record<string, string[]> = {
     'A template for running software projects with Claude Code: rules, plans, reviews and quality checks. It is the process Fitcheck is built with.',
   ],
   'Internship at Collana AG': [
-    'In the two weeks of April 2026 he worked on a web application and on the backend and data behind it. The details belong to the company.',
+    'In the two weeks of April 2026 he worked on a web application: the interface, and the API and logic behind it. The details belong to the company.',
     'Afterwards he was offered the full internship for his final IMS year, 2027/2028.',
+  ],
+  'Why hire him': [
+    'He builds a whole product: idea, design, interface, API, database and release.',
+    'There is a live product to check: Fitcheck is on the web and in the App Store.',
+    'He picks up new things fast: German in a year, Swift and Kotlin for the sake of his own app.',
+    'He brings code and taste together: technically strong, with an eye for design.',
   ],
   'How he works': [
     'Strengths: he finishes what he starts and ships it, cares about details, learns fast and works independently.',
