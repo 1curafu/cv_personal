@@ -51,6 +51,7 @@ function Letters({ text, from = 0, step = 22, n = 0 }: { text: string; from?: nu
 export default function Toolkit({ title, labels, about }: { title: string; labels: Labels; about: string[] }) {
   const root = useRef<HTMLDivElement>(null)
   const head = useRef<HTMLDivElement>(null)
+  const foot = useRef<HTMLDivElement>(null)
   const ground = useRef<HTMLCanvasElement>(null)
   const body = useRef<HTMLCanvasElement>(null)
   const thread = useRef<HTMLCanvasElement>(null)
@@ -83,12 +84,14 @@ export default function Toolkit({ title, labels, about }: { title: string; label
     let seen = false
     let scene: Scene
     let width = 0
+    let height = 0
 
     const lay = () => {
       width = el.clientWidth
       if (!('live' in el.dataset)) return
+      height = innerHeight
       const top = head.current?.offsetHeight ?? 0
-      scene = sceneFor(width, top, MOST)
+      scene = sceneFor(width, top, MOST, height - top - (foot.current?.offsetHeight ?? 0) - 14)
       el.style.setProperty('--room', `${(scene.floor + scene.tape) * scene.u - top}px`)
     }
     el.dataset.live = ''
@@ -154,21 +157,25 @@ export default function Toolkit({ title, labels, about }: { title: string; label
       { rootMargin: '0px 0px -40% 0px' },
     )
     inView.observe(el)
-    const resized = new ResizeObserver(() => {
-      // phones change the height all the time while scrolling; only a new width matters
-      if (el.clientWidth === width) return
+    const again = () => {
       lay()
       pile.current?.relayout(scene)
+    }
+    const resized = new ResizeObserver(() => {
+      if (el.clientWidth !== width) again()
     })
     resized.observe(el)
+    // phones change the height all the time while scrolling, and there it does not matter
+    const taller = () => {
+      if (matchMedia('(hover: hover)').matches && Math.abs(innerHeight - height) > 24) again()
+    }
+    addEventListener('resize', taller)
     const theme = new MutationObserver(() => pile.current?.setLight(document.documentElement.classList.contains('light')))
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
     // the heading is taller or shorter once the web fonts are in
     let fonts = true
     void document.fonts?.ready.then(() => {
-      if (!fonts) return
-      lay()
-      pile.current?.relayout(scene)
+      if (fonts) again()
     })
 
     return () => {
@@ -177,6 +184,7 @@ export default function Toolkit({ title, labels, about }: { title: string; label
       nearby.disconnect()
       inView.disconnect()
       resized.disconnect()
+      removeEventListener('resize', taller)
       theme.disconnect()
       pile.current?.destroy()
       pile.current = null
@@ -200,7 +208,7 @@ export default function Toolkit({ title, labels, about }: { title: string; label
   return (
     <div className="tk" id="tools" ref={root}>
       <canvas ref={ground} className="tk-ground" aria-hidden="true" />
-      <canvas ref={body} className="tk-body" aria-hidden="true" />
+      <canvas ref={body} className="tk-body" data-cur="none" aria-hidden="true" />
       <canvas ref={thread} className="tk-thread" aria-hidden="true" />
       <div className="wrap tk-head" ref={head}>
         <h3 aria-label={before + accent} data-jolt={jolt ? (jolt % 2 ? 'a' : 'b') : undefined}>
@@ -236,7 +244,7 @@ export default function Toolkit({ title, labels, about }: { title: string; label
         </div>
       </div>
       <div className="tk-room" />
-      <div className="wrap tk-foot">
+      <div className="wrap tk-foot" ref={foot}>
         <p className="tk-vh" aria-live="polite">
           {`${said}. ${line}`}
         </p>

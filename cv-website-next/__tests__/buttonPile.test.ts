@@ -3,6 +3,9 @@ import { Pile, sceneFor } from '../lib/buttonPile'
 
 const MOST = Math.max(...madeOf.map(p => p.tools.length))
 const run = (p: Pile, seconds: number) => p.settle(Math.round(seconds * 60))
+const rest = (p: Pile) => {
+  for (let i = 0; i < 60 * 25 && !p.calm; i++) p.step(1 / 60)
+}
 
 /** Everyone on the page, nobody inside another, the pile clear of the strip. */
 function expectTidy(p: Pile) {
@@ -62,6 +65,24 @@ describe.each([360, 402, 768, 1100, 1440, 1920, 2560])('the button pile at %i px
     expectTidy(p)
     p.choose(madeOf[0].tools)
     expect(p.buttons.filter(b => b.sew).every(b => b.stitch[1] === 1 && Math.abs(b.x - b.sew!.x) < 2)).toBe(true)
+  })
+})
+
+describe.each([[1280, 640], [1440, 780], [1728, 900], [1800, 929], [1920, 970], [2560, 1300]])('in a window of %i × %i', (width, height) => {
+  const head = 165
+  const foot = 90
+  const scene = sceneFor(width, head, MOST, height - head - foot)
+
+  it('strip, pile and tape are all seen at once', () => {
+    expect((scene.floor + scene.tape) * scene.u).toBeLessThanOrEqual(height - foot + 1)
+    const p = new Pile(skills, scene)
+    run(p, 7)
+    expectTidy(p)
+    for (const { tools } of madeOf) {
+      p.choose(tools)
+      rest(p)
+      expectTidy(p)
+    }
   })
 })
 

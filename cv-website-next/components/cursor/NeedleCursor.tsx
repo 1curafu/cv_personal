@@ -8,7 +8,7 @@ export type CursorLabels = { open: string; visit: string; drag: string }
 
 /**
  * Things the needle reacts to. `data-cur="drag"` (or any label key) overrides the guess;
- * `data-cur-label` gives the tag's text directly (desk items name themselves).
+ * `data-cur-label` gives the tag's text directly (desk items name themselves), `none` hides the tag.
  */
 const HOT = 'a[href], button, [data-cur], [data-cur-label], canvas, summary'
 
@@ -158,7 +158,8 @@ export default function NeedleCursor({ labels }: { labels: CursorLabels }) {
       const deskEl = document.querySelector('.desk')
       const onStory = !!deskEl && !deskEl.classList.contains('live')
       const suppressOnDeskUi = onStory || (!!deskEl && !!raw?.closest('.deskui, header, .cord, .tourcap'))
-      const t = suppressOnDeskUi ? null : raw?.closest(HOT) ?? null
+      const hit = suppressOnDeskUi ? null : raw?.closest<HTMLElement>(HOT) ?? null
+      const t = hit?.dataset.cur === 'none' ? null : hit
       let text = ''
       if (t) {
         const ownEl = raw?.closest<HTMLElement>('[data-cur-label]')

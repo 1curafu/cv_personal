@@ -124,8 +124,7 @@ export async function mountButtons(
   }
   const light = (name: string | null) => {
     // the needle's tag says "Drag" only over a button
-    if (name) body.dataset.cur = 'drag'
-    else delete body.dataset.cur
+    body.dataset.cur = name ? 'drag' : 'none'
     if (name === pile.hot) return
     pile.hot = name
     opts.onHot(name)

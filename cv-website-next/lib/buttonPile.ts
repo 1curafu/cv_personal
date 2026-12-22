@@ -32,19 +32,29 @@ export type Scene = {
 /**
  * Lays the scene out for a width. `head` is the height of the heading above the strip in CSS
  * pixels, `most` the largest number of buttons one project needs: the strip gets as many rows.
+ * `room` is what the window has left for strip, pile and tape: on a desktop all of it is seen at
+ * once, first with a lower pile, then with everything a little smaller.
  */
-export function sceneFor(width: number, head: number, most: number): Scene {
-  const u = Math.max(0.56, Math.min(1.3, 0.56 + ((width - 430) / 1010) * 0.44))
-  const W = width / u
-  const small = W < 900
+export function sceneFor(width: number, head: number, most: number, room = Infinity): Scene {
+  let u = Math.max(0.56, Math.min(1.3, 0.56 + ((width - 430) / 1010) * 0.44))
+  const small = width / u < 900
   const sewn = small ? 60 : 72
-  const perRow = Math.max(1, Math.floor((W - 40 + 22) / (sewn * 2 + 22)))
-  const rows = Math.max(1, Math.ceil(most / perRow))
-  const top = head / u
-  const bottom = top + rows * sewn * 2 + (rows - 1) * 22 + (small ? 80 : 48)
-  const floor = bottom + (small ? 680 : 496)
-  const tape = 30 * Math.max(1, 0.8 / u)
-  return { u, W, H: floor + tape + 40, top, bottom, floor, sewn, perRow, tape }
+  const plan = (pit: number) => {
+    const W = width / u
+    const perRow = Math.max(1, Math.floor((W - 40 + 22) / (sewn * 2 + 22)))
+    const rows = Math.max(1, Math.ceil(most / perRow))
+    const strip = rows * sewn * 2 + (rows - 1) * 22 + (small ? 80 : 48)
+    const tape = 30 * Math.max(1, 0.8 / u)
+    const top = head / u
+    const floor = top + strip + pit
+    return { scene: { u, W, H: floor + tape + 40, top, bottom: top + strip, floor, sewn, perRow, tape }, high: strip + pit + tape }
+  }
+  if (small) return plan(680).scene
+  const LOW = 390
+  const pit = Math.max(LOW, Math.min(496, 496 - (plan(496).high - room / u)))
+  // twice: the tape gets no thinner than its figures can be read, whatever the scale
+  for (let i = 0; i < 2 && plan(pit).high * u > room; i++) u = Math.max(0.56, room / plan(LOW).high)
+  return plan(pit).scene
 }
 
 const SIZE = [0, 60, 68, 79, 95, 113]
