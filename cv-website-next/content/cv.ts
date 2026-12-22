@@ -89,37 +89,52 @@ export const languages = [
   { name: 'French', level: 'basic' },
 ] as const
 
-export type Skill = { name: string; level: 1 | 2 | 3 | 4 | 5; core: boolean }
+export type Skill = {
+  name: string
+  level: 1 | 2 | 3 | 4 | 5
+  core: boolean
+  /** what its button in the magazine is made of; left out, it gets the next material in turn */
+  made?: 'horn' | 'pearl' | 'brass' | 'wood' | 'enamel'
+}
 
-/** Level out of five; `core` skills are the terracotta swatches. */
+/**
+ * Level out of five; `core` skills are the terracotta swatches. A new tool is one more line
+ * here: it gets a swatch on the desk and a button in the magazine by itself.
+ */
 export const skills: Skill[] = [
-  { name: 'TypeScript', level: 5, core: true },
-  { name: 'React', level: 5, core: true },
-  { name: 'JavaScript', level: 5, core: true },
-  { name: 'Next.js', level: 4, core: true },
-  { name: 'Supabase', level: 4, core: true },
-  { name: 'Tailwind', level: 4, core: true },
-  { name: 'Swift', level: 3, core: true },
-  { name: 'Kotlin', level: 2, core: false },
-  { name: 'HTML & CSS', level: 5, core: false },
-  { name: 'Responsive UI', level: 4, core: false },
-  { name: 'REST APIs', level: 4, core: false },
-  { name: 'Auth & Data', level: 3, core: false },
-  { name: 'Python', level: 3, core: false },
-  { name: 'C#', level: 3, core: false },
-  { name: 'SQL', level: 3, core: false },
-  { name: 'Git', level: 4, core: false },
-  { name: 'Bash', level: 3, core: false },
-  { name: 'Angular', level: 1, core: false },
+  { name: 'TypeScript', level: 5, core: true, made: 'horn' },
+  { name: 'React', level: 5, core: true, made: 'pearl' },
+  { name: 'JavaScript', level: 5, core: true, made: 'horn' },
+  { name: 'Next.js', level: 4, core: true, made: 'pearl' },
+  { name: 'Supabase', level: 4, core: true, made: 'brass' },
+  { name: 'Tailwind', level: 4, core: true, made: 'pearl' },
+  { name: 'Swift', level: 3, core: true, made: 'enamel' },
+  { name: 'Kotlin', level: 2, core: false, made: 'enamel' },
+  { name: 'HTML & CSS', level: 5, core: false, made: 'pearl' },
+  { name: 'Responsive UI', level: 4, core: false, made: 'pearl' },
+  { name: 'REST APIs', level: 4, core: false, made: 'brass' },
+  { name: 'Auth & Data', level: 3, core: false, made: 'brass' },
+  { name: 'Python', level: 3, core: false, made: 'horn' },
+  { name: 'C#', level: 3, core: false, made: 'horn' },
+  { name: 'SQL', level: 3, core: false, made: 'brass' },
+  { name: 'Git', level: 4, core: false, made: 'wood' },
+  { name: 'Bash', level: 3, core: false, made: 'wood' },
+  { name: 'Angular', level: 1, core: false, made: 'pearl' },
 ]
 
 /** What this site itself is built with. */
 const SITE = ['TypeScript', 'React', 'Next.js', 'Tailwind', 'HTML & CSS', 'Responsive UI', 'Git']
 
-/** Where a tool is at work, taken from the stacks above; `site` stands for this website. */
-export function usedIn(skill: string): string[] {
-  const at = (stack: readonly string[]) => stack.includes(skill) || (skill === 'REST APIs' && stack.includes('APIs'))
-  return [...[fitcheck, ...projects].filter(p => at(p.stack)).map(p => p.name), ...(SITE.includes(skill) ? ['site'] : [])]
-}
+/** What each project (and this website, `site`) is made of, by the names in `skills`. */
+export const madeOf: { key: string; tools: string[] }[] = [
+  ...[fitcheck, ...projects].map(p => {
+    const stack = p.stack.map(s => (s === 'APIs' ? 'REST APIs' : s))
+    return { key: p.name, tools: skills.filter(s => stack.includes(s.name)).map(s => s.name) }
+  }),
+  { key: 'site', tools: SITE },
+]
+
+/** Where a tool is at work; `site` stands for this website. */
+export const usedIn = (skill: string) => madeOf.filter(p => p.tools.includes(skill)).map(p => p.key)
 
 export const references = 'Two teachers from BWZ Rapperswil, available on request.'

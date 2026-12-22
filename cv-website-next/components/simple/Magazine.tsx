@@ -329,10 +329,8 @@ export default function Magazine({ lang, t }: { lang: Locale; t: Dict }) {
 
         {/* 05 THE TOOLKIT */}
         <Opener id="ch5" n={5} title={m.openers[4][0]} line={m.openers[4][1]} />
-        <section className="page" style={{ paddingBottom: 'clamp(110px,12vw,170px)' }}>
-          <div className="wrap">
-            <Toolkit labels={m.tk} />
-          </div>
+        <section className="page tk-page">
+          <Toolkit title={m.openers[4][0]} labels={m.tk} about={[m.tk.fc, ...t.short, m.tk.me]} />
         </section>
 
         {/* BACK COVER */}

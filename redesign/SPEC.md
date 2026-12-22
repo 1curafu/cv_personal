@@ -149,7 +149,8 @@ from `cv-website-next/lib/translations.ts`.
 
 Cover (masthead KHIMICH, portrait smaller than full-bleed, three cover lines), contents,
 chapter openers, Fitcheck spread with a phone, projects on a clothes rail, interview,
-git-log archive, skills as garment tags, terracotta back cover with "Let's talk".
+git-log archive, skills as a pile of sewing buttons that projects sew onto a strip of cloth
+(approved mockup of 22 December 2026, one line per tool in `content/cv.ts`), terracotta back cover with "Let's talk".
 Same header (brand, language menu, theme, contents), same cursor, same buttons. Hangers on
 the rail swing gently: at most about 4 degrees and settle within a second.
 

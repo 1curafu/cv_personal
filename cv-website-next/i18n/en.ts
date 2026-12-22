@@ -425,7 +425,7 @@ const en = {
       ],
       [
         "The <i>Toolkit</i>",
-        "What I work with, the strongest first."
+        "What I work with. The bigger the button, the better I know it."
       ]
     ],
     "fcKicker": "Fitcheck · my startup · 2026",
@@ -471,11 +471,20 @@ const en = {
       "photo": "Mykhailo Khimich"
     },
     "tk": {
-      "best": "Strongest",
+      "best": "One of my strongest",
       "good": "Confident",
-      "learn": "Learning",
-      "hint": "Pick a tool to see where it is at work.",
-      "site": "this website"
+      "learn": "Still learning",
+      "at": "sewn into {x}",
+      "none": "not in a project here yet",
+      "site": "This website",
+      "name": "My buttons",
+      "hint": "Throw them around, or pick a project and I will sew it.",
+      "holds": "These hold it together.",
+      "fc": "AI stylist for the clothes you own.",
+      "me": "You are standing in it.",
+      "pick": "Projects",
+      "tools": "Tools",
+      "shake": "Shake them"
     },
     "back": {
       "kicker": "Back cover · letters to the editor",

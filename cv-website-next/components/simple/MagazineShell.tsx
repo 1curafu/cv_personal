@@ -80,7 +80,7 @@ function appStory(tl: gsap.core.Timeline, el: HTMLElement, at: number) {
 /**
  * Wraps the magazine and runs all of its motion (ported from the approved mockup):
  * the cover turning like a page, the phone story, the rail of hangers, chapter openers,
- * the interview, the git graph, the toolkit and the falling "Let's talk".
+ * the interview, the git graph and the falling "Let's talk". The toolkit runs itself (Toolkit.tsx).
  */
 export default function MagazineShell({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null)
@@ -418,11 +418,6 @@ export default function MagazineShell({ children }: { children: ReactNode }) {
           const gl = gp.getTotalLength()
           gsap.fromTo(gp, { strokeDasharray: gl, strokeDashoffset: gl }, { strokeDashoffset: 0, duration: 1.1, ease: 'power2.inOut', delay: 0.5, scrollTrigger: { trigger: '#sheet', start: 'top 85%' } })
         }
-
-        // toolkit: the names rise into their lines, the strongest first
-        q('.tier').forEach(t => {
-          gsap.from(t.querySelectorAll('.tool > span'), { yPercent: 110, duration: 1, stagger: 0.04, ease: 'expo.out', scrollTrigger: { trigger: t, start: 'top 85%' } })
-        })
 
         // archive: the graph draws top to bottom, commits are typed
         graphP = 0

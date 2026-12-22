@@ -427,7 +427,7 @@ const de: Dict = {
       ],
       [
         "Das <i>Werkzeug</i>",
-        "Womit ich arbeite, das Stärkste zuerst."
+        "Womit ich arbeite. Je größer der Knopf, desto besser kann ich es."
       ]
     ],
     "fcKicker": "Fitcheck · mein Startup · 2026",
@@ -473,11 +473,20 @@ const de: Dict = {
       "photo": "Mykhailo Khimich"
     },
     "tk": {
-      "best": "Am stärksten",
+      "best": "Eine meiner Stärken",
       "good": "Sicher",
-      "learn": "Am Lernen",
-      "hint": "Wähl ein Tool und sieh, wo es im Einsatz ist.",
-      "site": "diese Website"
+      "learn": "Noch am Lernen",
+      "at": "angenäht bei {x}",
+      "none": "hier noch in keinem Projekt",
+      "site": "Diese Website",
+      "name": "Meine Knöpfe",
+      "hint": "Wirf sie herum oder wähl ein Projekt, dann nähe ich es.",
+      "holds": "Diese Knöpfe halten es zusammen.",
+      "fc": "KI-Stylist für die Kleider, die du schon hast.",
+      "me": "Du stehst mittendrin.",
+      "pick": "Projekte",
+      "tools": "Werkzeuge",
+      "shake": "Schütteln"
     },
     "back": {
       "kicker": "Rückseite · Leserbriefe",

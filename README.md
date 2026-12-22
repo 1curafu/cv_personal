@@ -31,7 +31,7 @@ Project pages (`/en/work/…`) and a plain CV page (`/en/cv`) belong to both. Ev
 | Framework | Next.js 16 (App Router), React 19, TypeScript 5 |
 | Styling | Tailwind CSS 4, CSS custom properties, next-themes |
 | Motion | GSAP (ScrollTrigger, Draggable, SplitText), Lenis |
-| 3D and physics | Three.js, Matter.js |
+| 3D and physics | Three.js, own WebGL and physics for the sewing buttons |
 | Services | Anthropic SDK, Resend, Open-Meteo, GitHub API, Upstash Redis (optional) |
 | PDF | jsPDF |
 | Tests | Jest, React Testing Library, Playwright |

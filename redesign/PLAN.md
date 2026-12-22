@@ -110,7 +110,7 @@ reset to the branch, so nothing is lost and the new work starts clean.
 
 - `/[lang]/simple` is the magazine, fully translated (new `mag` keys in the dictionaries).
   Markup: `components/simple/Magazine.tsx` (server). Motion: `MagazineShell.tsx` (client,
-  GSAP ScrollTrigger, SplitText, Draggable, Lenis, matter-js loaded on demand), ported
+  GSAP ScrollTrigger, SplitText, Draggable, Lenis; the toolkit runs its own WebGL buttons, loaded on demand), ported
   from the mockup. Styles: `components/simple/magazine.css`, every rule scoped to `.mag`.
 - Chapter links (contents, back to the cover) never race: a long jump fades out, cuts to
   about a screen before the chapter and glides the rest (feedback of 5 Dec). Pinned
