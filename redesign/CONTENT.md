@@ -60,9 +60,10 @@ Mykhailo's own answers of 22 December 2026. The reason for the move in 2022, pay
 
 ## Photo
 
-The current portrait (`mockups/atelier/portrait.webp`) is used. The photo in the old CV is
+The site uses the Malta photos (`cv-website-next/components/simple/photos`), chosen on
+22 Dec 2026; Mykhailo will update them from time to time. The photo in the old CV is
 only about 240 px wide in the PDF. Whether the PDF needs a sharper original: decided later
-(Mykhailo, 6 Dec 2026), keep the current portrait until then.
+(Mykhailo, 6 Dec 2026).
 
 ## Domain
 

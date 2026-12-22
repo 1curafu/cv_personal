@@ -12,9 +12,15 @@ import CopyEmail from './CopyEmail'
 import { CHAPTERS, COMMITS, PAGES } from './chapters'
 import { ART, HANGER } from './drawings'
 import Toolkit from './Toolkit'
-import portrait from './portrait.webp'
+import cover from './photos/cover.webp'
+import fountain from './photos/fountain.webp'
+import harbour from './photos/harbour.webp'
+import night from './photos/night.webp'
+import tree from './photos/tree.webp'
 
 const ROMAN = ['i.', 'ii.', 'iii.']
+/** The contact sheet; the frame that made it into the polaroid gets the red circle. */
+const FRAMES = [fountain, tree, harbour, night]
 
 /** A deterministic barcode: the same stripes on the server and in the browser. */
 function Barcode() {
@@ -84,7 +90,7 @@ export default function Magazine({ lang, t }: { lang: Locale; t: Dict }) {
           </ol>
         </div>
         <div className="cover-page" id="coverPage">
-          <Image src={portrait} alt={m.iv.photo} priority sizes="(max-width: 860px) 56vw, 380px" />
+          <Image src={cover} alt={m.iv.photo} priority sizes="(max-width: 860px) 56vw, 380px" />
           <div className="shade" />
           <div className="issue k" style={{ color: 'color-mix(in srgb, var(--cov-ink) 85%, transparent)' }}>
             <span>{m.issueLine[0]}</span>
@@ -245,24 +251,29 @@ export default function Magazine({ lang, t }: { lang: Locale; t: Dict }) {
             <div className="iv">
               <div className="iv-left">
                 <figure className="polaroid" id="polaroid" style={{ margin: 0 }}>
-                  <Image src={portrait} alt={m.iv.photo} sizes="(max-width: 860px) 70vw, 340px" />
+                  <Image src={tree} alt={m.iv.photo} sizes="(max-width: 860px) 80vw, 350px" />
                   <figcaption>{m.iv.caption}</figcaption>
                 </figure>
                 <div className="sheet" id="sheet" aria-hidden="true">
-                  {[0, 1, 2, 3].map(i => (
-                    <Image key={i} src={portrait} alt="" sizes="160px" />
+                  {FRAMES.map(src => (
+                    // whole photos, uncropped: a frame is as wide as its own proportions ask
+                    <span key={src.src} className="fr" style={{ flexGrow: src.width / src.height }}>
+                      <Image src={src} alt="" sizes="160px" />
+                      {src === tree && (
+                        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                          <path
+                            id="grease"
+                            d="M50 4 C 90 2, 98 30, 96 52 C 94 82, 70 98, 46 96 C 18 94, 4 74, 6 48 C 8 22, 26 6, 56 8"
+                            fill="none"
+                            stroke="#d0453a"
+                            strokeWidth="3"
+                            strokeLinecap="round"
+                            vectorEffect="non-scaling-stroke"
+                          />
+                        </svg>
+                      )}
+                    </span>
                   ))}
-                  <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-                    <path
-                      id="grease"
-                      d="M50 4 C 90 2, 98 30, 96 52 C 94 82, 70 98, 46 96 C 18 94, 4 74, 6 48 C 8 22, 26 6, 56 8"
-                      fill="none"
-                      stroke="#d0453a"
-                      strokeWidth="3"
-                      strokeLinecap="round"
-                      vectorEffect="non-scaling-stroke"
-                    />
-                  </svg>
                 </div>
                 <div className="factfile" data-in>
                   <p className="k acc" style={{ margin: 0 }}>

@@ -131,15 +131,12 @@ html.light .mag .page{box-shadow:0 -30px 60px -24px rgba(14,14,16,.25)}
 .mag .iv{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(30px,6vw,100px);align-items:start}
 .mag .iv-left{position:sticky;top:100px}
 .mag .polaroid{background:#f4efe6;padding:14px 14px 50px;border-radius:4px;box-shadow:0 30px 60px -30px rgba(0,0,0,.7);transform:rotate(-4deg);max-width:380px;position:relative}
-.mag .polaroid img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center 22%}
+.mag .polaroid img{display:block;width:100%;height:auto}
 .mag .polaroid figcaption{position:absolute;left:14px;right:14px;bottom:14px;font:italic 500 20px var(--font-cormorant),serif;color:#0E0E10}
-.mag .sheet{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:36px;background:#141215;padding:10px;border-radius:6px;position:relative;max-width:420px}
-.mag .sheet img{width:100%;aspect-ratio:1;object-fit:cover;display:block;filter:grayscale(.2)}
-.mag .sheet img:nth-child(1){object-position:50% 20%}
-.mag .sheet img:nth-child(2){object-position:30% 45%}
-.mag .sheet img:nth-child(3){object-position:70% 30%}
-.mag .sheet img:nth-child(4){object-position:50% 70%}
-.mag .sheet svg{position:absolute;left:calc(25% - 2px);top:-4px;width:calc(25% + 14px);height:calc(100% + 8px);overflow:visible;pointer-events:none}
+.mag .sheet{display:flex;gap:6px;margin-top:36px;background:#141215;padding:10px;border-radius:6px;position:relative;max-width:420px}
+.mag .sheet .fr{position:relative;flex:1 1 0;min-width:0}
+.mag .sheet img{display:block;width:100%;height:auto;filter:grayscale(.2)}
+.mag .sheet svg{position:absolute;left:-9px;top:-9px;width:calc(100% + 18px);height:calc(100% + 18px);overflow:visible;pointer-events:none}
 .mag .factfile{margin-top:36px;border:1px solid var(--line);border-radius:18px;padding:18px 20px;max-width:420px}
 .mag .factfile dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:8px 16px}
 .mag .factfile dt{color:var(--ink2);font-size:14px}

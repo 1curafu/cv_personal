@@ -450,7 +450,7 @@ const de: Dict = {
       "open": "Öffnen"
     },
     "iv": {
-      "caption": "Rapperswil-Jona, 2026",
+      "caption": "Malta, 2026",
       "fact": "Steckbrief",
       "dl": [
         [

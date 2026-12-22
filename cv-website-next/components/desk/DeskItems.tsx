@@ -5,7 +5,7 @@ import { ART, GARMENTS } from '@/components/simple/drawings'
 import { COMMITS } from '@/components/simple/chapters'
 import { person, projects, skills } from '@/content/cv'
 import type { Dict } from '@/i18n'
-import portrait from '@/components/simple/portrait.webp'
+import tree from '@/components/simple/photos/tree.webp'
 import { SCISSORS, SKETCH, SPOOL, STAMP } from './art'
 import { ITEMS, STICKY, type Item } from './layout'
 
@@ -188,7 +188,7 @@ function inner(t: Dict, it: Item): ReactNode {
         <figure className="paper mini-pol" style={{ margin: 0, position: 'relative' }}>
           <span className="tape" style={{ width: 80, marginLeft: -40 }} />
           {/* eslint-disable-next-line @next/next/no-img-element -- inside a scaled 3600 px world; next/image sizes would be wrong */}
-          <img src={portrait.src} alt="" width={190} height={237} loading="lazy" draggable={false} />
+          <img src={tree.src} alt="" width={190} height={253} loading="lazy" draggable={false} />
           <figcaption>{t.desk.me}</figcaption>
         </figure>
       )

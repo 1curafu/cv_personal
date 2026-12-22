@@ -448,7 +448,7 @@ const en = {
       "open": "Open"
     },
     "iv": {
-      "caption": "Rapperswil-Jona, 2026",
+      "caption": "Malta, 2026",
       "fact": "Fact file",
       "dl": [
         [
