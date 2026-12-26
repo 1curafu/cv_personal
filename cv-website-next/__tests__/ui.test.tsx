@@ -7,7 +7,7 @@ import FactsLine from '@/components/ui/FactsLine'
 
 const push = jest.fn()
 jest.mock('next/navigation', () => ({
-  usePathname: () => '/en/work/vela',
+  usePathname: () => '/en/work/parity',
   useRouter: () => ({ push }),
 }))
 
@@ -87,7 +87,7 @@ describe('LangMenu', () => {
     await user.keyboard('{Home}{ArrowDown}{ArrowDown}')
     expect(screen.getByRole('menuitemradio', { name: /Русский/ })).toHaveFocus()
     await user.keyboard('{Enter}')
-    expect(push).toHaveBeenCalledWith('/ru/work/vela', { scroll: false })
+    expect(push).toHaveBeenCalledWith('/ru/work/parity', { scroll: false })
     expect(document.cookie).toContain('atelier-lang=ru')
     expect(screen.queryByRole('menu')).toBeNull()
   })

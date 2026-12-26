@@ -39,9 +39,9 @@ describe('GET /api/commit', () => {
       sha: msg.repeat(10), html_url: `https://github.com/${repo}/commit/1`, parents: [{}],
       commit: { message: msg }, repository: { name: repo.split('/')[1], private: false },
     })
-    github({ items: [c('attacker/spam', 'spam'), c('1curafu-evil/x', 'lookalike'), c('1curafu/mine', 'mine'), c('bwz-imst24a-projects/other', 'classmate'), c('bwz-imst24a-projects/trails-management-app-mykhailo', 'trails')] })
+    github({ items: [c('attacker/spam', 'spam'), c('1curafu-evil/x', 'lookalike'), c('1curafu/mine', 'mine'), c('bwz-imst24a-projects/other', 'classmate'), c('1curafu/parity', 'parity')] })
     const { list } = await (await GET()).json()
-    expect(list.map((x: { msg: string }) => x.msg)).toEqual(['mine', 'trails'])
+    expect(list.map((x: { msg: string }) => x.msg)).toEqual(['mine', 'parity'])
   })
 
   it('does not expose private deployment metadata or use credentials for the repository fallback', async () => {

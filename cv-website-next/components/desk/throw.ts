@@ -159,7 +159,7 @@ export function createThrow({ onRest, onMove, reduced }: Opts): Throw {
       tilt.on = on
     },
     justDragged: (el?: Element | null) =>
-      performance.now() - dragEnd < 300 && (!el || !draggedEl || el === draggedEl),
+      draggedEl !== null && performance.now() - dragEnd < 300 && (!el || el === draggedEl),
     owns: el => all.some(a => a.el === el),
     release() {
       for (const { b, el, d } of all) {

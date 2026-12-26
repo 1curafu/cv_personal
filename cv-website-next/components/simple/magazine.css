@@ -119,8 +119,8 @@ html.light .mag .page{box-shadow:0 -30px 60px -24px rgba(14,14,16,.25)}
 .mag .tag .art svg{width:100%;height:100%;display:block}
 .mag .tag h4{font:500 clamp(28px,2.6vw,38px)/1 var(--font-cormorant),serif;margin:16px 0 6px}
 .mag .tag p{margin:0;color:var(--ink2);font-size:14px}
-.mag .tag .row{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
-.mag .tag .open{font-weight:700;font-size:13px}
+.mag .tag .row{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:14px}
+.mag .tag .open{font-weight:700;font-size:13px;white-space:nowrap}
 .mag .hang:hover .tag{border-color:var(--acc)}
 .mag .hang.info{cursor:default;width:min(28vw,380px)}
 .mag .hang.info .tag{background:transparent;border-style:dashed;min-height:300px;display:flex;flex-direction:column;justify-content:space-between;padding:40px 26px 26px}
@@ -192,7 +192,7 @@ html.light .mag .page{box-shadow:0 -30px 60px -24px rgba(14,14,16,.25)}
 .mag .gh li{grid-template-columns:1fr}
 .mag .rail-pin{height:auto;overflow:visible}
 .mag .rail{overflow-x:auto;width:auto;scroll-snap-type:x mandatory;padding-bottom:30px;-webkit-overflow-scrolling:touch}
-.mag .rail::before{width:calc(5 * (78vw + 30px) + 40px)}
+.mag .rail::before{width:calc(var(--hangers) * 78vw + (var(--hangers) - 1) * max(30px,4vw) + 40px)}
 .mag .hang,.mag .hang.info{width:78vw;scroll-snap-align:center}
 .mag .commit{grid-template-columns:64px 1fr;gap:12px}
 .mag .commit .meta{grid-column:2}

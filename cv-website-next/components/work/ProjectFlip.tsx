@@ -65,7 +65,14 @@ export default function ProjectFlip({ slug }: { slug: string }) {
     if (tgt.width < 24) return
 
     const clone = document.createElement('div')
-    clone.innerHTML = art.innerHTML
+    // Fly the poster, never a second player or its tracks.
+    if (art instanceof HTMLVideoElement) {
+      clone.style.backgroundImage = `url("${art.poster}")`
+      clone.style.backgroundSize = 'cover'
+      clone.style.backgroundPosition = 'center'
+    } else {
+      clone.innerHTML = art.innerHTML
+    }
     Object.assign(clone.style, {
       position: 'fixed',
       left: '0px',
@@ -74,7 +81,7 @@ export default function ProjectFlip({ slug }: { slug: string }) {
       pointerEvents: 'none',
       overflow: 'hidden',
       borderRadius: '3px',
-      background: '#1a1714',
+      backgroundColor: '#1a1714',
       transformOrigin: 'center center',
     })
     const svg = clone.querySelector('svg')

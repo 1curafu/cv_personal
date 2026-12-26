@@ -143,37 +143,46 @@ const en = {
     ]
   },
   "work": {
-    "h": "Three <em>pieces</em>",
+    "h": "Four <em>pieces</em>",
     "p": "Each one has its own page with its own link. Pick a name, or click a polaroid on the desk."
   },
   "short": [
-    "Team task manager: Kanban, calendar, realtime, roles.",
-    "Hiking routes on interactive maps for a tour company.",
-    "Weather and city search in one clean interface."
+    "Compare a design with a running app on Mac.",
+    "Answer coding agents’ requests at the top of your Mac screen.",
+    "A small model learning my taste in outfits for Fitcheck.",
+    "A short 3D film about a flight from Warsaw to Zurich."
   ],
   "pjx": [
     [
-      "Teams that plan and ship together",
+      "Designers and developers",
       [
-        "Kanban board and a calendar for the whole team",
-        "Realtime updates and team roles",
-        "Supabase auth, storage and row-level security"
+        "Slide a divider across a Figma frame and a live app window to compare them.",
+        "A heatmap helps distinguish a misplaced element from a change in colour.",
+        "The command-line tool runs the same checks in CI and exports a report."
       ]
     ],
     [
-      "A local tour company",
+      "Developers working with coding agents",
       [
-        "Routes planned and shared on interactive maps",
-        "Live weather, GPX import and export",
-        "Realtime sync, Clerk auth and Supabase"
+        "The panel shows which agent is asking and the command it wants to run.",
+        "Approve or deny the request right there.",
+        "Answer in the terminal and the request disappears from the panel too."
       ]
     ],
     [
-      "Anyone checking the sky",
+      "Fitcheck, my AI stylist",
       [
-        "OpenWeather and Google Places merged into one view",
-        "Accurate, location-based conditions",
-        "A clean, responsive interface"
+        "I compare two outfits, pick the better one and note what I would change.",
+        "A pretrained vision model extracts features from the photos. I train my own linear ranking model on those features.",
+        "I test it on new pairs to see whether we agree. The experiment runs separately from the released app."
+      ]
+    ],
+    [
+      "A personal invitation to Zurich",
+      [
+        "I built the cabin in Blender, down to the seat belt buckle and the crumbs on the tray.",
+        "The camera leaves the cabin, rises above the clouds to a map of Europe and returns to the window seat.",
+        "The lights of the old town give way to sunrise and breakfast by the lake."
       ]
     ]
   ],
@@ -184,14 +193,18 @@ const en = {
     "made": "Made for",
     "stack": "Stack",
     "status": "Status",
-    "live": "Live",
-    "visit": "Visit the live site",
     "src": "Read the source",
     "plate": "Plate",
     "prev": "← Previous",
     "next": "Next →",
     "copied": "Link copied",
-    "more": "More work"
+    "more": "More work",
+    "openSource": "Open source",
+    "early": "In development",
+    "experiment": "Local experiment",
+    "film": "Short film · 1:39",
+    "credits": "Film credits",
+    "video": "Play Zurich Invite with sound"
   },
   "story": {
     "h": "From a Python course <em>to founder</em>",
@@ -318,7 +331,7 @@ const en = {
     [
       "Late 2025",
       "Went all-in on React & TypeScript",
-      "Shifted my focus to modern frontend and shipped my first big TypeScript project — Vela Works, a full team task manager."
+      "I switched to React and TypeScript and started exploring how an interface responds when several people use it at once."
     ],
     [
       "April 2026",
@@ -332,9 +345,10 @@ const en = {
     ]
   ],
   "projectsLong": [
-    "A full-stack team collaboration and task manager — Kanban, calendar, realtime updates and team roles, built on Next.js with Supabase auth, storage and row-level security.",
-    "A hiking-trails manager built for a local tour company — plan and share routes on interactive maps with live weather, GPX import/export and realtime sync, backed by Clerk auth and Supabase.",
-    "A weather forecast app combining OpenWeather and Google Places in one clean, responsive interface for accurate, location-based conditions."
+    "Parity compares a design with a running macOS app and highlights differences in spacing, colour and motion. All comparisons run locally on the Mac.",
+    "Agent Island brings permission requests from Claude Code and Codex to a panel at the top of the Mac screen. Developers can approve or deny an action without switching windows.",
+    "I’m building a small AI model for Fitcheck. It learns from my choices between pairs of outfits and ranks combinations of clothes according to my taste.",
+    "I turned an invitation to Zurich into a short 3D film. I used Blender and Python to build the journey from a boarding pass in Warsaw to breakfast on the shore of Lake Zurich."
   ],
   "guide": {
     "tag": "Show me around",
@@ -349,13 +363,13 @@ const en = {
     ],
     "tour": [
       "Fitcheck: my own startup, an AI stylist for the clothes you already own.",
-      "Three projects. Each polaroid opens its own page.",
+      "Four projects. Each polaroid opens its own page.",
       "The printer prints my CV. Download the PDF, or print it for your company.",
       "And the envelope: write me, I usually reply within a day."
     ],
     "nudge": {
       "fc": "my startup is here",
-      "work": "three projects, open one",
+      "work": "four projects, open one",
       "cv": "my CV prints here",
       "contact": "write me a letter",
       "skills": "touch the fabric",
@@ -418,7 +432,7 @@ const en = {
       ],
       [
         "The <i>Collection</i>",
-        "Selected work, 2025 — 2026. Hung on the rail like a new season."
+        "Selected work from 2026, hung on the rail like a new collection."
       ],
       [
         "The <i>Interview</i>",
@@ -443,10 +457,10 @@ const en = {
     },
     "rail": {
       "head": "Selected <em>work</em>",
-      "count": "03 pieces · 2025 — 2026",
-      "infoK": "The collection · 2025 — 2026",
-      "infoB": "Three pieces, <em>all made from scratch.</em>",
-      "infoP": "Every tag opens the full story: what it is, the stack and the links.",
+      "count": "04 pieces · 2026",
+      "infoK": "The collection · 2026",
+      "infoB": "Two Mac apps, <em>a model and a film.</em>",
+      "infoP": "Open a tag to see how I made each piece. The last one plays the whole film.",
       "moreK": "Still in the workshop",
       "moreB": "More pieces in <em>the archive.</em>",
       "hint": "Scroll to move the rail · push a hanger · click to open",
@@ -599,7 +613,7 @@ const en = {
       ],
       [
         "Tools",
-        "Git, Bash"
+        "Git, Bash, Blender"
       ]
     ],
     "langs": [

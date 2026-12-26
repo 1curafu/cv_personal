@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation'
 import { useTheme } from 'next-themes'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { clamp, fit, flight, zoomAround, type Cam, type Rect } from '@/lib/camera'
-import { GROUPS, H, ITEMS, NAV, PNO, THREAD, W, type NavKey, type OpenKey, type PanelKey } from './layout'
+import { GROUPS, H, isProject, ITEMS, NAV, PNO, THREAD, W, type NavKey, type OpenKey, type PanelKey } from './layout'
 import LampCord from './LampCord'
 import Panel from './Panel'
 import { cutOldCv } from './scissors'
@@ -65,7 +65,6 @@ export type DeskLabels = {
 
 type Props = {
   lang: string
-  slugs: string[]
   labels: DeskLabels
   /** Everything lying on the desk (server-rendered). */
   items: ReactNode
@@ -101,7 +100,7 @@ const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-
  * Shift + wheel to pan sideways, Ctrl + wheel or pinch to zoom, arrows and + − 0 on the keyboard. A click flies straight to the
  * object and opens its panel; polaroids open their project pages.
  */
-export default function Desk({ lang, slugs, labels, items, sheet, panels, title, hud }: Props) {
+export default function Desk({ lang, labels, items, sheet, panels, title, hud }: Props) {
   const router = useRouter()
   const toast = useToast()
   const { resolvedTheme } = useTheme()
@@ -612,7 +611,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       clearTimeout(leaveT.current)
       const mine = ++asked.current
       eraseHints()
-      visited.current.add(/^p\d$/.test(key) ? 'work' : key)
+      visited.current.add(isProject(key) ? 'work' : key)
       if (key === 'scissors') {
         toggleScissors()
         return
@@ -637,8 +636,8 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
         flyTo(camDesk())
         return
       }
-      if (key === 'p0' || key === 'p1' || key === 'p2') {
-        const slug = slugs[+key[1]]
+      if (isProject(key)) {
+        const slug = key
         markPolaroidDone([slug])
         const href = `/${lang}/work/${slug}`
         router.prefetch(href)
@@ -700,12 +699,12 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       setPlace(key === 'sheet' ? labels.page : labels.nav[navKey])
       const box = rectOf(GROUPS[key])
       if (key === 'cv') box.h += 340
-      if (key === 'work') markPolaroidDone(slugs)
+      if (key === 'work') markPolaroidDone(GROUPS.work)
       flyTo(camFor(box, false, key === 'cv' ? 1.3 : undefined))
       setOpen(key)
       setShown(key)
     },
-    [camDesk, camFor, eraseHints, flyTo, focusOld, labels.nav, labels.page, lang, printCV, rectOf, router, slugs, snapshotDesk, toast, toggleScissors],
+    [camDesk, camFor, eraseHints, flyTo, focusOld, labels.nav, labels.page, lang, printCV, rectOf, router, snapshotDesk, toast, toggleScissors],
   )
 
   const endTour = useCallback(

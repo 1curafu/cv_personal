@@ -42,7 +42,7 @@ export function negotiateLocale(acceptLanguage: string | null | undefined, cooki
   return defaultLocale
 }
 
-/** The same path in another language: `/de/work/vela` → `/ru/work/vela`. */
+/** The same path in another language: `/de/work/parity` → `/ru/work/parity`. */
 export function swapLocale(pathname: string, to: Locale): string {
   const parts = pathname.split('/')
   if (isLocale(parts[1])) parts[1] = to

@@ -22,20 +22,21 @@ export const work: Record<string, string[]> = {
     'The web app speaks 12 languages. The iPhone app has been in the App Store since November 2026 and needs iOS 26. Android is in progress; there is no release date.',
     'User numbers and revenue are not published.',
   ],
-  'Vela Works': [
-    'His first big TypeScript project, built alone.',
-    'Personal and team tasks with priorities, subtasks, comments, labels, attachments and Markdown notes; drag-and-drop Kanban, calendar and an analytics dashboard.',
-    'Teams with roles (owner, admin, member), invitations by email, realtime updates and an inbox.',
-    'Built with Next.js, React, TypeScript, PostgreSQL on Supabase, Prisma, Zod and Framer Motion. Security: row-level security on all tables, a content security policy and validated inputs.',
+  Parity: [
+    'A native macOS app and command-line tool for comparing a design or reference frame with a running app. Swift and Metal handle the comparison locally.',
+    'A sliding divider and a heatmap reveal changes in position, colour and contrast. The command-line tool exports reports for continuous integration.',
   ],
-  'Trails Management': [
-    'Built alone in May and June 2026 as a school module at BWZ Rapperswil for the tour company RappiTours, and shipped in small releases.',
-    'Routes with several waypoints, walking or cycling, an elevation profile, a weather forecast, GPX import and export, search and filters, private invites and public share pages.',
-    'Built with React, TypeScript, Vite, Tailwind, Zustand, Clerk, Supabase, Mapbox and OpenWeather.',
+  'Agent Island': [
+    'An early-stage macOS app that brings permission requests from Claude Code and Codex to a panel at the top of the screen.',
+    'You can approve or deny a request without leaving the current window. Connecting the agents still requires manual configuration.',
   ],
-  'SkyLi Weathercast': [
-    'Built in 2025 by two people; most of the commits are his.',
-    'Weather from OpenWeather (current, hourly, daily, air quality, UV) and city search from Google Places, with animated backgrounds that follow the weather. Plain JavaScript with a small Node.js and Express server.',
+  'Fitcheck AI': [
+    'His own small, local model for ranking outfits. It learns from pairs of looks he compares and from his ratings.',
+    'A pretrained vision model extracts image features. His linear ranker learns which combination he prefers. This is an experiment separate from the released Fitcheck app.',
+  ],
+  'Zurich Invite': [
+    'A short 3D film made with Blender and Python. The camera follows a journey from Warsaw to Zurich, from a boarding pass to a lakeside cafe at sunrise.',
+    'The full film with sound is on the project page.',
   ],
   'This website': [
     'He made this portfolio, "Atelier Khimich": a desk you can touch, a magazine version, a plain CV and four languages.',
@@ -62,7 +63,7 @@ export const work: Record<string, string[]> = {
   'How he works': [
     'Strengths: he finishes what he starts and ships it, cares about details, learns fast and works independently.',
     'He works openly with AI tools, mainly Claude Code: the AI helps to write code, while the decisions, the architecture and the checking are his.',
-    'Most projects were his own work, but he has built three with others: Commander D, BWTunes and SkyLi.',
+    'Most projects were his own work. Team projects include Commander D and BWTunes.',
     'He enjoys all of it: fullstack web, frontend and design, mobile apps and products with AI.',
   ],
   'What he looks for': [

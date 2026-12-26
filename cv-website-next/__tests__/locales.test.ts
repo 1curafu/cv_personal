@@ -22,7 +22,7 @@ describe('negotiateLocale', () => {
 
 describe('swapLocale', () => {
   it('keeps the rest of the path', () => {
-    expect(swapLocale('/de/work/vela', 'ru')).toBe('/ru/work/vela')
+    expect(swapLocale('/de/work/parity', 'ru')).toBe('/ru/work/parity')
     expect(swapLocale('/en', 'ua')).toBe('/ua')
   })
   it('adds a language to a path without one', () => {

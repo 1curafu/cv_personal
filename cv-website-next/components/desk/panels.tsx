@@ -90,7 +90,7 @@ export function renderPanels(t: Dict, lang: Locale): Record<PanelKey, ReactNode>
           {projects.map((p, i) => (
             <li key={p.slug}>
               {/* Plain <a> so Panel's onClick intercepts cleanly (flyTo + FLIP) while Cmd/middle-click still opens a new tab */}
-              <a href={`/${lang}/work/${p.slug}`} data-go={`p${i}`}>
+              <a href={`/${lang}/work/${p.slug}`} data-go={p.slug}>
                 <em>{ROMAN[i]}.</em>
                 <b>{p.name}</b>
                 <span className="y">{p.year}</span>

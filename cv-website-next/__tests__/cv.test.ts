@@ -14,12 +14,12 @@ const dicts = { en, de, ru, ua }
 describe.each(Object.entries(dicts))('CV in %s', (lang, t) => {
   const doc = cvDoc(t)
 
-  it('has every section, in order, with the three projects', () => {
+  it('has every section, in order, with the four projects', () => {
     const l = t.cvdoc.labels
     expect(doc.sections.map(s => s.label)).toEqual([
       l.profile, l.now, l.experience, l.projects, l.education, l.skills, l.languages, l.references,
     ])
-    expect(doc.sections[3].items.map(e => e.title)).toEqual(['Vela Works', 'Trails Management', 'SkyLi Weathercast'])
+    expect(doc.sections[3].items.map(e => e.title)).toEqual(['Parity', 'Agent Island', 'Fitcheck AI', 'Zurich Invite'])
   })
 
   it('keeps private details off the page', () => {
@@ -42,9 +42,9 @@ describe.each(Object.entries(dicts))('CV in %s', (lang, t) => {
 })
 
 it('puts a tailored note second, for a company', () => {
-  const doc = cvDoc(en, { who: 'For Acme AG', summary: 'Why I fit.', highlights: ['One', 'Two'], order: ['sky', 'vela'] })
+  const doc = cvDoc(en, { who: 'For Acme AG', summary: 'Why I fit.', highlights: ['One', 'Two'], order: ['zurich-invite', 'parity'] })
   expect(doc.sections[1]).toMatchObject({ label: 'For Acme AG', tailored: true })
-  expect(doc.sections[4].items.map(e => e.title)).toEqual(['SkyLi Weathercast', 'Vela Works'])
+  expect(doc.sections[4].items.map(e => e.title)).toEqual(['Zurich Invite', 'Parity'])
   expect(pdfName(doc.name, 'en', 'Acme AG / Zürich')).toBe('Mykhailo-Khimich-CV-en-Acme-AG-Zürich.pdf')
 })
 

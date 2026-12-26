@@ -3,7 +3,7 @@ import { rich } from '@/components/ui/Rich'
 import Phone from '@/components/shared/Phone'
 import { ART, GARMENTS } from '@/components/simple/drawings'
 import { COMMITS } from '@/components/simple/chapters'
-import { person, projects, skills } from '@/content/cv'
+import { person, projectBySlug, skills } from '@/content/cv'
 import type { Dict } from '@/i18n'
 import tree from '@/components/simple/photos/tree.webp'
 import { SCISSORS, SKETCH, SPOOL, STAMP } from './art'
@@ -14,7 +14,8 @@ const svg = (html: string) => ({ dangerouslySetInnerHTML: { __html: html } })
 /** What the needle's tag says over each thing on the desk. */
 function curName(t: Dict, it: Item): string {
   if (it.open === 'fc') return 'Fitcheck'
-  if (it.open === 'p0' || it.open === 'p1' || it.open === 'p2') return projects[+it.open[1]].name
+  const project = projectBySlug(it.id)
+  if (project) return project.name
   const by: Record<string, string> = {
     story: t.cur.story,
     talk: t.cur.talk,
@@ -117,6 +118,22 @@ function Swatches({ touchLabel }: { touchLabel: string }) {
 }
 
 function inner(t: Dict, it: Item): ReactNode {
+  const project = projectBySlug(it.id)
+  if (project) {
+    return (
+      <div className="paper polaroid">
+        <span className="tape" />
+        <div className="ph">
+          <div className="fin" {...svg(ART[project.slug])} />
+          <div className="sk" {...svg(SKETCH[project.slug])} />
+        </div>
+        <div className="cap">
+          <b>{project.name}</b>
+          <span>{project.year}</span>
+        </div>
+      </div>
+    )
+  }
   switch (it.id) {
     case 'tape':
       return (
@@ -151,24 +168,6 @@ function inner(t: Dict, it: Item): ReactNode {
           <span>{t.fc.tag[2]}</span>
         </div>
       )
-    case 'vela':
-    case 'trails':
-    case 'sky': {
-      const p = projects.find(q => q.slug === it.id)!
-      return (
-        <div className="paper polaroid">
-          <span className="tape" />
-          <div className="ph">
-            <div className="fin" {...svg(ART[it.id])} />
-            <div className="sk" {...svg(SKETCH[it.id])} />
-          </div>
-          <div className="cap">
-            <b>{p.name}</b>
-            <span>{p.year}</span>
-          </div>
-        </div>
-      )
-    }
     case 'story':
       return <Pattern t={t} />
     case 'n1':

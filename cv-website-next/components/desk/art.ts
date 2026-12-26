@@ -1,11 +1,36 @@
-// Static drawings for the desk, generated from redesign/mockups/atelier/index.html.
-// Authored here, never user input: safe to render with dangerouslySetInnerHTML.
+import type { ProjectSlug } from '@/content/cv'
 
-/** Pencil sketches over each polaroid; the finished work shows through under the pointer. */
-export const SKETCH: Record<'vela' | 'trails' | 'sky', string> = {
-  "vela": "<svg viewBox=\"0 0 400 300\" preserveAspectRatio=\"xMidYMid slice\"><g fill=\"none\" stroke=\"#3a332c\" stroke-width=\"2\" stroke-linecap=\"round\" filter=\"url(#rough)\"><path d=\"M32 44 h46\"/><rect x=\"30\" y=\"58\" width=\"104\" height=\"58\" rx=\"9\"/><path d=\"M42 74 h44\"/><circle cx=\"118\" cy=\"100\" r=\"6\"/><rect x=\"30\" y=\"128\" width=\"104\" height=\"58\" rx=\"9\"/><path d=\"M42 144 h53\"/><circle cx=\"118\" cy=\"170\" r=\"6\"/><rect x=\"30\" y=\"198\" width=\"104\" height=\"58\" rx=\"9\"/><path d=\"M42 214 h62\"/><circle cx=\"118\" cy=\"240\" r=\"6\"/><path d=\"M152 44 h46\"/><rect x=\"150\" y=\"58\" width=\"104\" height=\"58\" rx=\"9\"/><path d=\"M162 74 h57\"/><circle cx=\"238\" cy=\"100\" r=\"6\"/><rect x=\"150\" y=\"128\" width=\"104\" height=\"58\" rx=\"9\"/><path d=\"M162 144 h66\"/><circle cx=\"238\" cy=\"170\" r=\"6\"/><path d=\"M272 44 h46\"/><rect x=\"270\" y=\"58\" width=\"104\" height=\"58\" rx=\"9\"/><path d=\"M282 74 h70\"/><circle cx=\"358\" cy=\"100\" r=\"6\"/><rect x=\"270\" y=\"128\" width=\"104\" height=\"58\" rx=\"9\"/><path d=\"M282 144 h49\"/><circle cx=\"358\" cy=\"170\" r=\"6\"/><rect x=\"270\" y=\"198\" width=\"104\" height=\"58\" rx=\"9\"/><path d=\"M282 214 h58\"/><circle cx=\"358\" cy=\"240\" r=\"6\"/><path d=\"M20 20 l18 6 M370 280 l-14 -8\" opacity=\".5\"/></g><text x=\"300\" y=\"286\" style=\"font-family:var(--font-cormorant),serif\" font-style=\"italic\" font-size=\"18\" fill=\"#9A5236\">v0.1 sketch</text></svg>",
-  "trails": "<svg viewBox=\"0 0 400 300\" preserveAspectRatio=\"xMidYMid slice\"><g fill=\"none\" stroke=\"#3a332c\" stroke-width=\"1.6\" stroke-linecap=\"round\" filter=\"url(#rough)\"><path d=\"M-20 40 C 90 10, 170 80, 270 34 S 430 70, 440 40\" opacity=\".55\"/><path d=\"M-20 76 C 90 46, 170 114, 270 70 S 430 106, 440 76\" opacity=\".55\"/><path d=\"M-20 112 C 90 82, 170 148, 270 106 S 430 142, 440 112\" opacity=\".55\"/><path d=\"M-20 148 C 90 118, 170 182, 270 142 S 430 178, 440 148\" opacity=\".55\"/><path d=\"M-20 184 C 90 154, 170 216, 270 178 S 430 214, 440 184\" opacity=\".55\"/><path d=\"M-20 220 C 90 190, 170 250, 270 214 S 430 250, 440 220\" opacity=\".55\"/><path d=\"M-20 256 C 90 226, 170 284, 270 250 S 430 286, 440 256\" opacity=\".55\"/><path d=\"M50 250 C 100 210, 120 150, 180 160 S 260 90, 300 110 S 350 60, 360 48\" stroke-width=\"3\"/><circle cx=\"50\" cy=\"250\" r=\"8\"/><circle cx=\"360\" cy=\"48\" r=\"9\"/><path d=\"M230 226 h110\"/></g><text x=\"290\" y=\"286\" style=\"font-family:var(--font-cormorant),serif\" font-style=\"italic\" font-size=\"18\" fill=\"#9A5236\">route idea</text></svg>",
-  "sky": "<svg viewBox=\"0 0 400 300\" preserveAspectRatio=\"xMidYMid slice\"><g fill=\"none\" stroke=\"#3a332c\" stroke-width=\"2\" stroke-linecap=\"round\" filter=\"url(#rough)\"><circle cx=\"290\" cy=\"100\" r=\"44\"/><circle cx=\"290\" cy=\"100\" r=\"70\" stroke-dasharray=\"6 8\" opacity=\".6\"/><text x=\"36\" y=\"130\" style=\"font-family:var(--font-cormorant),serif\" font-size=\"80\" stroke=\"#3a332c\" stroke-width=\"1.4\" fill=\"none\">21°</text><path d=\"M40 160 h120\" /><rect x=\"36\" y=\"200\" width=\"56\" height=\"62\" rx=\"12\"/><rect x=\"104\" y=\"200\" width=\"56\" height=\"62\" rx=\"12\"/><rect x=\"172\" y=\"200\" width=\"56\" height=\"62\" rx=\"12\"/><rect x=\"240\" y=\"200\" width=\"56\" height=\"62\" rx=\"12\"/><rect x=\"308\" y=\"200\" width=\"56\" height=\"62\" rx=\"12\"/></g><text x=\"290\" y=\"290\" style=\"font-family:var(--font-cormorant),serif\" font-style=\"italic\" font-size=\"18\" fill=\"#9A5236\">2 APIs → 1 UI</text></svg>"
+/** Pencil sketches over each polaroid, lifted to reveal the finished work. */
+const pencil = (body: string) => `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <g fill="none" stroke="#3a332c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" filter="url(#rough)">${body}</g>
+</svg>`
+
+export const SKETCH: Record<ProjectSlug, string> = {
+  parity: pencil(`
+    <rect x="40" y="50" width="320" height="198" rx="13"/><path d="M40 76H360M52 63H55M65 63H68M78 63H81"/>
+    <path d="M200 31V268" stroke="#b86a47"/><circle cx="200" cy="159" r="16" fill="#efe8db"/>
+    <path d="M195 154l-5 5 5 5M205 154l5 5-5 5"/>
+    <path d="M73 112H162M73 126H128M73 176H152V210H73Z M233 118H322M233 132H288M237 173H316V207H237Z"/>
+    <path d="M233 112H322M233 176H312V210H233Z" stroke="#b86a47" stroke-dasharray="4 4"/>`),
+  'agent-island': pencil(`
+    <rect x="34" y="56" width="332" height="202" rx="15"/><path d="M34 79H73M327 79H366"/>
+    <path d="M62 56Q76 56 76 70V164Q76 186 98 186H302Q324 186 324 164V70Q324 56 338 56"/>
+    <ellipse cx="109" cy="108" rx="7" ry="12" fill="#3a332c"/><ellipse cx="132" cy="108" rx="7" ry="12" fill="#3a332c"/>
+    <path d="M162 100H262M162 115H219M63 212H167M63 227H131M182 212H226"/>
+    <rect x="88" y="140" width="88" height="33" rx="9"/><rect x="183" y="140" width="129" height="33" rx="9"/>
+    <path d="M127 151l11 11m0-11-11 11M240 155l6 6 10-12" stroke="#b86a47"/>`),
+  'fitcheck-model': pencil(`
+    <g transform="rotate(-6 110 150)"><rect x="42" y="45" width="136" height="210" rx="3"/>
+    <path d="M90 79L96 69H122L129 79L149 89L160 147L146 151L134 112V164H83V112L72 151L58 147L69 89ZM96 69L109 91L122 69M109 91V164M115 106H129V120H115ZM84 177H133L143 230H121L109 192L101 230H78Z"/></g>
+    <g transform="rotate(6 290 150)"><rect x="222" y="45" width="136" height="210" rx="3"/>
+    <path d="M267 74Q289 94 311 74L340 89L329 114L317 109V151H262V109L250 114L239 89ZM267 163H313L331 230H248ZM277 163L266 230M303 163L312 230"/></g>
+    <circle cx="200" cy="150" r="15"/><path stroke="#b86a47" d="M204 143L196 150L204 157"/>`),
+  'zurich-invite': pencil(`
+    <path d="M47 113C100 36 237 34 326 90" stroke-dasharray="4 7" stroke="#b86a47"/>
+    <circle cx="47" cy="113" r="5"/><circle cx="326" cy="90" r="5"/>
+    <path d="M54 164Q65 146 97 145L275 147L312 99H334L314 150L350 160L311 167Q257 182 102 180Q49 178 54 164Z"/>
+    <path d="M73 155L91 152H105L100 158L72 160ZM164 149L131 111H151L219 148M157 173L117 222H143L235 172M119 160H269" stroke-dasharray="4 3"/>
+    <path d="M73 238Q86 222 103 234M224 225Q235 204 251 218Q269 187 297 215Q316 207 327 226H224M63 96Q95 68 120 94Q139 83 149 98H65" opacity=".6"/>`),
 }
 
 export const STAMP = "<svg viewBox=\"0 0 200 200\" class=\"stamp\"><defs><path id=\"sc\" d=\"M100 100 m-74 0 a74 74 0 1 1 148 0 a74 74 0 1 1 -148 0\"/></defs><circle cx=\"100\" cy=\"100\" r=\"96\" fill=\"none\" stroke=\"#B86A47\" stroke-width=\"2\"/><circle cx=\"100\" cy=\"100\" r=\"56\" fill=\"none\" stroke=\"#B86A47\" stroke-width=\"1.5\"/><text style=\"font-family:var(--font-manrope),sans-serif\" font-weight=\"800\" font-size=\"17\" letter-spacing=\"3.2\" fill=\"#B86A47\"><textPath href=\"#sc\">ATELIER KHIMICH · HANDMADE SOFTWARE · EST. 2022 ·</textPath></text><text x=\"100\" y=\"114\" text-anchor=\"middle\" style=\"font-family:var(--font-cormorant),serif\" font-style=\"italic\" font-size=\"40\" fill=\"#B86A47\">MK</text></svg>"

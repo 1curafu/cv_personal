@@ -202,7 +202,7 @@ export default function Magazine({ lang, t }: { lang: Locale; t: Dict }) {
               </h3>
               <span className="k">{m.rail.count}</span>
             </div>
-            <div className="rail" id="rail">
+            <div className="rail" id="rail" style={{ '--hangers': projects.length + 2 } as React.CSSProperties}>
               <div className="hang info">
                 <Html html={HANGER} className="contents" />
                 <div className="tag">

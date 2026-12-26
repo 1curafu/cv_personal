@@ -94,8 +94,8 @@ test.describe('Atelier Khimich smoke suite', () => {
   })
 
   test('project page matches garment-spec layout, navigates with arrows, and returns to desk on Esc', async ({ page }) => {
-    await page.goto('/en/work/vela', { waitUntil: 'networkidle' })
-    await expect(page.locator('h1.pj-t')).toContainText('Vela')
+    await page.goto('/en/work/parity', { waitUntil: 'networkidle' })
+    await expect(page.locator('h1.pj-t')).toContainText('Parity')
     await expect(page.locator('.pj-spec')).toBeVisible()
     await expect(page.locator('.pj-pts li')).toHaveCount(3)
 
@@ -105,8 +105,8 @@ test.describe('Atelier Khimich smoke suite', () => {
 
     // ArrowRight goes to next project, Escape returns to live desk
     await page.keyboard.press('ArrowRight')
-    await page.waitForURL('**/en/work/trails')
-    await expect(page.locator('h1.pj-t')).toContainText('Trails')
+    await page.waitForURL('**/en/work/agent-island')
+    await expect(page.locator('h1.pj-t')).toContainText('Agent Island')
 
     await page.keyboard.press('Escape')
     await page.waitForURL('**/en#desk')
@@ -208,7 +208,7 @@ test.describe('Atelier Khimich smoke suite', () => {
     // Open project from Work panel -> browser Back returns straight to live desk (not story start)
     await page.click('.tapenav button[data-go="work"]')
     await page.locator('.panel .pidx a').first().click()
-    await page.waitForURL('**/en/work/vela', { timeout: 8_000 })
+    await page.waitForURL('**/en/work/parity', { timeout: 8_000 })
     await page.waitForTimeout(400)
     await page.goBack()
     await page.waitForURL('**/en', { timeout: 8_000 })

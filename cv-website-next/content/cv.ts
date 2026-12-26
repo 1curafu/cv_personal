@@ -27,42 +27,48 @@ export const fitcheck = {
   linesOfCode: '400k',
 } as const
 
-export type ProjectSlug = 'vela' | 'trails' | 'sky'
+export type ProjectSlug = 'parity' | 'agent-island' | 'fitcheck-model' | 'zurich-invite'
 
 export type Project = {
   slug: ProjectSlug
   name: string
   year: number
   stack: string[]
-  live: string
-  code: string
+  status: 'openSource' | 'early' | 'experiment' | 'film'
+  code?: string
 }
 
-/** In the order they lie on the desk; dictionary arrays (`short`, `pjx`, `projectsLong`) use the same order. */
+/** Desk, magazine, CV and dictionary arrays (short, pjx, projectsLong) share this order. */
 export const projects: Project[] = [
   {
-    slug: 'vela',
-    name: 'Vela Works',
+    slug: 'parity',
+    name: 'Parity',
     year: 2026,
-    stack: ['Next.js', 'TypeScript', 'Supabase'],
-    live: 'https://www.vela.works/',
-    code: 'https://github.com/1curafu/Task-Manager',
+    stack: ['Swift', 'Metal', 'macOS'],
+    status: 'openSource',
+    code: 'https://github.com/1curafu/parity',
   },
   {
-    slug: 'trails',
-    name: 'Trails Management',
+    slug: 'agent-island',
+    name: 'Agent Island',
     year: 2026,
-    stack: ['React', 'TypeScript', 'Supabase'],
-    live: 'https://trails-management-app.vercel.app',
-    code: 'https://github.com/bwz-imst24a-projects/trails-management-app-mykhailo',
+    stack: ['Swift', 'SwiftUI', 'AppKit'],
+    status: 'early',
+    code: 'https://github.com/1curafu/agent-island',
   },
   {
-    slug: 'sky',
-    name: 'SkyLi Weathercast',
-    year: 2025,
-    stack: ['JavaScript', 'Node', 'APIs'],
-    live: 'https://skyli-weathercast.onrender.com/',
-    code: 'https://github.com/1curafu/SkyLi-Weathercast',
+    slug: 'fitcheck-model',
+    name: 'Fitcheck AI',
+    year: 2026,
+    stack: ['Python', 'scikit-learn', 'ONNX'],
+    status: 'experiment',
+  },
+  {
+    slug: 'zurich-invite',
+    name: 'Zurich Invite',
+    year: 2026,
+    stack: ['Blender', 'Python'],
+    status: 'film',
   },
 ]
 
@@ -127,10 +133,10 @@ const SITE = ['TypeScript', 'React', 'Next.js', 'Tailwind', 'HTML & CSS', 'Respo
 
 /** What each project (and this website, `site`) is made of, by the names in `skills`. */
 export const madeOf: { key: string; tools: string[] }[] = [
-  ...[fitcheck, ...projects].map(p => {
-    const stack = p.stack.map(s => (s === 'APIs' ? 'REST APIs' : s))
-    return { key: p.name, tools: skills.filter(s => stack.includes(s.name)).map(s => s.name) }
-  }),
+  ...[fitcheck, ...projects].map(p => ({
+    key: p.name,
+    tools: skills.filter(s => p.stack.some(tool => tool === s.name)).map(s => s.name),
+  })),
   { key: 'site', tools: SITE },
 ]
 

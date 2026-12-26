@@ -8,8 +8,8 @@ import ThreadLink from '@/components/ui/ThreadLink'
 import ProjectBack from '@/components/work/ProjectBack'
 import ProjectControls from '@/components/work/ProjectControls'
 import ProjectFlip from '@/components/work/ProjectFlip'
-import { projects } from '@/content/cv'
-import { getDictionary, htmlLang, isLocale, locales } from '@/i18n'
+import { fitcheck, projects } from '@/content/cv'
+import { getDictionary, htmlLang, isLocale, localeNames, locales } from '@/i18n'
 import '@/components/work/work.css'
 
 export const dynamicParams = false
@@ -33,10 +33,9 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/work/[slug
   }
 }
 
-const ROMAN = ['i', 'ii', 'iii']
-const hostOf = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
+const ROMAN = ['i', 'ii', 'iii', 'iv']
 
-/** Split `"Vela Works"` into `["Vela", "Works"]` so the second word sits in italic terracotta. */
+/** Set everything after the first word in italic terracotta. */
 function splitName(name: string): [string, string] {
   const idx = name.indexOf(' ')
   return idx < 0 ? [name, ''] : [name.slice(0, idx), name.slice(idx + 1)]
@@ -76,7 +75,7 @@ export default async function ProjectPage({ params }: PageProps<'/[lang]/work/[s
 
         <h1 className="pj-t">
           {firstWord}
-          {restWords && <em>{restWords}</em>}
+          {restWords && <> <em>{restWords}</em></>}
         </h1>
 
         <div className="pj-grid">
@@ -98,25 +97,49 @@ export default async function ProjectPage({ params }: PageProps<'/[lang]/work/[s
               </div>
               <div>
                 <dt>{t.pj.status}</dt>
-                <dd>
-                  {t.pj.live} · {hostOf(p.live)}
-                </dd>
+                <dd>{t.pj[p.status]}</dd>
               </div>
             </dl>
             <p className="pj-acts">
-              <ThreadLink href={p.live}>{t.pj.visit}</ThreadLink>
-              <ThreadLink href={p.code}>{t.pj.src}</ThreadLink>
+              {p.code && <ThreadLink href={p.code}>{t.pj.src}</ThreadLink>}
+              {p.slug === 'fitcheck-model' && <ThreadLink href={fitcheck.site}>{t.fc.open}</ThreadLink>}
+              {p.slug === 'zurich-invite' && <ThreadLink dir="external" href="/work/zurich-invite-credits.txt" target="_blank" rel="noopener noreferrer">{t.pj.credits}</ThreadLink>}
             </p>
           </div>
 
           <figure className="pj-art">
-            <div
-              data-flip-art=""
-              className="pj-img"
-              role="img"
-              aria-label={p.name}
-              dangerouslySetInnerHTML={{ __html: ART[p.slug] }}
-            />
+            {p.slug === 'zurich-invite' ? (
+              <video
+                data-flip-art=""
+                className="pj-img"
+                aria-label={t.pj.video}
+                controls
+                playsInline
+                preload="none"
+                poster="/work/zurich-invite.webp"
+                src="/work/zurich-invite.mp4"
+              >
+                {locales.map(l => (
+                  <track
+                    key={l}
+                    kind="captions"
+                    src={`/work/zurich-invite-${htmlLang(l)}.vtt`}
+                    srcLang={htmlLang(l)}
+                    label={localeNames[l]}
+                    default={lang === l && l !== 'ru'}
+                  />
+                ))}
+                <a href="/work/zurich-invite.mp4">{t.pj.video}</a>
+              </video>
+            ) : (
+              <div
+                data-flip-art=""
+                className="pj-img"
+                role="img"
+                aria-label={p.name}
+                dangerouslySetInnerHTML={{ __html: ART[p.slug] }}
+              />
+            )}
             <figcaption>
               {t.pj.plate} {ROMAN[i].toUpperCase()} · {p.name}, {p.year}
             </figcaption>

@@ -145,37 +145,46 @@ const de: Dict = {
     ]
   },
   "work": {
-    "h": "Drei <em>Stücke</em>",
+    "h": "Vier <em>Stücke</em>",
     "p": "Jedes hat eine eigene Seite mit eigenem Link. Wähle einen Namen oder klicke auf ein Polaroid auf dem Tisch."
   },
   "short": [
-    "Team-Task-Manager: Kanban, Kalender, Echtzeit, Rollen.",
-    "Wanderrouten auf interaktiven Karten für einen Tour-Anbieter.",
-    "Wetter und Ortssuche in einer klaren Oberfläche."
+    "Design und laufende App auf dem Mac vergleichen.",
+    "Anfragen von KI-Agenten direkt am oberen Bildschirmrand beantworten.",
+    "Ein kleines Modell für Fitcheck lernt meinen Modegeschmack.",
+    "Ein 3D-Kurzfilm über einen Flug von Warschau nach Zürich."
   ],
   "pjx": [
     [
-      "Teams, die gemeinsam planen und liefern",
+      "Design und Entwicklung",
       [
-        "Kanban-Board und Kalender für das ganze Team",
-        "Echtzeit-Updates und Team-Rollen",
-        "Supabase-Auth, Storage und Row-Level-Security"
+        "Ein verschiebbarer Regler legt den Blick auf das Figma-Design oder das Fenster der laufenden App frei.",
+        "Eine Heatmap unterscheidet verschobene Elemente von Farbänderungen.",
+        "Über die Kommandozeile laufen die Prüfungen auch in der CI-Pipeline und liefern einen Bericht."
       ]
     ],
     [
-      "Ein lokaler Tour-Anbieter",
+      "Entwicklerinnen und Entwickler, die mit KI-Agenten arbeiten",
       [
-        "Routen auf interaktiven Karten planen und teilen",
-        "Live-Wetter, GPX-Import und -Export",
-        "Echtzeit-Sync, Clerk-Auth und Supabase"
+        "Das Panel zeigt, welcher Agent um Erlaubnis bittet und welchen Befehl er ausführen will.",
+        "Anfragen lassen sich direkt im Panel erlauben oder ablehnen.",
+        "Wer im Terminal antwortet, sieht die Anfrage auch im Panel verschwinden."
       ]
     ],
     [
-      "Alle, die zum Himmel schauen",
+      "Fitcheck, meinen KI-Stylisten",
       [
-        "OpenWeather und Google Places in einer Ansicht vereint",
-        "Genaue, ortsbezogene Bedingungen",
-        "Eine klare, responsive Oberfläche"
+        "Ich vergleiche zwei Outfits, wähle das bessere und halte fest, was ich ändern würde.",
+        "Ein vortrainiertes Modell extrahiert Merkmale aus den Fotos. Damit trainiere ich mein eigenes lineares Ranking-Modell.",
+        "An neuen Paaren prüfe ich, wie oft das Modell und ich uns einig sind. Das Experiment läuft getrennt von der veröffentlichten App."
+      ]
+    ],
+    [
+      "Eine persönliche Einladung nach Zürich",
+      [
+        "In Blender habe ich die Kabine bis zur Gurtschnalle und den Krümeln auf dem Klapptisch nachgebaut.",
+        "Die Kamera verlässt die Kabine, steigt über die Wolken bis zur Europakarte auf und kehrt zum Fensterplatz zurück.",
+        "Auf die Lichter der Altstadt folgen der Sonnenaufgang und das Frühstück am See."
       ]
     ]
   ],
@@ -186,14 +195,18 @@ const de: Dict = {
     "made": "Gemacht für",
     "stack": "Stack",
     "status": "Status",
-    "live": "Live",
-    "visit": "Live-Seite öffnen",
     "src": "Quellcode lesen",
     "plate": "Tafel",
     "prev": "← Vorherige",
     "next": "Nächste →",
     "copied": "Link kopiert",
-    "more": "Weitere Arbeiten"
+    "more": "Weitere Arbeiten",
+    "openSource": "Open Source",
+    "early": "In Entwicklung",
+    "experiment": "Lokales Experiment",
+    "film": "Kurzfilm · 1:39",
+    "credits": "Bild- und Tonnachweise",
+    "video": "Zurich Invite mit Ton abspielen"
   },
   "story": {
     "h": "Vom Python-Kurs <em>zum Gründer</em>",
@@ -320,7 +333,7 @@ const de: Dict = {
     [
       "Ende 2025",
       "Voll auf React & TypeScript gesetzt",
-      "Meinen Fokus auf modernes Frontend verlagert und mein erstes grosses TypeScript-Projekt veröffentlicht — Vela Works, einen vollständigen Team-Task-Manager."
+      "Ich bin auf React und TypeScript umgestiegen und habe mich damit beschäftigt, wie eine Oberfläche reagiert, wenn mehrere Personen gleichzeitig damit arbeiten."
     ],
     [
       "April 2026",
@@ -334,9 +347,10 @@ const de: Dict = {
     ]
   ],
   "projectsLong": [
-    "Ein Fullstack-Tool für Teamarbeit und Aufgabenverwaltung — Kanban, Kalender, Echtzeit-Updates und Team-Rollen, gebaut mit Next.js und Supabase (Auth, Storage, Row-Level-Security).",
-    "Eine App zur Verwaltung von Wanderrouten für einen lokalen Tour-Anbieter — Routen auf interaktiven Karten planen und teilen, mit Live-Wetter, GPX-Import/-Export und Echtzeit-Sync, gestützt auf Clerk-Auth und Supabase.",
-    "Eine Wetter-App, die OpenWeather und Google Places in einer sauberen, responsiven Oberfläche für präzise, ortsbezogene Vorhersagen vereint."
+    "Parity vergleicht ein Design mit einer laufenden macOS-App und zeigt Abweichungen bei Abständen, Farben und Animationen. Der Vergleich läuft lokal auf dem Mac.",
+    "Agent Island zeigt Anfragen von Claude Code und Codex am oberen Bildschirmrand des Mac an. So lässt sich eine Aktion erlauben oder ablehnen, ohne das Fenster zu wechseln.",
+    "Für Fitcheck entwickle ich ein kleines KI-Modell. Es lernt aus meinen Entscheidungen zwischen jeweils zwei Outfits und sortiert Kombinationen nach meinem Geschmack.",
+    "Aus einer Einladung nach Zürich habe ich einen 3D-Kurzfilm gemacht. Mit Blender und Python habe ich die Reise von der Bordkarte in Warschau bis zum Frühstück am Zürichsee gestaltet."
   ],
   "guide": {
     "tag": "Zeig mir den Tisch",
@@ -351,13 +365,13 @@ const de: Dict = {
     ],
     "tour": [
       "Fitcheck: mein eigenes Startup, ein KI-Stylist für die Kleider, die du schon hast.",
-      "Drei Projekte. Jedes Polaroid öffnet eine eigene Seite.",
+      "Vier Projekte. Jedes Polaroid öffnet eine eigene Seite.",
       "Der Drucker druckt mein CV. Als PDF laden oder für deine Firma drucken.",
       "Und der Umschlag: schreib mir, ich antworte meist innerhalb eines Tages."
     ],
     "nudge": {
       "fc": "hier ist mein Startup",
-      "work": "drei Projekte, öffne eins",
+      "work": "vier Projekte, öffne eins",
       "cv": "hier kommt mein CV raus",
       "contact": "schreib mir einen Brief",
       "skills": "fass den Stoff an",
@@ -420,7 +434,7 @@ const de: Dict = {
       ],
       [
         "Die <i>Kollektion</i>",
-        "Ausgewählte Arbeiten, 2025 — 2026. Auf der Stange wie eine neue Saison."
+        "Ausgewählte Arbeiten aus dem Jahr 2026. Auf der Stange wie eine neue Kollektion."
       ],
       [
         "Das <i>Interview</i>",
@@ -445,10 +459,10 @@ const de: Dict = {
     },
     "rail": {
       "head": "Ausgewählte <em>Arbeiten</em>",
-      "count": "03 Stücke · 2025 — 2026",
-      "infoK": "Die Kollektion · 2025 — 2026",
-      "infoB": "Drei Stücke, <em>alle von Grund auf gebaut.</em>",
-      "infoP": "Jedes Etikett öffnet die ganze Geschichte: was es ist, der Stack und die Links.",
+      "count": "04 Stücke · 2026",
+      "infoK": "Die Kollektion · 2026",
+      "infoB": "Zwei Mac-Apps, <em>ein Modell und ein Film.</em>",
+      "infoP": "Öffne ein Etikett und schau dir an, wie das Projekt entstanden ist. Beim letzten siehst du den ganzen Film.",
       "moreK": "Noch in der Werkstatt",
       "moreB": "Mehr Stücke im <em>Archiv.</em>",
       "hint": "Scrollen bewegt die Stange · Bügel anstossen · Klick öffnet",
@@ -601,7 +615,7 @@ const de: Dict = {
       ],
       [
         "Tools",
-        "Git, Bash"
+        "Git, Bash, Blender"
       ]
     ],
     "langs": [

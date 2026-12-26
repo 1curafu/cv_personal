@@ -3,7 +3,7 @@ import { person, projects } from '@/content/cv'
 const path = (url: string) => url.toLowerCase().replace('https://github.com/', '').replace(/\/+$/, '')
 const OWNER = path(person.links.github)
 /** Project repositories that live under another account, such as the school's. */
-export const ELSEWHERE = projects.map(p => path(p.code)).filter(r => !r.startsWith(`${OWNER}/`))
+export const ELSEWHERE = projects.flatMap(p => p.code ? [path(p.code)] : []).filter(r => !r.startsWith(`${OWNER}/`))
 
 /**
  * Anyone can write his name and email into a commit of their own, and GitHub's search then lists it

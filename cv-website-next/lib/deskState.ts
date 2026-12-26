@@ -5,8 +5,8 @@ import type { Tailored } from '@/content/cvDoc'
 
 type AskEntry = { q: string; answer: string; lang: string }
 
-const ASK_KEY = 'atelier-ask-state'
-const TAILOR_KEY = 'atelier-tailored-cv'
+const ASK_KEY = 'atelier-ask-state-v2'
+const TAILOR_KEY = 'atelier-tailored-cv-v2'
 const DONE_KEY = 'atelier-done-polaroids'
 const SNAP_KEY = 'atelier-desk-snap'
 export const REVERSE_FLIP_KEY = 'atelier-rflip'

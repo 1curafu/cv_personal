@@ -30,7 +30,7 @@ export default function ProjectControls({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null
-      if (t?.closest('input, textarea, select, [role="menu"]') || document.body.classList.contains('lm-open')) return
+      if (document.fullscreenElement || t?.closest('input, textarea, select, video, [role="menu"]') || document.body.classList.contains('lm-open')) return
       if (e.key === 'Escape') {
         e.preventDefault()
         const toSimple = isWorkFromSimple()

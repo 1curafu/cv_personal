@@ -28,7 +28,7 @@ Branch: `claude/project-thread-hqs636`. Nothing is merged to `main` until Mykhai
 | --- | --- |
 | `/` | Redirects to the visitor's language (cookie, then `Accept-Language`, else `en`). |
 | `/[lang]` | The atelier: story, then the desk. `lang` is `en`, `de`, `ru` or `ua` (`<html lang="uk">` for ua). |
-| `/[lang]/work/[slug]` | Project page (vela, trails, sky). Opens over the desk with a FLIP when navigated from a polaroid; a full page when opened directly. |
+| `/[lang]/work/[slug]` | Project page (parity, agent-island, fitcheck-model, zurich-invite). Opens over the desk with a FLIP when navigated from a polaroid; a full page when opened directly. |
 | `/[lang]/simple` | The simple version (magazine). |
 | `/[lang]/cv` | The plain typographic CV with print CSS. |
 | `/api/ask`, `/api/tailor` | AI routes. |
@@ -250,7 +250,7 @@ all four languages (`en`, `de`, `ru`, `ua`), both themes (`dark` and `light`), a
 - Per-language OG images: `app/[lang]/opengraph-image.tsx` (Atelier dark/paper/terracotta
   palette, translated description & role, no purple, no custom domain) + `metadataBase` in
   `app/[lang]/layout.tsx`.
-- `app/sitemap.ts` (all 4 locales × atelier, simple, cv, 3 project pages; excludes `/kit`)
+- `app/sitemap.ts` (all 4 locales × atelier, simple, cv, 4 project pages; excludes `/kit`)
   and `app/robots.ts` (disallows `/[lang]/kit` and `/api/`).
 
 ### Audit findings & fixes

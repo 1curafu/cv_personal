@@ -9,7 +9,6 @@ import Desk from '@/components/desk/Desk'
 import DeskItems from '@/components/desk/DeskItems'
 import { renderPanels } from '@/components/desk/panels'
 import { plain } from '@/components/ui/Rich'
-import { projects } from '@/content/cv'
 import { getDictionary, isLocale } from '@/i18n'
 import '@/components/desk/desk.css'
 
@@ -26,7 +25,6 @@ export default async function Page({ params }: PageProps<'/[lang]'>) {
       <main>
         <Desk
           lang={lang}
-          slugs={projects.map(p => p.slug)}
           labels={{
             label: t.desk.label,
             sections: t.desk.sections,

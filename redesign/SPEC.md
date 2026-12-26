@@ -92,7 +92,7 @@ the mockup) and the URL changes to `/de`, `/ru`, `/ua`.
 | Object | Opens |
 | --- | --- |
 | Phone, jacket, shoes, Fitcheck tag | Fitcheck panel (founder, status, stack, steps, Open Fitcheck, App Store) |
-| Three polaroids | Project page with its own URL `/[lang]/work/[slug]` (FLIP from the polaroid) |
+| Four polaroids | Project page with its own URL `/[lang]/work/[slug]` (FLIP from the polaroid) |
 | Sewing pattern (git graph) | Story panel, latest commit from the GitHub API |
 | Four question stickies + photo | Interview panel |
 | Fabric swatches (Three.js cloth, 18 skills) | Skills panel with stitch levels out of 5 |

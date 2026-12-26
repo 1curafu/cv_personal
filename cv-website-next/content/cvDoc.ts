@@ -56,7 +56,7 @@ export function cvDoc(t: Dict, tailored?: Tailored): CvDoc {
         items: projs.map(({ p, i }) => ({
           title: p.name,
           date: String(p.year),
-          sub: `${p.stack.join(' · ')} · ${host(p.live)}`,
+          sub: [...p.stack, p.code ? host(p.code) : t.pj[p.status]].join(' · '),
           text: t.projectsLong[i],
         })),
       },

@@ -1,3 +1,5 @@
+import { projects, type ProjectSlug } from '@/content/cv'
+
 /**
  * Where everything lies on the desk (SPEC 4), in desk pixels. The desk is 3600 × 2400;
  * the grown page sits in the middle. Positions come from the approved mockup.
@@ -5,9 +7,9 @@
 export const W = 3600
 export const H = 2400
 
-/** What a click opens: a panel key, a project page (p0, p1, p2), or the scissors / old CV easter egg. */
-export type OpenKey = 'sheet' | 'fc' | 'work' | 'story' | 'talk' | 'skills' | 'ask' | 'cv' | 'contact' | 'p0' | 'p1' | 'p2' | 'scissors' | 'oldcv'
-export type PanelKey = Exclude<OpenKey, 'p0' | 'p1' | 'p2' | 'scissors' | 'oldcv'>
+export type PanelKey = 'sheet' | 'fc' | 'work' | 'story' | 'talk' | 'skills' | 'ask' | 'cv' | 'contact'
+export type OpenKey = PanelKey | ProjectSlug | 'scissors' | 'oldcv'
+export const isProject = (key: string): key is ProjectSlug => projects.some(p => p.slug === key)
 export type NavKey = 'overview' | 'fc' | 'work' | 'story' | 'talk' | 'skills' | 'ask' | 'cv' | 'contact'
 
 export type Item = {
@@ -26,6 +28,13 @@ export type Item = {
   cls?: string
 }
 
+const polaroids: Record<ProjectSlug, Pick<Item, 'x' | 'y' | 'r'>> = {
+  parity: { x: 2190, y: 500, r: -5 },
+  'agent-island': { x: 2560, y: 585, r: 6 },
+  'fitcheck-model': { x: 2170, y: 888, r: 4 },
+  'zurich-invite': { x: 2550, y: 962, r: -4 },
+}
+
 export const ITEMS: Item[] = [
   { id: 'tape', x: 300, y: 2040, w: 1800, h: 46, r: -1.5, decor: true },
   { id: 'ring', x: 3020, y: 560, w: 190, h: 190, r: 0, decor: true },
@@ -36,9 +45,7 @@ export const ITEMS: Item[] = [
   { id: 'jacket', x: 830, y: 560, w: 200, h: 200, r: -14, open: 'fc', drag: true },
   { id: 'shoes', x: 860, y: 860, w: 180, h: 108, r: 10, open: 'fc', drag: true },
   { id: 'fctag', x: 1110, y: 1090, w: 280, r: 3, open: 'fc', drag: true },
-  { id: 'vela', x: 2190, y: 500, w: 300, r: -5, open: 'p0', drag: true },
-  { id: 'trails', x: 2560, y: 640, w: 300, r: 6, open: 'p1', drag: true },
-  { id: 'sky', x: 2290, y: 990, w: 300, r: -3, open: 'p2', drag: true },
+  ...projects.map(({ slug }) => ({ id: slug, ...polaroids[slug], w: 300, open: slug, drag: true })),
   { id: 'story', x: 380, y: 1150, w: 660, r: -2, open: 'story' },
   { id: 'n1', x: 1085, y: 1395, w: 220, h: 220, r: -4, open: 'talk', drag: true },
   { id: 'n2', x: 1345, y: 1445, w: 220, h: 220, r: 5, open: 'talk', drag: true },
@@ -61,10 +68,11 @@ export const SHEET = { x: 1500, y: 930, w: 600, h: 420 }
 export const GROUPS: Record<OpenKey, string[]> = {
   sheet: ['sheet'],
   fc: ['fc', 'fctag', 'jacket', 'shoes'],
-  work: ['vela', 'trails', 'sky'],
-  p0: ['vela'],
-  p1: ['trails'],
-  p2: ['sky'],
+  work: projects.map(p => p.slug),
+  parity: ['parity'],
+  'agent-island': ['agent-island'],
+  'fitcheck-model': ['fitcheck-model'],
+  'zurich-invite': ['zurich-invite'],
   story: ['story'],
   talk: ['n1', 'n2', 'n3', 'n4', 'me'],
   skills: ['cloth', 'sklabel'],
@@ -92,13 +100,13 @@ export const NAV: [NavKey, number][] = [
 export const PNO: Record<PanelKey, string> = {
   sheet: '00',
   fc: '01',
-  work: '02–04',
-  story: '05',
-  talk: '06',
-  skills: '07',
-  ask: '08',
-  cv: '09',
-  contact: '10',
+  work: '02–05',
+  story: '06',
+  talk: '07',
+  skills: '08',
+  ask: '09',
+  cv: '10',
+  contact: '11',
 }
 
 /** Sticky-note colours for the four interview questions. */

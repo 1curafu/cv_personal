@@ -20,14 +20,14 @@ test('the toolkit: buttons fall in, a project is sewn, everything can be reached
   const { tk, errors } = await open(page)
   await expect(tk).toHaveAttribute('data-in', '')
   const projects = tk.getByRole('group').getByRole('button')
-  await expect(projects).toHaveCount(5)
+  await expect(projects).toHaveCount(6)
   await expect(projects.first()).toHaveAttribute('aria-pressed', 'true', { timeout: 40_000 })
   const said = tk.locator('[aria-live]')
   await expect(said).toContainText('Fitcheck')
 
   await projects.nth(3).click()
   await expect(projects.first()).toHaveAttribute('aria-pressed', 'false')
-  await expect(said).toContainText('SkyLi Weathercast')
+  await expect(said).toContainText('Fitcheck AI')
   await projects.nth(3).click()
   await expect(projects.nth(3)).toHaveAttribute('aria-pressed', 'false')
 

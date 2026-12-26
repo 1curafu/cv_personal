@@ -42,7 +42,7 @@ test('one mouse move pans the sheet, middle drag pans across loose objects', asy
   await page.mouse.up()
   expect(await camera(page)).toEqual({ ...before, x: before.x + 90 })
   await expect(page.locator('.desk')).not.toHaveClass(/p-open/)
-  const photo = page.locator('#it-vela')
+  const photo = page.locator('#it-parity')
   const offset = () => photo.evaluate(el => getComputedStyle(el).transform)
   const initial = await offset()
   const r = (await photo.boundingBox())!

@@ -22,11 +22,12 @@ numbers and emails) are deliberately **not** stored here and must never be publi
 
 ## Projects
 
-| Project | Year | Stack | Live | Code |
-| --- | --- | --- | --- | --- |
-| Vela Works (team task manager) | 2026 | Next.js · TypeScript · Supabase | https://www.vela.works/ | https://github.com/1curafu/Task-Manager |
-| Trails Management (hiking routes for a tour company) | 2026 | React · TypeScript · Supabase | https://trails-management-app.vercel.app | https://github.com/bwz-imst24a-projects/trails-management-app-mykhailo |
-| SkyLi Weathercast (OpenWeather and Google Places) | 2025 | JavaScript · Node · APIs | https://skyli-weathercast.onrender.com/ | https://github.com/1curafu/SkyLi-Weathercast |
+| Project | Year | Stack | Availability |
+| --- | --- | --- | --- |
+| Parity (design and app comparison) | 2026 | Swift · Metal · macOS | [Source](https://github.com/1curafu/parity) |
+| Agent Island (coding agent requests) | 2026 | Swift · SwiftUI · AppKit | [In development](https://github.com/1curafu/agent-island) |
+| Fitcheck AI (personal outfit ranking) | 2026 | Python · scikit-learn · ONNX | Local experiment separate from the app |
+| Zurich Invite (short film) | 2026 | Blender · Python | Full film on the project page, with an anonymised boarding pass |
 
 ## Education
 
