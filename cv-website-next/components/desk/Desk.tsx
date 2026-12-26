@@ -5,7 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 import { useTheme } from 'next-themes'
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { clamp, fit, flight, zoomAround, type Cam, type Rect } from '@/lib/camera'
 import { GROUPS, H, isProject, ITEMS, NAV, PNO, THREAD, W, type NavKey, type OpenKey, type PanelKey } from './layout'
 import LampCord from './LampCord'
@@ -26,7 +26,7 @@ import {
 } from '@/lib/deskState'
 import { FRAME } from '@/lib/fixedStep'
 import { pageHash, rememberRoute, setHash } from '@/lib/hash'
-import { clearKeepScroll, takeScroll } from '@/lib/keepScroll'
+import { cancelRestoreScroll, clearKeepScroll, takeScroll } from '@/lib/keepScroll'
 import { snd } from '@/lib/sound'
 import { createThrow, type Throw } from './throw'
 
@@ -897,7 +897,7 @@ export default function Desk({ lang, labels, items, sheet, panels, title, hud }:
     /** Reads the window and lays the grown page out for it. */
     const measure = () => {
       const el = stage.current
-      if (!el) return
+      if (!el || !el.isConnected) return
       const w = innerWidth
       const h = el.clientHeight || innerHeight
       view.current = { w, h }
@@ -1120,11 +1120,23 @@ export default function Desk({ lang, labels, items, sheet, panels, title, hud }:
       tourTl.current = null
       story.current?.kill()
       story.current = null
+      cancelRestoreScroll()
       throwRef.current?.kill()
       throwRef.current = null
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once; size() reads refs
   }, [])
+
+  // Kill the story's global ScrollTrigger listeners synchronously on unmount so the next
+  // route's `useLayoutEffect` (e.g. MagazineShell) never receives a stale scroll restore.
+  useLayoutEffect(
+    () => () => {
+      story.current?.kill()
+      story.current = null
+      cancelRestoreScroll()
+    },
+    [],
+  )
 
   // ---------- pan, pinch, wheel
   useEffect(() => {

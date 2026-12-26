@@ -13,6 +13,7 @@ import { CHAPTERS, COMMITS, PAGES } from './chapters'
 import { ART, HANGER } from './drawings'
 import Toolkit from './Toolkit'
 import cover from './photos/cover.webp'
+import coverFg from './photos/cover-fg.webp'
 import fountain from './photos/fountain.webp'
 import harbour from './photos/harbour.webp'
 import night from './photos/night.webp'
@@ -90,7 +91,7 @@ export default function Magazine({ lang, t }: { lang: Locale; t: Dict }) {
           </ol>
         </div>
         <div className="cover-page" id="coverPage">
-          <Image src={cover} alt={m.iv.photo} priority sizes="(max-width: 860px) 56vw, 380px" />
+          <Image src={cover} alt={m.iv.photo} priority sizes="(max-width: 860px) 56vw, 400px" />
           <div className="shade" />
           <div className="issue k" style={{ color: 'color-mix(in srgb, var(--cov-ink) 85%, transparent)' }}>
             <span>{m.issueLine[0]}</span>
@@ -104,6 +105,7 @@ export default function Magazine({ lang, t }: { lang: Locale; t: Dict }) {
               </span>
             ))}
           </h1>
+          <Image src={coverFg} alt="" aria-hidden="true" className="cover-fg" priority sizes="(max-width: 860px) 56vw, 400px" />
           <div className="lines">
             <div className="cl" data-cl="l">
               <span className="wx" data-wx-cover="">

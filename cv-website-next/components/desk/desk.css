@@ -559,3 +559,14 @@ body:has(.desk) header::before { display: none; }
 @keyframes desk-pulse { from { transform: scale(1); opacity: 1; } to { transform: scale(3); opacity: 0; } }
 .desk .trace .pulse-ring { position: absolute; width: 14px; height: 14px; border: 2px solid #B86A47; border-radius: 50%; animation: desk-pulse 1.6s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) { .desk .trace .pulse-ring { animation: none; opacity: 0; } }
+
+/* Vogue-style cover depth: keep KHIMICH behind the subject's hair and clear of the face */
+.desk .e4 .pg.cov { --cm-top: 7vh; --cm-fs: clamp(80px, min(19.5vw, 27vh), 270px); }
+.desk .cov .c-mast { top: var(--cm-top); font-size: var(--cm-fs); }
+.desk .cov .c-ph { z-index: 1; top: calc(var(--cm-top) + var(--cm-fs) * .40); width: min(30vw, 400px); height: min(56vh, 520px); object-position: center 4%; }
+.desk .cov .c-ph-fg { z-index: 3; box-shadow: none; pointer-events: none; user-select: none; }
+.desk .cov .c-l, .desk .cov .c-r, .desk .cov .c-m { z-index: 4; }
+@media (max-width: 860px) {
+  .desk .e4 .pg.cov { --cm-fs: 21vw; }
+  .desk .cov .c-ph { top: calc(var(--cm-top) + var(--cm-fs) * .48); width: 56vw; height: 43vh; }
+}

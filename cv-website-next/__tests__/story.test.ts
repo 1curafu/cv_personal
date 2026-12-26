@@ -1,5 +1,6 @@
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { eraAt, pageAt, WIN } from '@/components/story/story'
-import { saveScroll, takeScroll } from '@/lib/keepScroll'
+import { cancelRestoreScroll, restoreScroll, saveScroll, takeScroll } from '@/lib/keepScroll'
 
 describe('story timing', () => {
   it('has four wipes in order', () => {
@@ -35,5 +36,26 @@ describe('keep scroll across a language switch', () => {
     Object.defineProperty(window, 'scrollY', { value: 500, configurable: true })
     saveScroll('/somewhere-else')
     expect(takeScroll()).toBeNull()
+  })
+  it('stops holding scroll once cancelled or after navigating to another route', () => {
+    const spy = jest.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    try {
+      restoreScroll(4200)
+      const callsBefore = spy.mock.calls.length
+      cancelRestoreScroll()
+      ScrollTrigger.refresh()
+      expect(spy.mock.calls.length).toBe(callsBefore)
+
+      restoreScroll(5300)
+      const callsAfterSecond = spy.mock.calls.length
+      const origPath = location.pathname
+      history.pushState({}, '', '/en/simple')
+      ScrollTrigger.refresh()
+      expect(spy.mock.calls.length).toBe(callsAfterSecond)
+      history.pushState({}, '', origPath)
+    } finally {
+      cancelRestoreScroll()
+      spy.mockRestore()
+    }
   })
 })

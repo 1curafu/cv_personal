@@ -1,6 +1,7 @@
 import { rich } from '@/components/ui/Rich'
 import type { Dict } from '@/i18n'
 import cover from '@/components/simple/photos/cover.webp'
+import coverFg from '@/components/simple/photos/cover-fg.webp'
 
 /** Address in the browser bar: the real one until a domain is bought (no invented domain). */
 const ADDR = 'cv-personal-hazel.vercel.app'
@@ -37,6 +38,8 @@ export default function SheetCover({ t }: { t: Dict }) {
         <div className="c-mast">KHIMICH</div>
         {/* eslint-disable-next-line @next/next/no-img-element -- drawn inside a scaled sheet */}
         <img className="c-ph" src={cover.src} alt="" draggable={false} />
+        {/* eslint-disable-next-line @next/next/no-img-element -- foreground subject over masthead */}
+        <img className="c-ph c-ph-fg" src={coverFg.src} alt="" aria-hidden="true" draggable={false} />
         <div className="c-l">
           <span className="c-wx" data-wx-cover="">
             {c.kick}

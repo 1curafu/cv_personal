@@ -271,3 +271,46 @@ test('the phone cover shows both teasers, clear of the photo and of each other',
     }
   }
 })
+
+test('switching from the live desk to the simple version lands at the top of the cover', async ({ page }) => {
+  await desk(page)
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(2000)
+  await page.locator('header a[href="/en/simple"]').click()
+  await page.waitForURL('**/simple')
+  await page.waitForTimeout(1500)
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+  const coverTop = await page.locator('#cover').evaluate(el => Math.abs(Math.round(el.getBoundingClientRect().top)))
+  expect(coverTop).toBeLessThan(4)
+})
+
+test('the cover portrait aligns its foreground cutout over KHIMICH and keeps the face clear', async ({ page }) => {
+  for (const [width, height] of [[1512, 820], [1440, 900], [1920, 1080], [1280, 720]]) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/en/simple')
+    await page.waitForTimeout(2600)
+    const m = await page.evaluate(() => {
+      const bg = document.querySelector('#coverPage img:not(.cover-fg)')!.getBoundingClientRect()
+      const fg = document.querySelector('#coverPage img.cover-fg')!.getBoundingClientRect()
+      const mast = document.querySelector('#mast')!.getBoundingClientRect()
+      const z = (s: string) => Number(getComputedStyle(document.querySelector(s)!).zIndex)
+      // overlap of the masthead bottom into the photo box (0..1 of natural portrait height)
+      const natH = bg.width * (1559 / 1140)
+      const overlapFrac = (mast.bottom - bg.top) / natH
+      return {
+        dx: Math.abs(bg.left - fg.left),
+        dy: Math.abs(bg.top - fg.top),
+        dw: Math.abs(bg.width - fg.width),
+        dh: Math.abs(bg.height - fg.height),
+        zOrder: z('#coverPage img.cover-fg') > z('#mast') && z('#mast') > z('#coverPage img:not(.cover-fg)'),
+        overlapFrac,
+      }
+    })
+    expect(m.dx).toBeLessThan(1)
+    expect(m.dy).toBeLessThan(1)
+    expect(m.dw).toBeLessThan(1)
+    expect(m.dh).toBeLessThan(1)
+    expect(m.zOrder).toBe(true)
+    // Masthead stays above the eyes (~0.20 of portrait height)
+    expect(m.overlapFrac).toBeLessThan(0.2)
+  }
+})

@@ -7,6 +7,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 const KEY = 'atelier-keep-y'
 let keepTimer: ReturnType<typeof setTimeout> | undefined
+let cancelRestore: (() => void) | null = null
 
 export function saveScroll(to: string) {
   try {
@@ -23,6 +24,11 @@ export function saveScroll(to: string) {
 export function clearKeepScroll() {
   clearTimeout(keepTimer)
   delete document.documentElement.dataset.keepScroll
+}
+
+/** Stops any in-flight `restoreScroll` hold (e.g. when leaving the page it belonged to). */
+export function cancelRestoreScroll() {
+  cancelRestore?.()
 }
 
 /** The saved place for this page, once; null when there is none or it is stale. */
@@ -44,13 +50,27 @@ export function takeScroll(): number | null {
  * the scroll back where they found it. `then` runs after every jump.
  */
 export function restoreScroll(y: number, then?: () => void) {
+  cancelRestore?.()
+  const path = location.pathname
+  let timer: gsap.core.Tween | null = null
+  const stop = () => {
+    ScrollTrigger.removeEventListener('refresh', go)
+    timer?.kill()
+    timer = null
+    if (cancelRestore === stop) cancelRestore = null
+  }
   const go = () => {
+    if (location.pathname !== path) {
+      stop()
+      return
+    }
     scrollTo({ top: y, behavior: 'instant' })
     ScrollTrigger.update()
     then?.()
   }
+  cancelRestore = stop
   ScrollTrigger.addEventListener('refresh', go)
-  gsap.delayedCall(0.8, () => ScrollTrigger.removeEventListener('refresh', go))
+  timer = gsap.delayedCall(0.8, stop)
   ScrollTrigger.refresh()
   go()
 }

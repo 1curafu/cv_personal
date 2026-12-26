@@ -115,7 +115,9 @@ export function buildStory(c: Ctx): Story {
   if (worldEl) worldEl.inert = true
 
   // refresh scroll distances once the era screenshots finish decoding
-  const onShotLoad = () => ScrollTrigger.refresh()
+  const onShotLoad = () => {
+    if (c.root.isConnected) ScrollTrigger.refresh()
+  }
   shots.forEach(img => {
     if (!img.complete) img.addEventListener('load', onShotLoad, { once: true })
   })
@@ -214,7 +216,7 @@ export function buildStory(c: Ctx): Story {
   // the window changed while the desk was awake: go straight back to where the visitor was,
   // or the story would stay rewound and the desk dead
   const onRefreshInit = () => {
-    if (!live || held) return
+    if (!live || held || !c.root.isConnected) return
     held = true
     c.onHold()
   }
@@ -225,6 +227,7 @@ export function buildStory(c: Ctx): Story {
   let box = boxNow()
   let settle: ReturnType<typeof setTimeout> | undefined
   const onResize = () => {
+    if (!c.root.isConnected) return
     const now = boxNow()
     if (now[0] === box[0] && now[1] === box[1]) return
     box = now
@@ -233,11 +236,15 @@ export function buildStory(c: Ctx): Story {
     // ScrollTrigger refreshes 200 ms after the last resize, but skips some on phones
     clearTimeout(settle)
     settle = setTimeout(() => {
-      if (held) ScrollTrigger.refresh()
+      if (held && c.root.isConnected) ScrollTrigger.refresh()
     }, 450)
   }
   const onRefresh = () => {
     if (!held) return
+    if (!c.root.isConnected) {
+      held = false
+      return
+    }
     clearTimeout(settle)
     scrollTo({ top: st.end, behavior: 'instant' })
     land()
@@ -271,6 +278,8 @@ export function buildStory(c: Ctx): Story {
         after?.()
       }),
     kill: () => {
+      held = false
+      live = false
       shots.forEach(img => img.removeEventListener('load', onShotLoad))
       clearTimeout(settle)
       removeEventListener('resize', onResize)
