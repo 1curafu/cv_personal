@@ -1,134 +1,106 @@
-# Personal CV & Portfolio Website
+# Atelier Khimich
 
-A responsive, multilingual portfolio and CV site built with Next.js 16 and React 19. It presents my background, selected projects, and skills, and includes two working, interactive features: a live weather widget and a serverless-backed contact form.
-
-The application lives in the [`cv-website-next/`](./cv-website-next) directory.
-
-<div align="center">
-
-[![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Vercel](https://img.shields.io/badge/Deployed_on-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)](https://vercel.com/)
-
-</div>
+My portfolio and CV, built as a designer's desk. The page grows through its own history, from a plain 2022 HTML page to today's site, then lands on a cutting mat where every object opens a part of my work.
 
 **Live site:** https://cv-personal-hazel.vercel.app/
 
-## Overview
+The application lives in [`cv-website-next/`](./cv-website-next). The design spec and the original mockups are in [`redesign/`](./redesign).
 
-The site is a single-page application composed of distinct sections — hero, about, selected work, timeline, skills, and contact — assembled in the App Router. Content is fully internationalized across four languages, the theme adapts to light and dark mode, and interactive elements demonstrate real integrations rather than static mockups. The codebase is fully typed and covered by a Jest test suite.
+## Two versions, one content
 
-## Features
+| Version | Address | What it is |
+| --- | --- | --- |
+| The desk | `/en` | A scroll story that ends on a desk you can drag, zoom and touch |
+| The magazine | `/en/simple` | The same content as a calm fashion magazine, Issue 01 |
 
-- **Responsive layout** — adapts cleanly from mobile to desktop.
-- **Light and dark theme** — driven by `next-themes` and CSS custom properties, with the user's choice persisted.
-- **Four-language support** — English, German, Russian, and Ukrainian, provided through a React context and persisted in `localStorage`.
-- **Live weather widget** — city search with real-time conditions fetched from the Open-Meteo API directly in the browser (no API key required).
-- **Working contact form** — messages are delivered by email through the [Resend](https://resend.com) API via a serverless route, with a copy-to-clipboard fallback.
-- **Motion and interaction** — scroll-reveal animations, a scroll progress indicator, a custom cursor, and a marquee, implemented with lightweight custom hooks.
-- **Typed and tested** — written entirely in TypeScript, with component tests using Jest and React Testing Library.
+Project pages (`/en/work/…`) and a plain CV page (`/en/cv`) belong to both. Every page exists in English (`en`), German (`de`), Russian (`ru`) and Ukrainian (`ua`), in a dark and a light theme. A visitor without a language in the address is sent to the one their browser asks for.
 
-## Tech Stack
+## What it does
 
-| Area        | Technology                                    |
-| ----------- | --------------------------------------------- |
-| Framework   | Next.js 16 (App Router), React 19             |
-| Language    | TypeScript 5                                  |
-| Styling     | Tailwind CSS 4, CSS custom properties         |
-| Theming     | next-themes                                   |
-| Email       | Resend (serverless API route)                 |
-| Testing     | Jest, React Testing Library                   |
-| Deployment  | Vercel                                        |
+- **Desk:** throwable paper and polaroids, 3D fabric swatches with simulated cloth, scissors that cut the old CV, a printer that prints the new one, and a lamp cord that switches the theme.
+- **Ask the atelier:** questions about my work, answered by Claude from the facts on this site only. Without an API key it answers from prepared texts.
+- **Tailored CV:** name a company or a role and the CV is adapted to it, then saved as a PDF.
+- **Contact form:** messages arrive by email through Resend.
+- **Live details:** the weather in Rapperswil-Jona and the latest commit of this repository.
+- **Reduced motion:** visitors who ask their system for less movement get the finished desk without the story.
 
-## Project Structure
+## Tech
+
+| Area | Used |
+| --- | --- |
+| Framework | Next.js 16 (App Router), React 19, TypeScript 5 |
+| Styling | Tailwind CSS 4, CSS custom properties, next-themes |
+| Motion | GSAP (ScrollTrigger, Draggable, SplitText), Lenis |
+| 3D and physics | Three.js, own WebGL and physics for the sewing buttons |
+| Services | Anthropic SDK, Resend, Open-Meteo, GitHub API, Upstash Redis (optional) |
+| PDF | jsPDF |
+| Tests | Jest, React Testing Library, Playwright |
+| Hosting | Vercel |
+
+Cormorant Garamond and Manrope are bundled from Fontsource as local WOFF2 files. The PDF uses the TrueType files in `public/fonts`. Once dependencies are installed, the build needs no access to Google Fonts.
+
+## Project structure
 
 ```text
-cv_personal/
-└── cv-website-next/          Next.js application
-    ├── app/                  App Router
-    │   ├── api/contact/      Serverless contact-form route (Resend)
-    │   ├── layout.tsx        Root layout and providers
-    │   ├── page.tsx          Home page assembling all sections
-    │   └── globals.css       Global styles and CSS variables
-    ├── components/           Hero, About, Work, Timeline, Skills, Contact,
-    │                         LiveWeather, Nav, Footer, and supporting UI
-    ├── context/              Language provider (i18n)
-    ├── hooks/                useLang, useReveal
-    ├── lib/                  translations.ts, skills.ts
-    ├── public/               Static assets
-    ├── __tests__/            Jest test suites
-    └── vercel.json           Deployment configuration
+cv-website-next/
+├── app/
+│   ├── [lang]/        Desk, /simple, /work/[slug], /cv
+│   └── api/           ask, tailor, contact, weather, commit
+├── components/        desk, story, cloth, cursor, simple (magazine), work, cv, site, ui
+├── content/           Facts shared by both versions: projects, skills, CV
+├── i18n/              One dictionary per language
+├── lib/               Physics, camera, theme, sound, PDF and AI helpers
+├── __tests__/         Unit tests (Jest)
+├── e2e/               Browser tests (Playwright)
+└── proxy.ts           Sends visitors to their language
 ```
 
-## Getting Started
+## Getting started
 
-### Prerequisites
-
-- Node.js 20.9 or higher
-- A [Resend](https://resend.com) API key, required for the contact form
-
-### Installation
+You need Node.js 20.9 or newer.
 
 ```bash
-# Clone the repository
 git clone https://github.com/1curafu/cv_personal.git
 cd cv_personal/cv-website-next
-
-# Install dependencies
 npm install
-
-# Configure environment variables
 cp .env.example .env
-# Edit .env with your Resend credentials
-
-# Start the development server
 npm run dev
 ```
 
-Open http://localhost:3000 to view the site.
+Then open http://localhost:3000.
 
-### Environment Variables
+### Environment variables
 
-Create a `.env` file in the `cv-website-next` directory:
+The site runs without any of them; only the contact form needs its keys to send mail. Set the same ones in the Vercel project settings.
 
-```env
-# Resend API key — https://resend.com/api-keys
-RESEND_API_KEY=your_resend_api_key
+| Variable | Needed for |
+| --- | --- |
+| `RESEND_API_KEY`, `MAIL_TO` | The contact form |
+| `MAIL_FROM` | Sender address, once you have your own domain in Resend |
+| `ANTHROPIC_API_KEY` | Live answers and tailored CVs |
+| `ANTHROPIC_MODEL` | Another Claude model than the default |
+| `AI_DAILY_CAP` | Limit of Claude calls a day (300 by default; shared between instances with Upstash) |
+| `GITHUB_TOKEN` | A higher rate limit for the latest commits |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Rate limits shared between instances |
+| `NEXT_PUBLIC_SITE_URL` | The public address, if it is not the Vercel one |
 
-# Address that receives contact-form submissions.
-# In Resend test mode this must be the account owner's email.
-MAIL_TO=your_inbox@example.com
+### Scripts
 
-# Sender address. Use the Resend test sender until you verify your own domain.
-MAIL_FROM=onboarding@resend.dev
-```
-
-The same keys must be configured in the Vercel project settings for the deployed site.
-
-### Available Scripts
-
-Run from the `cv-website-next` directory:
-
-| Command         | Description                        |
-| --------------- | ---------------------------------- |
-| `npm run dev`   | Start the development server       |
-| `npm run build` | Create a production build          |
-| `npm run start` | Serve the production build         |
-| `npm run lint`  | Lint the codebase with ESLint      |
-| `npm test`      | Run the Jest test suite            |
-
-## Deployment
-
-The site is deployed on Vercel. Pushes to the default branch trigger a production deployment; the required environment variables are configured in the Vercel project settings.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm run start` | Serves the production build |
+| `npm run lint` | ESLint |
+| `npm test` | Unit tests |
+| `npm run test:e2e` | Browser tests against a production build (run `npm run build` first) |
 
 ## Contact
 
 - Email: mykhailo.khimich@icloud.com
 - GitHub: [@1curafu](https://github.com/1curafu)
-- LinkedIn: [Mykhailo Khimich](https://www.linkedin.com/in/mykhailo-khimich-a73a13265/)
+- LinkedIn: [Mykhailo Khimich](https://www.linkedin.com/in/mykhailo-khimich/)
 
 ## License
 
-This project is licensed under the GNU General Public License. See the [LICENSE](./LICENSE) file for details.
+GNU General Public License v3. See [LICENSE](./LICENSE).
