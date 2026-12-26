@@ -84,7 +84,8 @@ const en = {
     "drag the desk",
     "real fabric,",
     "touch it",
-    "ask me anything"
+    "ask me anything",
+    "Shift + wheel ↔"
   ],
   "close": "Close",
   "pno": {
@@ -338,6 +339,10 @@ const en = {
   "guide": {
     "tag": "Show me around",
     "skip": "Skip",
+    "wheel": [
+      "hold the wheel down",
+      "and drag the desk"
+    ],
     "phone": [
       "one finger to move,",
       "pinch to zoom"

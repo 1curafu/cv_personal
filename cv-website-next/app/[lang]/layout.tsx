@@ -5,7 +5,6 @@ import NeedleCursor from '@/components/cursor/NeedleCursor'
 import SkipLink from '@/components/site/SkipLink'
 import { ToastProvider } from '@/components/ui/Toast'
 import { getDictionary, htmlLang, isLocale, locales } from '@/i18n'
-import { cormorant, manrope } from '../fonts'
 import '../globals.css'
 
 /** Only the four languages exist; anything else is a 404. */
@@ -40,7 +39,7 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
   if (!isLocale(lang)) notFound()
   const t = await getDictionary(lang)
   return (
-    <html lang={htmlLang(lang)} suppressHydrationWarning className={`${cormorant.variable} ${manrope.variable}`}>
+    <html lang={htmlLang(lang)} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{

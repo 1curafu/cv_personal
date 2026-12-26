@@ -22,6 +22,12 @@ afterAll(() => {
 })
 
 describe('POST /api/ask with a model that may have been talked round', () => {
+  it.each([null, true, 'text', []])('rejects a non-object JSON body (%j)', async body => {
+    expect((await ask(post(body))).status).toBe(400)
+    expect((await tailor(post(body))).status).toBe(400)
+    expect(parse).not.toHaveBeenCalled()
+  })
+
   it('passes a grounded answer on', async () => {
     says({ about: true, answer: 'He builds Fitcheck, live at fitcheck.space.' })
     expect(await (await ask(post({ q: 'What is Fitcheck?' }))).json()).toEqual({ answer: 'He builds Fitcheck, live at fitcheck.space.', source: 'ai' })

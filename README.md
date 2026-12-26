@@ -37,6 +37,8 @@ Project pages (`/en/work/…`) and a plain CV page (`/en/cv`) belong to both. Ev
 | Tests | Jest, React Testing Library, Playwright |
 | Hosting | Vercel |
 
+Cormorant Garamond and Manrope are bundled from Fontsource as local WOFF2 files. The PDF uses the TrueType files in `public/fonts`. Once dependencies are installed, the build needs no access to Google Fonts.
+
 ## Project structure
 
 ```text

@@ -15,9 +15,9 @@ export const BUTTON_FS = `precision highp float;
 varying vec3 l,w,ln;
 uniform mat3 M;uniform sampler2D tx;uniform vec2 tile,tiles,lamp;
 uniform float kind,seed,lit,cut,hf,run;
-float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
-float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*ns(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.3;a*=.5;}return s;}
+uniform sampler2D grain;
+float ns(vec2 p){vec2 f=fract(p);return texture2D(grain,(floor(p)+f*f*(3.-2.*f)+.5)/256.).r;}
+float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<3;i++){s+=a*ns(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.3;a*=.5;}return s+.05;}
 float tap(vec2 u,float b){return texture2D(tx,(tile+clamp(u,.01,.99))/tiles,b).r;}
 float fall(float a,float b,float x){return 1.-smoothstep(a,b,x);}
 // the atelier window, its warm floor and a dark room, as a glossy button sees them
@@ -36,15 +36,15 @@ void main(){
   vec3 N=normalize(w);
   vec2 uv=l.xy*.5+.5;
   float ink=0.,hole=0.,spark=0.,sheen=0.;
-  float turn=fract((atan(l.x,-l.y)+hf+.1)/6.2832);
-  if(front){
+  if(front && cut>0. && r>.53){
+    float turn=fract((atan(l.x,-l.y)+hf+.1)/6.2832);
     float on=cut>=1.?1.:fall(cut*1.04-.035,cut*1.04-.005,turn);
-    ink=tap(uv,0.)*on;
-    float e=.006,rim=smoothstep(.57,.61,r)*fall(.87,.92,r);
+    ink=smoothstep(.12,.84,tap(uv,-.35))*on;
+    float rim=smoothstep(.57,.61,r)*fall(.87,.92,r);
     spark=cut>0.&&cut<1.?exp(-pow((turn-cut*1.03)*26.,2.))*rim:0.;
     sheen=exp(-pow((turn-run)*9.,2.))*ink;
-    vec2 g=vec2(tap(uv+vec2(e,0.),.6)-tap(uv-vec2(e,0.),.6),tap(uv+vec2(0.,e),.6)-tap(uv-vec2(0.,e),.6));
-    N=normalize(N+M*vec3(g*on,0.)*.42);
+  }
+  if(front && r<.4){
     vec2 q=abs(l.xy)-.15;float d=length(q);
     hole=fall(.074,.084,d);
     float b=fall(.082,.118,d)*(1.-hole);
@@ -78,7 +78,7 @@ void main(){
     metal=1.-in0;pig=vec3(.95,.76,.42);soft=.03;
   }
   if(!front&&kind>.5)col*=.8;
-  col=mix(col,pig,ink*(metal>.5?.9:.94));
+
   vec3 L=normalize(vec3(lamp*1.15,.8));
   float d=max(dot(N,L),0.),fr=.045+.75*pow(1.-max(N.z,0.),4.);
   vec3 en=room(reflect(vec3(0.,0.,-1.),N),soft);
@@ -88,9 +88,10 @@ void main(){
     ao=mix(1.,ao,step(r,.64))*mix(.84,1.,smoothstep(.56,.66,r));
     o*=ao;
   }
+  o=mix(o,pig,ink);
   o=mix(o,vec3(.018,.013,.01),hole);
   o=mix(o,kind>.5&&kind<1.5?vec3(.86,.25,.08):vec3(1.5,1.02,.52),sheen*.92);
-  o+=vec3(1.5,.72,.26)*spark*(.25+.9*tap(uv,0.));
+  o+=vec3(1.5,.72,.26)*spark*(.25+.9*ink);
   o*=lit;
   o=o/(1.+max(max(o.r,o.g),o.b)*.12);
   gl_FragColor=vec4(pow(max(o,0.),vec3(.86)),1.);

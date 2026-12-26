@@ -5,7 +5,7 @@ type Program = { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null>
 
 const TILE = 512
 const COLS = 8
-const SEGMENTS = 84
+const SEGMENTS = 56
 
 function program(g: WebGLRenderingContext, vs: string, fs: string, attributes: string[]): Program {
   const p = g.createProgram()
@@ -29,20 +29,14 @@ function program(g: WebGLRenderingContext, vs: string, fs: string, attributes: s
 
 /** A button turned on a lathe: flat back, round edge, raised rim for the name, dish with the holes. */
 function lathe() {
-  const ease = (q: number) => {
-    const t = Math.max(0, Math.min(1, q))
-    return t * t * (3 - 2 * t)
-  }
-  const profile: [r: number, z: number][] = []
-  for (let i = 0; i <= 4; i++) profile.push([(0.86 * i) / 4, -0.07])
-  for (let i = 1; i <= 12; i++) {
-    const t = (i / 12) * Math.PI
+  // Only the curved parts need subdivisions. Keep a flat ring either side of each bevel.
+  const profile: [r: number, z: number][] = [[0, -0.07], [0.82, -0.07], [0.89, -0.07]]
+  for (let i = 1; i <= 8; i++) {
+    const t = (i / 8) * Math.PI
     profile.push([0.89 + 0.11 * Math.sin(t), 0.045 - 0.115 * Math.cos(t)])
   }
-  for (let i = 1; i <= 26; i++) {
-    const r = 0.89 * (1 - i / 26)
-    profile.push([r, 0.07 + 0.09 * ease((r - 0.49) / 0.1) + (r > 0.59 ? 0.014 * Math.sin(((r - 0.59) / 0.3) * Math.PI) : 0)])
-  }
+  profile.push([0.8, 0.171], [0.74, 0.174], [0.63, 0.166], [0.59, 0.16],
+    [0.565, 0.146], [0.515, 0.084], [0.49, 0.07], [0.44, 0.07], [0, 0.07])
   const vertices: number[] = []
   const index: number[] = []
   profile.forEach(([r, z], j) => {
@@ -74,6 +68,7 @@ export class ButtonPainter {
   private shadow!: Program
   private mesh!: { v: WebGLBuffer | null; i: WebGLBuffer | null; q: WebGLBuffer | null; n: number }
   private atlas: WebGLTexture | null = null
+  private grain: WebGLTexture | null = null
   private rows: number
   /** half the angle each name takes on the rim: the engraving starts at its first letter */
   private half: number[] = []
@@ -116,7 +111,7 @@ export class ButtonPainter {
   }
 
   private setup() {
-    const g = this.canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true })
+    const g = this.canvas.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: true })
     if (!g) throw new Error('no WebGL')
     this.body = program(g, BUTTON_VS, BUTTON_FS, ['p', 'n'])
     this.shadow = program(g, SHADOW_VS, SHADOW_FS, ['q'])
@@ -139,8 +134,6 @@ export class ButtonPainter {
     g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR)
     g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE)
     g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE)
-    const sharp = g.getExtension('EXT_texture_filter_anisotropic')
-    if (sharp) g.texParameterf(g.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 8)
     const c = document.createElement('canvas')
     c.width = c.height = TILE
     const x = c.getContext('2d')
@@ -150,6 +143,21 @@ export class ButtonPainter {
       g.texSubImage2D(g.TEXTURE_2D, 0, (i % COLS) * TILE, Math.floor(i / COLS) * TILE, g.RGBA, g.UNSIGNED_BYTE, c)
     })
     g.generateMipmap(g.TEXTURE_2D)
+    // A tile of value noise replaces four hashes per octave per fragment.
+    this.grain = g.createTexture()
+    g.activeTexture(g.TEXTURE1)
+    g.bindTexture(g.TEXTURE_2D, this.grain)
+    const grain = new Uint8Array(256 * 256)
+    let state = 17
+    for (let i = 0; i < grain.length; i++) {
+      state = (Math.imul(state, 1664525) + 1013904223) | 0
+      grain[i] = state >>> 24
+    }
+    g.texImage2D(g.TEXTURE_2D, 0, g.LUMINANCE, 256, 256, 0, g.LUMINANCE, g.UNSIGNED_BYTE, grain)
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR)
+    g.useProgram(this.body.p)
+    g.uniform1i(this.body.u.grain, 1)
+    g.activeTexture(g.TEXTURE0)
     this.g = g
   }
 
@@ -160,7 +168,7 @@ export class ButtonPainter {
     x.fillRect(0, 0, TILE, TILE)
     x.translate(TILE / 2, TILE / 2)
     x.fillStyle = x.strokeStyle = '#fff'
-    x.lineWidth = 2.2
+    x.lineWidth = 2.6
     x.textAlign = 'center'
     x.textBaseline = 'alphabetic'
     const R = 160
@@ -169,7 +177,7 @@ export class ButtonPainter {
     let widths: number[]
     let wide: number
     do {
-      x.font = `600 ${size}px ${this.font}`
+      x.font = `700 ${size}px ${this.font}`
       widths = [...name].map(ch => x.measureText(ch).width + 3)
       wide = widths.reduce((a, b) => a + b, 0)
       size -= 2
@@ -221,6 +229,7 @@ export class ButtonPainter {
     const { p, u, a } = this.shadow
     g.useProgram(p)
     g.disable(g.DEPTH_TEST)
+    g.disable(g.CULL_FACE)
     g.bindBuffer(g.ARRAY_BUFFER, this.mesh.q)
     g.disableVertexAttribArray(1)
     g.enableVertexAttribArray(a.q)
@@ -242,6 +251,8 @@ export class ButtonPainter {
     const { p, u, a } = this.body
     g.useProgram(p)
     g.enable(g.DEPTH_TEST)
+    g.enable(g.CULL_FACE)
+    g.frontFace(g.CW) // screen y is flipped by the vertex shader
     g.bindBuffer(g.ARRAY_BUFFER, this.mesh.v)
     g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, this.mesh.i)
     g.enableVertexAttribArray(a.p)
@@ -285,6 +296,7 @@ export class ButtonPainter {
     // a page may only hold a few contexts, but React mounts twice in development: free the
     // memory and leave the context itself to the canvas
     g.deleteTexture(this.atlas)
+    g.deleteTexture(this.grain)
     g.deleteBuffer(this.mesh.v)
     g.deleteBuffer(this.mesh.i)
     g.deleteBuffer(this.mesh.q)

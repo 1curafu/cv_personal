@@ -54,6 +54,7 @@ export type DeskLabels = {
     tag: string
     skip: string
     phone: string[]
+    wheel: string[]
     tour: string[]
     nudge: Record<NudgeKey, string>
   }
@@ -83,11 +84,21 @@ const CH = 44
 /** Minimap scale. */
 const MS = 156 / W
 
+/** Firefox can report lines or pages. Some browsers already swap the axes for Shift. */
+function wheelPixels(e: WheelEvent, w: number, h: number) {
+  const mode = e.deltaMode
+  const sideways = e.shiftKey && !e.ctrlKey && !e.deltaX
+  return {
+    x: (sideways ? e.deltaY : e.deltaX) * (mode === 1 ? 16 : mode === 2 ? w : 1),
+    y: (sideways ? 0 : e.deltaY) * (mode === 1 ? 16 : mode === 2 ? h : 1),
+  }
+}
+
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
  * The atelier desk (SPEC 3 and 4): a 3600 × 2400 cutting mat under a camera. Drag to pan,
- * wheel or pinch to zoom, arrows and + − 0 on the keyboard. A click flies straight to the
+ * Shift + wheel to pan sideways, Ctrl + wheel or pinch to zoom, arrows and + − 0 on the keyboard. A click flies straight to the
  * object and opens its panel; polaroids open their project pages.
  */
 export default function Desk({ lang, slugs, labels, items, sheet, panels, title, hud }: Props) {
@@ -133,7 +144,9 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
   const scOn = useRef(false)
   const nightRef = useRef(true)
   const lampPos = useRef({ x: 720, y: 380, tx: 720, ty: 380 })
-  const shadowDirty = useRef(true)
+  // The spot follows the pointer every frame. Re-light the meshes and shadows together once it settles.
+  const light = useRef({ x: 1800, y: 1100 })
+  const wakeLamp = useRef<(() => void) | null>(null)
   const visited = useRef(new Set<string>())
   const hintsOn = useRef(false)
   const nudgeOn = useRef(false)
@@ -163,7 +176,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
     const night = resolvedTheme !== 'light'
     nightRef.current = night
     rootEl.current?.classList.toggle('night', night)
-    shadowDirty.current = true
+    wakeLamp.current?.()
   }, [resolvedTheme])
 
   useEffect(() => {
@@ -254,19 +267,21 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       if (live.current) {
         wEl.classList.add('mv')
         clearTimeout(mvT.current)
-        mvT.current = setTimeout(() => wEl.classList.remove('mv'), 260)
+        mvT.current = setTimeout(() => {
+          wEl.classList.remove('mv')
+          wakeLamp.current?.()
+        }, 180)
       }
     }
-    shadowDirty.current = true
+    if (!live.current) return
     const vp = vpEl.current
     if (vp) {
-      vp.style.left = `${(-c.x / c.s) * MS}px`
-      vp.style.top = `${(-c.y / c.s) * MS}px`
+      vp.style.transform = `translate(${(-c.x / c.s) * MS}px,${(-c.y / c.s) * MS}px)`
       vp.style.width = `${(view.current.w / c.s) * MS}px`
       vp.style.height = `${(view.current.h / c.s) * MS}px`
     }
-    if (!live.current) return
-    if (pctEl.current) pctEl.current.textContent = `${Math.round((c.s / camDesk().s) * 100)}%`
+    const pct = `${Math.round((c.s / camDesk().s) * 100)}%`
+    if (pctEl.current && pctEl.current.textContent !== pct) pctEl.current.textContent = pct
     setIdle(false)
     // while you drag, the tape and the loupe follow a few times a second
     const now = performance.now()
@@ -473,8 +488,11 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
     const lb = labelsRef.current
     const mob = small()
     const list = [
-      // two lines on a phone: start higher, so the arrow does not strike through the second
-      { d: 'M1392 452 C 1470 488, 1620 490, 1702 446 M1676 432 l27 14 -25 16 M1418 434 l-27 17 28 12', t: mob ? lb.guide.phone[0] : lb.hints[0], t2: mob ? lb.guide.phone[1] : '', x: mob ? 1360 : 1430, y: mob ? 366 : 418 },
+      { d: 'M1392 452 C 1470 488, 1620 490, 1702 446 M1676 432 l27 14 -25 16 M1418 434 l-27 17 28 12', t: mob ? lb.guide.phone[0] : lb.hints[0], t2: mob ? lb.guide.phone[1] : lb.hints[4], x: 1360, y: 366 },
+      ...(!mob ? [{
+        d: 'M1550 730 Q1526 782 1638 788 M1616 770 l23 18 -25 13',
+        t: lb.guide.wheel[0], t2: lb.guide.wheel[1], x: 1540, y: 660,
+      }] : []),
       { d: 'M2700 1380 C 2690 1420, 2650 1440, 2598 1452 M2622 1432 l-26 20 30 6', t: lb.hints[1], t2: lb.hints[2], x: 2640, y: 1316 },
       { d: 'M1918 1918 C 1898 1940, 1872 1946, 1850 1940 M1872 1924 l-23 15 24 10', t: lb.hints[3], t2: '', x: 1926, y: 1908 },
     ]
@@ -867,11 +885,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
     )
   }, [rectOf])
 
-  const lampWorld = useCallback(() => {
-    const lp = lampPos.current
-    const c = cam.current
-    return { x: (lp.x - c.x) / c.s, y: (lp.y - c.y) / c.s }
-  }, [])
+  const lampWorld = useCallback(() => light.current, [])
   const isLive = useCallback(() => live.current, [])
   const isNight = useCallback(() => nightRef.current, [])
 
@@ -933,7 +947,7 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
     throwRef.current = createThrow({
       onRest: refreshMini,
       onMove: () => {
-        shadowDirty.current = true
+        wakeLamp.current?.()
       },
       reduced,
     })
@@ -1144,7 +1158,20 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
         ptrs.clear()
         pan = pinch = null
       }
-      if (!live.current || e.button !== 0 || t.closest('.deskui, .tourcap, .panel')) return
+      const middle = e.pointerType === 'mouse' && e.button === 1
+      if (!live.current || scOn.current || (!middle && e.button !== 0) || t.closest('.deskui, .tourcap, .panel')) return
+      if (middle) {
+        // Capture before Draggable sees the press, including over a photo or the fabric.
+        e.preventDefault()
+        e.stopPropagation()
+        eraseHints()
+        if (tourOn.current) endTour()
+        stop()
+        ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY })
+        startPan(e.clientX, e.clientY, false)
+        grab(e.pointerId)
+        return
+      }
       const it = t.closest('.item[data-open], .sheet')
       // loose things are picked up, fabric is stroked; from anything else the desk moves
       const hold = !!t.closest('.nopan') || (!!it && !!throwRef.current?.owns(it))
@@ -1181,10 +1208,9 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       if (!pan) return
       if (pan.soft) {
         if (Math.hypot(e.clientX - pan.x, e.clientY - pan.y) < 7) return
-        startPan(e.clientX, e.clientY, false)
+        pan.soft = false
         panned.current = true
         grab(e.pointerId)
-        return
       }
       const now = performance.now()
       const dt = Math.max(1, now - pan.t)
@@ -1209,44 +1235,56 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
       if (pan?.soft) pan = null
       if (pan && ptrs.size === 0) {
         const c = cam.current
-        // a flick keeps gliding for a moment
-        const still = performance.now() - pan.t > 80
+        // Mouse drags stop exactly at release, even with a high polling rate.
+        const still = e.pointerType !== 'touch' || e.type !== 'pointerup' || performance.now() - pan.t > 80
         const to = clampCam({ s: c.s, x: c.x + (still ? 0 : pan.vx * 320), y: c.y + (still ? 0 : pan.vy * 320) })
         pan = null
         if (to.x !== c.x || to.y !== c.y) ease(to, 0.9)
       }
     }
     const wheel = (e: WheelEvent) => {
-      if (!live.current || (e.target as Element).closest('.panel, .deskui, .tourcap')) return
+      if (!live.current) return
+      const target = e.target as Element
+      const tape = target.closest<HTMLElement>('.tapenav')
+      if (tape && !e.ctrlKey && tape.scrollWidth > tape.clientWidth) {
+        e.preventDefault()
+        const { x, y } = wheelPixels(e, tape.clientWidth, tape.clientWidth)
+        tape.scrollLeft += Math.abs(x) > Math.abs(y) ? x : y
+        return
+      }
+      if (target.closest('.panel, .deskui, .tourcap')) return
       // the page scrolls until the desk fills the screen, and back up from its top edge
       if (Math.abs(el.getBoundingClientRect().top) > 2) return
       const c = cam.current
-      const up = e.deltaY < 0 && Math.abs(e.deltaY) > Math.abs(e.deltaX)
+      const { x, y } = wheelPixels(e, view.current.w, view.current.h)
+      const up = y < 0 && Math.abs(y) > Math.abs(x)
       if (!e.ctrlKey && up && c.y >= clampCam({ ...c, y: 1e6 }).y - 1 && scrollY > 0) return
       e.preventDefault()
       if (e.ctrlKey) {
-        zoomTo(e.clientX, e.clientY, cam.current.s * Math.exp(-e.deltaY * 0.01), true)
+        zoomTo(e.clientX, e.clientY, cam.current.s * Math.exp(-Math.max(-30, Math.min(30, y)) * 0.01), true)
         return
       }
       stop()
-      Object.assign(cam.current, clampCam({ s: cam.current.s, x: cam.current.x - e.deltaX, y: cam.current.y - e.deltaY }))
+      const next = clampCam({ s: c.s, x: c.x - x, y: c.y - y })
+      if (next.x === c.x && next.y === c.y) return
+      Object.assign(c, next)
       apply()
     }
-    el.addEventListener('pointerdown', down)
+    el.addEventListener('pointerdown', down, true)
     el.addEventListener('pointermove', move)
     el.addEventListener('pointerup', up)
     el.addEventListener('pointercancel', up)
     el.addEventListener('wheel', wheel, { passive: false })
 
     return () => {
-      el.removeEventListener('pointerdown', down)
+      el.removeEventListener('pointerdown', down, true)
       el.removeEventListener('pointermove', move)
       el.removeEventListener('pointerup', up)
       el.removeEventListener('pointercancel', up)
       el.removeEventListener('wheel', wheel)
       delete root.dataset.cur
     }
-  }, [apply, clampCam, ease, zoomTo])
+  }, [apply, clampCam, ease, endTour, eraseHints, zoomTo])
 
   // ---------- keyboard: arrows pan, + and − zoom, 0 shows the whole desk, Esc closes
   useEffect(() => {
@@ -1315,70 +1353,78 @@ export default function Desk({ lang, slugs, labels, items, sheet, panels, title,
     }
     const onResize = () => {
       cache = null
-      shadowDirty.current = true
+      wakeLamp.current?.()
     }
     const onPtr = (e: PointerEvent) => {
       lampPos.current.tx = e.clientX
       lampPos.current.ty = e.clientY
+      if (live.current && nightRef.current) wakeLamp.current?.()
     }
     el.addEventListener('pointermove', onPtr, { passive: true })
     addEventListener('resize', onResize)
 
     let raf = 0
     let lastTick = performance.now()
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
     const tick = () => {
+      raf = 0
+      if (!live.current || !nightRef.current) return
       const lp = lampPos.current
       const now = performance.now()
-      const k2 = reduced() ? 1 : 1 - 0.88 ** Math.min(4, (now - lastTick) / FRAME)
+      const k2 = motion.matches ? 1 : 1 - 0.88 ** Math.min(4, (now - lastTick) / FRAME)
       lastTick = now
       const dx = lp.tx - lp.x
       const dy = lp.ty - lp.y
-      if (Math.abs(dx) + Math.abs(dy) > 0.4 || shadowDirty.current) {
-        lp.x += dx * k2
-        lp.y += dy * k2
-        shadowDirty.current = false
-        if (lampI.current) lampI.current.style.transform = `translate3d(${lp.x.toFixed(1)}px,${lp.y.toFixed(1)}px,0)`
-        if (live.current && nightRef.current) {
-          if (!cache) buildCache()
-          const lw = lampWorld()
-          const c = cam.current
-          const { w: vw, h: vh } = view.current
-          for (const item of cache!) {
-            if (!item.el.isConnected) continue
-            const scx = item.ox * c.s + c.x
-            const scy = item.oy * c.s + c.y
-            if (scx < -400 || scy < -400 || scx > vw + 400 || scy > vh + 400) continue
-            const gx = Number(gsap.getProperty(item.el, 'x'))
-            const gy = Number(gsap.getProperty(item.el, 'y'))
-            const ddx = item.ox + gx - lw.x
-            const ddy = item.oy + gy - lw.y
-            const d = Math.hypot(ddx, ddy) || 1
-            const L = Math.min(36, 6 + d * 0.02)
-            const th = (-(item.r + Number(gsap.getProperty(item.el, 'rotation'))) * Math.PI) / 180
-            const ux = (ddx / d) * L
-            const uy = (ddy / d) * L
-            const sx = Math.round(ux * Math.cos(th) - uy * Math.sin(th))
-            const sy = Math.round(ux * Math.sin(th) + uy * Math.cos(th))
-            if (sx !== item.sx) {
-              item.el.style.setProperty('--sx', `${sx}px`)
-              item.sx = sx
-            }
-            if (sy !== item.sy) {
-              item.el.style.setProperty('--sy', `${sy}px`)
-              item.sy = sy
-            }
+      const moving = Math.abs(dx) + Math.abs(dy) > 0.4
+      lp.x += dx * k2
+      lp.y += dy * k2
+      if (lampI.current) lampI.current.style.transform = `translate3d(${lp.x.toFixed(1)}px,${lp.y.toFixed(1)}px,0)`
+      if ((!moving || motion.matches) && !world.current?.classList.contains('mv')) {
+        if (!cache) buildCache()
+        const c = cam.current
+        const lw = { x: (lp.x - c.x) / c.s, y: (lp.y - c.y) / c.s }
+        light.current = lw
+        const { w: vw, h: vh } = view.current
+        for (const item of cache!) {
+          if (!item.el.isConnected) continue
+          const scx = item.ox * c.s + c.x
+          const scy = item.oy * c.s + c.y
+          if (scx < -400 || scy < -400 || scx > vw + 400 || scy > vh + 400) continue
+          const gx = Number(gsap.getProperty(item.el, 'x'))
+          const gy = Number(gsap.getProperty(item.el, 'y'))
+          const ddx = item.ox + gx - lw.x
+          const ddy = item.oy + gy - lw.y
+          const d = Math.hypot(ddx, ddy) || 1
+          const L = Math.min(36, 6 + d * 0.02)
+          const th = (-(item.r + Number(gsap.getProperty(item.el, 'rotation'))) * Math.PI) / 180
+          const ux = (ddx / d) * L
+          const uy = (ddy / d) * L
+          const sx = Math.round(ux * Math.cos(th) - uy * Math.sin(th))
+          const sy = Math.round(ux * Math.sin(th) + uy * Math.cos(th))
+          if (sx !== item.sx) {
+            item.el.style.setProperty('--sx', `${sx}px`)
+            item.sx = sx
+          }
+          if (sy !== item.sy) {
+            item.el.style.setProperty('--sy', `${sy}px`)
+            item.sy = sy
           }
         }
       }
-      raf = requestAnimationFrame(tick)
+      if (moving && !motion.matches) raf = requestAnimationFrame(tick)
     }
-    raf = requestAnimationFrame(tick)
+    const wake = () => {
+      if (!raf) raf = requestAnimationFrame(tick)
+    }
+    wakeLamp.current = wake
+    wake()
     return () => {
+      wakeLamp.current = null
       cancelAnimationFrame(raf)
       el.removeEventListener('pointermove', onPtr)
       removeEventListener('resize', onResize)
     }
-  }, [lampWorld])
+  }, [])
 
   // ---------- scissors cutting the old CV (PLAN phase 6.3)
   useEffect(() => {

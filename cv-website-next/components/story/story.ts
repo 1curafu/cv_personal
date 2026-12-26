@@ -86,6 +86,7 @@ export function buildStory(c: Ctx): Story {
     sites.forEach((el, i) => el.classList.toggle('vis', i === n))
   }
   const at = (p: number) => {
+    if (cue.paused() !== (p >= 0.066)) cue.paused(p >= 0.066)
     c.setEra(eraAt(p))
     sheetEra(pageAt(p))
     wipes.forEach((el, i) => el.classList.toggle('wipe', p > WIN[i][0] && p < WIN[i][1]))

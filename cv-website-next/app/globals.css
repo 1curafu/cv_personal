@@ -1,4 +1,7 @@
 @import "tailwindcss";
+@import "@fontsource-variable/cormorant-garamond/index.css";
+@import "@fontsource-variable/cormorant-garamond/wght-italic.css";
+@import "@fontsource-variable/manrope/index.css";
 
 /* Polaroid sketch magnifier radius (animatable custom property from prototype) */
 @property --rad {
@@ -12,6 +15,8 @@
 
 /* ── Colour tokens: the Fitcheck palette (redesign/SPEC.md, section 2) ── */
 :root {
+  --font-cormorant: "Cormorant Garamond Variable";
+  --font-manrope: "Manrope Variable";
   color-scheme: dark;
   --bg: #0e0e10;
   --ink: #ede6d8;
@@ -53,7 +58,7 @@ html.light {
   --color-paper-ink: var(--paper-ink);
   --color-paper-acc: var(--paper-acc);
 
-  /* Only two families (SPEC 2). Set by next/font in app/[lang]/layout.tsx. */
+  /* Only two families (SPEC 2). Local WOFF2 subsets are loaded by unicode range. */
   --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
   --font-sans: var(--font-manrope), Manrope, system-ui, sans-serif;
 

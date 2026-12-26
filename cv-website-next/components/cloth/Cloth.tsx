@@ -116,10 +116,10 @@ function makeTex(name: string, lvl: number, core: boolean, i: number) {
   g.fill()
   g.shadowColor = 'transparent'
   g.fillStyle = '#0E0E10'
-  g.font = '800 24px Manrope, sans-serif'
+  g.font = '800 24px "Manrope Variable", sans-serif'
   g.fillText(name, 32, s - 50)
   g.fillStyle = '#8a6a4f'
-  g.font = '700 17px Manrope, sans-serif'
+  g.font = '700 17px "Manrope Variable", sans-serif'
   g.fillText('●'.repeat(lvl) + '○'.repeat(5 - lvl), 32, s - 28)
   g.restore()
   const tex = new THREE.CanvasTexture(c)
@@ -166,7 +166,7 @@ export default function Cloth({ host, isLive, isNight, lampWorld }: Props) {
     host.classList.add('webgl', 'nopan')
     host.appendChild(cv)
 
-    renderer.setPixelRatio(Math.min(2, (window.devicePixelRatio || 1) * 1.25))
+    renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1))
     renderer.setSize(Wc, Hc, false)
     renderer.outputColorSpace = THREE.SRGBColorSpace
 
@@ -385,7 +385,7 @@ export default function Cloth({ host, isLive, isNight, lampWorld }: Props) {
       const iy = item?.offsetTop ?? 1390
       renderer.setAnimationLoop(() => {
         const steps = due(performance.now())
-        if (!visible) return
+        if (!visible || (!isLive() && !force) || !steps) return
         const night = isNight()
         const lw = lampWorld()
         const lk = night ? `${Math.round(lw.x / 24)},${Math.round(lw.y / 24)}` : 'day'
@@ -399,8 +399,8 @@ export default function Cloth({ host, isLive, isNight, lampWorld }: Props) {
         }
         let any = force > 0
         for (const s of sw) {
-          const tw = gsap.isTweening(s.m.position) || gsap.isTweening(s.m.rotation)
-          if (s.energy < 0.004 && !tw) continue
+          // Toss updates already set energy. Hover only moves the swatch on the z axis.
+          if (s.energy < 0.004 && s.m.position.z === s.lastZ) continue
           any = true
           const { h, v, base, geo } = s
           const P = geo.attributes.position

@@ -5,6 +5,7 @@ import {
   buildFacts,
   cannedAnswer,
   checkRate,
+  checkRateDistributed,
   guardAskOutput,
   hasDisallowedContactOrUrl,
   isAllowedOrigin,
@@ -76,6 +77,7 @@ describe('ai helpers', () => {
     const mk = (headers: Record<string, string>) => new Request('https://cv.vercel.app/api/ask', { method: 'POST', headers })
     expect(isAllowedOrigin(mk({ host: 'cv.vercel.app', origin: 'https://cv.vercel.app' }))).toBe(true)
     expect(isAllowedOrigin(mk({ host: 'cv.vercel.app', origin: 'https://evil.example' }))).toBe(false)
+    expect(isAllowedOrigin(mk({ host: 'cv.vercel.app', origin: 'https://other.test', 'x-forwarded-host': 'other.test' }))).toBe(false)
     expect(isAllowedOrigin(mk({ host: 'cv.vercel.app', 'sec-fetch-site': 'cross-site' }))).toBe(false)
   })
 
@@ -86,6 +88,25 @@ describe('ai helpers', () => {
       body: JSON.stringify({ q: 'a'.repeat(5000) }),
     })
     expect(await readSmallJson(big, 4096)).toEqual({ ok: false, status: 413 })
+  })
+
+  it('checks UTF-8 bytes without relying on Content-Length', async () => {
+    const req = new Request('https://cv.test', { method: 'POST', body: JSON.stringify({ q: 'я'.repeat(2100) }) })
+    expect(await readSmallJson(req)).toEqual({ ok: false, status: 413 })
+  })
+
+  it('uses the local rate limit if the counter service returns an error inside HTTP 200', async () => {
+    resetRates()
+    const env = process.env
+    process.env = { ...env, UPSTASH_REDIS_REST_URL: 'https://redis.test', UPSTASH_REDIS_REST_TOKEN: 'test' }
+    const fetchMock = jest.spyOn(global, 'fetch').mockImplementation(async () => Response.json([{ error: 'offline' }]))
+    try {
+      expect(await checkRateDistributed('ip', 1)).toBe(true)
+      expect(await checkRateDistributed('ip', 1)).toBe(false)
+    } finally {
+      fetchMock.mockRestore()
+      process.env = env
+    }
   })
 
   it('system prompts isolate untrusted visitor input and embed facts', () => {
@@ -107,6 +128,7 @@ describe('ai helpers', () => {
     expect(takeDailyBudget(2, d)).toBe(true)
     expect(takeDailyBudget(2, d)).toBe(true)
     expect(takeDailyBudget(2, d)).toBe(false)
+    expect(takeDailyBudget(NaN, d)).toBe(false)
     expect(takeDailyBudget(2, new Date('2026-12-08T00:01:00Z'))).toBe(true)
   })
 

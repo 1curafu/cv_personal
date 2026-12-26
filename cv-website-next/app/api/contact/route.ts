@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { checkRateDistributed, clientIp, isAllowedOrigin, readSmallJson } from '@/lib/ai'
 
@@ -14,7 +14,7 @@ const MAX_MESSAGE_LENGTH = 5000
 
 /** Strip control characters that enable email header injection, trim, and cap length. */
 function sanitizeHeader(s: string, maxLen = 200): string {
-  return s.replace(/[\r\n\t"<>]/g, '').trim().slice(0, maxLen)
+  return Array.from(s.replace(/[\p{Cc}\p{Cs}"<>]/gu, '').trim()).slice(0, maxLen).join('')
 }
 
 /** HTML-escape a string before placing it in an HTML email body. */
@@ -33,7 +33,8 @@ function renderEmail(name: string, email: string, subject: string, message: stri
   const emailH = esc(email)
   const subjectH = esc(subject)
   const messageH = esc(message).replace(/\n/g, '<br>')
-  const replyHref = `mailto:${emailH}?subject=${encodeURIComponent('Re: ' + subject)}`
+  const address = esc(encodeURIComponent(email).replace('%40', '@'))
+  const replyHref = `mailto:${address}?subject=${encodeURIComponent('Re: ' + subject)}`
 
   // Palette mirrors Atelier Khimich (paper, ink, terracotta).
   const html = `<!DOCTYPE html>
@@ -60,7 +61,7 @@ function renderEmail(name: string, email: string, subject: string, message: stri
             </tr>
             <tr>
               <td style="padding:9px 0;color:#6f6a5f;vertical-align:top;border-top:1px solid #e4dccd;">Email</td>
-              <td style="padding:9px 0;border-top:1px solid #e4dccd;"><a href="mailto:${emailH}" style="color:#9A5236;font-weight:600;text-decoration:none;">${emailH}</a></td>
+              <td style="padding:9px 0;border-top:1px solid #e4dccd;"><a href="mailto:${address}" style="color:#9A5236;font-weight:600;text-decoration:none;">${emailH}</a></td>
             </tr>
             <tr>
               <td style="padding:9px 0;color:#6f6a5f;vertical-align:top;border-top:1px solid #e4dccd;">Subject</td>
@@ -100,13 +101,13 @@ function isValidBody(b: unknown): b is ContactBody {
   const { name, email, subject, message } = b as Record<string, unknown>
   return (
     typeof name    === 'string' && name.trim().length > 0 && name.length <= 500 && !/[\r\n]/.test(name) &&
-    typeof email   === 'string' && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
+    typeof email   === 'string' && email.length <= 254 && /^[\w.+%'-]+@[\w-]+(?:\.[\w-]+)+$/.test(email) &&
     typeof subject === 'string' && subject.trim().length > 0 && subject.length <= 300 && !/[\r\n]/.test(subject) &&
     typeof message === 'string' && message.trim().length > 0 && message.length <= MAX_MESSAGE_LENGTH
   )
 }
 
-export async function POST(req: NextRequest) {
+export async function POST(req: Request) {
   if (!isAllowedOrigin(req)) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
@@ -116,7 +117,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Too many messages. Please try again in a minute.' }, { status: 429 })
   }
 
-  const parsed = await readSmallJson<unknown>(req, 12_288)
+  const parsed = await readSmallJson<unknown>(req, 20_480)
   if (!parsed.ok) {
     return NextResponse.json(
       { error: parsed.status === 413 ? 'Payload too large' : 'Invalid JSON' },
@@ -149,8 +150,8 @@ export async function POST(req: NextRequest) {
   const { html, text } = renderEmail(safeName, email.trim(), safeSubject, message.trim())
 
   try {
-    const { data, error } = await resend.emails.send({
-      from:    `${safeName || 'CV Contact'} <${fromAddress}>`,
+    const { error } = await resend.emails.send({
+      from:    `Atelier Khimich <${fromAddress}>`,
       to,
       replyTo: email,
       subject: `[CV Contact] ${safeSubject}`,
@@ -159,13 +160,13 @@ export async function POST(req: NextRequest) {
     })
 
     if (error) {
-      console.error('Resend error:', error)
+      console.error('Mail provider rejected the contact request.')
       return NextResponse.json({ error: 'Failed to send email.' }, { status: 500 })
     }
 
-    return NextResponse.json({ ok: true, id: data?.id })
-  } catch (err) {
-    console.error('Mail error:', err)
+    return NextResponse.json({ ok: true })
+  } catch {
+    console.error('Mail provider unavailable.')
     return NextResponse.json({ error: 'Failed to send email.' }, { status: 500 })
   }
 }

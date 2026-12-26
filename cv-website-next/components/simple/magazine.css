@@ -201,6 +201,12 @@ html.light .mag .page{box-shadow:0 -30px 60px -24px rgba(14,14,16,.25)}
 .mag .float.f1{left:0}
 .mag .float.f2{right:0}
 .mag .issue .hide-sm{display:none}}
+/* Without the horizontal scroll animation, keep every project reachable. */
+@media(min-width:861px) and (prefers-reduced-motion:reduce){
+.mag .rail-pin{height:auto}
+.mag .rail{width:auto;flex-wrap:wrap;justify-content:center}
+.mag .rail::before{display:none}
+}
 @media(prefers-reduced-motion:reduce){.mag *{transition:none!important;animation:none!important}}
 .mag .lines{z-index:2}
 @media(max-width:860px){.mag .cover-page img{width:min(56vw,280px);height:min(40vh,360px);top:clamp(160px,24vh,210px)}

@@ -30,7 +30,7 @@ export function toCommits(list: GitHubCommit[], fromSearch: boolean): Commit[] {
   const out: Commit[] = []
   for (const c of list) {
     // a token may see private work: only what GitHub itself calls public is shown
-    if (fromSearch && c.repository?.private !== false) continue
+    if ((fromSearch || c.repository) && c.repository?.private !== false) continue
     const msg = c.commit?.message?.split('\n')[0].trim().slice(0, 96)
     if (!c.sha || !msg || (c.parents?.length ?? 1) > 1 || /^(merge\b|initial commit$)/i.test(msg)) continue
     if (!c.html_url || !isOwnRepo(c.html_url)) continue

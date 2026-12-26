@@ -165,16 +165,15 @@ export function tailorSystemPrompt(facts: string, langName: string): string {
 /** Block cross-site browser abuse: when Origin is sent, it must match the request Host. */
 export function isAllowedOrigin(req: Request): boolean {
   const headers = req.headers
-  if (!headers) return true
   const secFetch = headers.get('sec-fetch-site')
   if (secFetch === 'cross-site') return false
   const origin = headers.get('origin')
   if (!origin) return true
-  const rawHost = headers.get('x-forwarded-host') || headers.get('host') || ''
-  const host = rawHost.split(',')[0].trim().toLowerCase()
+  const host = headers.get('host')?.toLowerCase()
   if (!host) return false
   try {
-    return new URL(origin).host.toLowerCase() === host
+    const url = new URL(origin)
+    return url.origin === origin && url.host === host && url.protocol === new URL(req.url).protocol
   } catch {
     return false
   }
@@ -184,26 +183,29 @@ export function isAllowedOrigin(req: Request): boolean {
 export async function readSmallJson<T>(req: Request, maxBytes = 4096): Promise<{ ok: true; data: T } | { ok: false; status: 400 | 413 }> {
   const len = Number(req.headers?.get('content-length') || 0)
   if (len > maxBytes) return { ok: false, status: 413 }
-  if (typeof req.text !== 'function') {
-    try {
-      const data = (await req.json()) as T
-      if (JSON.stringify(data).length > maxBytes) return { ok: false, status: 413 }
-      return { ok: true, data }
-    } catch {
-      return { ok: false, status: 400 }
+  if (!req.body) return { ok: false, status: 400 }
+  const reader = req.body.getReader()
+  const decoder = new TextDecoder('utf-8', { fatal: true })
+  let size = 0
+  let raw = ''
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      size += value.byteLength
+      if (size > maxBytes) {
+        void reader.cancel().catch(() => {})
+        return { ok: false, status: 413 }
+      }
+      raw += decoder.decode(value, { stream: true })
     }
-  }
-  let raw: string
-  try {
-    raw = await req.text()
+    const data = JSON.parse(raw + decoder.decode())
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return { ok: false, status: 400 }
+    return { ok: true, data }
   } catch {
     return { ok: false, status: 400 }
-  }
-  if (raw.length > maxBytes) return { ok: false, status: 413 }
-  try {
-    return { ok: true, data: JSON.parse(raw) as T }
-  } catch {
-    return { ok: false, status: 400 }
+  } finally {
+    reader.releaseLock()
   }
 }
 
@@ -212,12 +214,9 @@ const MAX_KEYS = 1000
 const hits = new Map<string, number[]>()
 
 export function checkRate(key: string, limit = 15, windowMs = 60_000, now = Date.now()): boolean {
-  if (hits.size > MAX_KEYS) {
-    for (const [k, v] of hits) {
-      if (!v.some(t => now - t < windowMs)) hits.delete(k)
-      if (hits.size <= MAX_KEYS / 2) break
-    }
-    if (hits.size > MAX_KEYS) hits.clear()
+  if (hits.size >= MAX_KEYS && !hits.has(key)) {
+    const oldest = hits.keys().next()
+    if (!oldest.done) hits.delete(oldest.value)
   }
   const list = (hits.get(key) ?? []).filter(t => now - t < windowMs)
   if (list.length >= limit) {
@@ -250,7 +249,10 @@ export async function checkRateDistributed(key: string, limit = 15, windowSec = 
     })
     if (!res.ok) return checkRate(key, limit, windowSec * 1000)
     const data = (await res.json()) as { result?: number }[]
-    const count = Number(data?.[0]?.result ?? 0)
+    const count = data?.[0]?.result
+    if (typeof count !== 'number' || !Number.isSafeInteger(count) || count < 1 || ![0, 1].includes(data?.[1]?.result ?? -1)) {
+      return checkRate(key, limit, windowSec * 1000)
+    }
     return count <= limit
   } catch {
     return checkRate(key, limit, windowSec * 1000)
@@ -265,6 +267,7 @@ let dailyDay = ''
 let dailyCount = 0
 
 export function takeDailyBudget(cap = Number(process.env.AI_DAILY_CAP || 300), now = new Date()): boolean {
+  if (!Number.isSafeInteger(cap) || cap <= 0) return false
   const day = now.toISOString().slice(0, 10)
   if (day !== dailyDay) {
     dailyDay = day

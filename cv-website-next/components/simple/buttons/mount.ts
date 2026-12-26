@@ -35,7 +35,7 @@ export async function mountButtons(
     onGone: () => void
   },
 ): Promise<Mounted> {
-  await Promise.all([document.fonts?.load(`600 60px ${opts.serif}`), document.fonts?.load(`700 14px ${opts.sans}`)]).catch(() => {})
+  await Promise.all([document.fonts?.load(`700 60px ${opts.serif}`), document.fonts?.load(`700 14px ${opts.sans}`)]).catch(() => {})
   const { ground, body, thread } = layers
   const pile = new Pile(specs, first, opts.still)
   pile.onKnock = (v, x) => snd.thud(Math.min(0.42, v / 4000), x * pile.scene.u)
@@ -44,8 +44,15 @@ export async function mountButtons(
   let started = false
   let shown = true
   let ring: string | null = null
-  // a weak graphics chip gets fewer pixels instead of a slow show
-  let sharp = 1
+  // Keep at least one pixel per CSS pixel in motion. Always finish at full resolution.
+  let fast = false
+  const resolution = () => {
+    const { W, H, u } = pile.scene
+    const width = fast ? Math.min(ground.width, Math.round(W * u)) : ground.width
+    const height = fast ? Math.min(ground.height, Math.round(H * u)) : ground.height
+    if (body.width !== width) body.width = width
+    if (body.height !== height) body.height = height
+  }
   let fallen = opts.still
   let due = fixedStep()
 
@@ -53,14 +60,14 @@ export async function mountButtons(
     // sharp enough for the lettering, never more than about four million pixels
     const w = s.W * s.u
     const h = s.H * s.u
-    const dpr = Math.min(devicePixelRatio || 1, 2.5, Math.sqrt(4e6 / (w * h)))
-    for (const c of [ground, body, thread]) {
+    const dpr = Math.min(Math.max(1.35, devicePixelRatio || 1), 2.5, Math.sqrt(4e6 / (w * h)))
+    for (const c of [ground, thread]) {
       c.width = Math.round(w * dpr)
       c.height = Math.round(h * dpr)
       c.style.height = `${h}px`
     }
-    body.width = Math.round(body.width * sharp)
-    body.height = Math.round(body.height * sharp)
+    body.style.height = `${h}px`
+    resolution()
     drawGround(ground, s, opts.sans)
   }
   size(first)
@@ -73,14 +80,15 @@ export async function mountButtons(
   const watchPace = (now: number) => {
     const gap = now - last
     last = now
-    if (gap > 500) return
-    // 40: a phone that saves power runs at 30 frames a second, and that is fine
-    late = gap > 40 ? late + 1 : Math.max(0, late - 2)
-    if (late < 12 || sharp < 0.6) return
-    late = 0
-    sharp *= 0.65
-    body.width = Math.round(ground.width * sharp)
-    body.height = Math.round(ground.height * sharp)
+    if (gap > 250 || pile.calm) late = 0
+    else late = gap > 35 ? late + 1 : Math.max(0, late - 1)
+    if (!fast && late >= 4) {
+      fast = true
+      resolution()
+    } else if (fast && pile.calm) {
+      fast = false
+      resolution()
+    }
   }
 
   const paint = () => {
@@ -89,10 +97,12 @@ export async function mountButtons(
   }
   const frame = (now: number) => {
     raf = 0
-    watchPace(now)
     const steps = due(now)
     for (let i = 0; i < steps; i++) pile.step(1 / 60)
-    if (steps) paint()
+    if (steps) {
+      watchPace(now)
+      paint()
+    }
     if (!fallen && pile.t > 3.6) {
       fallen = true
       opts.onFallen()
@@ -124,8 +134,8 @@ export async function mountButtons(
   }
   const light = (name: string | null) => {
     // the needle's tag says "Drag" only over a button
-    body.dataset.cur = name ? 'drag' : 'none'
     if (name === pile.hot) return
+    body.dataset.cur = name ? 'drag' : 'none'
     pile.hot = name
     opts.onHot(name)
   }
@@ -192,7 +202,7 @@ export async function mountButtons(
       wake()
     },
     choose(names) {
-      pile.hot = null
+      light(null)
       pile.choose(names)
       wake()
     },
@@ -207,8 +217,9 @@ export async function mountButtons(
       wake()
     },
     relayout(scene) {
-      size(scene)
+      if (scene === pile.scene) return
       pile.relayout(scene)
+      size(scene)
       threads.redraw()
       wake()
     },

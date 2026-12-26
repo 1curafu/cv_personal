@@ -172,7 +172,7 @@ export default function NeedleCursor({ labels }: { labels: CursorLabels }) {
         else text = lab.current.open
       }
       const busy = root.dataset.cur === 'grab' || document.body.classList.contains('scissors')
-      if (tag.current && text) tag.current.textContent = text
+      if (tag.current && text && tag.current.textContent !== text) tag.current.textContent = text
       el.classList.toggle('big', !!t && !busy && !suppressOnDeskUi)
     }
     const hide = () => el.classList.remove('big')

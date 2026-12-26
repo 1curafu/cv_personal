@@ -110,11 +110,13 @@ export default function MagazineShell({ children }: { children: ReactNode }) {
           const steps = due(performance.now())
           if (!steps) return
           swings.forEach(s => {
+            if (!s.v && !s.a) return
             for (let i = 0; i < steps; i++) {
               s.v += -s.a * 0.03
               s.v *= 0.9
               s.a = Math.max(-0.07, Math.min(0.07, s.a + s.v))
             }
+            if (Math.abs(s.a) + Math.abs(s.v) < 0.00002) s.a = s.v = 0
             s.el.style.transform = `rotate(${s.a}rad)`
           })
         }

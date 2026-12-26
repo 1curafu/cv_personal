@@ -47,7 +47,7 @@ export default function ContactLetter({ labels, desk }: { labels: Labels; desk?:
   }
 
   return (
-    <form className={desk ? 'letter' : 'form'} onSubmit={submit}>
+    <form method="post" className={desk ? 'letter' : 'form'} onSubmit={submit}>
       {!desk && (
         <p className="k" style={{ margin: 0 }}>
           {labels.dear}

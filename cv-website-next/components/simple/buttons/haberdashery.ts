@@ -26,38 +26,49 @@ export function drawGround(canvas: HTMLCanvasElement, s: Scene, sans: string) {
   c.setTransform(k, 0, 0, k, 0, 0)
   c.clearRect(0, 0, s.W, s.H)
 
-  const w = Math.round(s.W * 2)
-  const h = Math.round((s.bottom - s.top) * 2)
+  // Repeat a small woven swatch. Only the pinked silhouette and the folds span the full strip.
   const cloth = document.createElement('canvas')
-  cloth.width = w
-  cloth.height = h
+  const n = 128
+  cloth.width = cloth.height = n
   const cc = cloth.getContext('2d')
   if (!cc) return
-  const im = cc.createImageData(w, h)
+  const im = cc.createImageData(n, n)
   const d = im.data
-  let sd = 7
-  const grain = () => (sd = (sd * 16807) % 2147483647) / 2147483647 - 0.5
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) {
-      const zig = Math.abs(((x / 26) % 1) - 0.5) * 26
-      if (y < zig || y > h - zig) continue
-      const twill = 0.5 + 0.5 * Math.sin((x + y * 1.1) * 0.82)
-      const yarn = 0.5 + 0.5 * Math.sin(x * 1.55) * Math.sin(y * 1.55)
-      const fold = Math.sin(x * 0.0041 + 1) * 0.05 + Math.sin(x * 0.0113 + y * 0.004) * 0.035
-      const v = (0.7 + twill * 0.2 + yarn * 0.12 + grain() * 0.16 + fold) * (1.06 - (0.22 * y) / h)
-      const i = (y * w + x) * 4
+  let seed = 7
+  const wave = Math.PI * 2 / n
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const twill = Math.sin((17 * x + 18 * y) * wave)
+      const yarn = Math.sin(31 * x * wave) * Math.sin(31 * y * wave)
+      seed = (seed * 16807) % 2147483647
+      const v = 0.86 + twill * 0.1 + yarn * 0.06 + (seed / 2147483647 - 0.5) * 0.16
+      const i = (y * n + x) * 4
       d[i] = 176 * v
       d[i + 1] = 92 * v
       d[i + 2] = 58 * v
       d[i + 3] = 255
     }
   cc.putImageData(im, 0, 0)
+  const fabric = c.createPattern(cloth, 'repeat')
+  if (!fabric) return
+  fabric.setTransform(new DOMMatrix().scale(0.5))
+  const strip = new Path2D()
+  const teeth = Math.ceil(s.W / 13)
+  for (let i = 0; i <= teeth * 2; i++) strip.lineTo(i * 6.5, s.top + (i % 2 ? 0 : 6.5))
+  for (let i = teeth * 2; i >= 0; i--) strip.lineTo(i * 6.5, s.bottom - (i % 2 ? 0 : 6.5))
+  strip.closePath()
   c.save()
   c.shadowColor = 'rgba(0,0,0,.55)'
   c.shadowBlur = 22 * k
   c.shadowOffsetY = 12 * k
-  c.drawImage(cloth, 0, s.top, s.W, s.bottom - s.top)
+  c.fillStyle = fabric
+  c.fill(strip)
   c.restore()
+  const folds = c.createLinearGradient(0, s.top, 0, s.bottom)
+  folds.addColorStop(0, 'rgba(255,205,150,.06)')
+  folds.addColorStop(1, 'rgba(30,10,0,.17)')
+  c.fillStyle = folds
+  c.fill(strip)
   for (const y of [s.top + 25, s.bottom - 25]) for (let x = -4; x < s.W; x += 19) stitch(c, x, y, x + 12, y, 2.4, '#EFE0C6')
 
   const t = s.tape / 30

@@ -86,7 +86,8 @@ const de: Dict = {
     "zieh den Tisch",
     "echter Stoff,",
     "fass ihn an",
-    "frag mich was"
+    "frag mich was",
+    "Shift + Mausrad ↔"
   ],
   "close": "Schliessen",
   "pno": {
@@ -340,6 +341,10 @@ const de: Dict = {
   "guide": {
     "tag": "Zeig mir den Tisch",
     "skip": "Überspringen",
+    "wheel": [
+      "halte das Mausrad gedrückt",
+      "und zieh den Tisch"
+    ],
     "phone": [
       "ein Finger zum Bewegen,",
       "zwei zum Zoomen"

@@ -6,6 +6,7 @@ html.light .desk{color-scheme:light;--ink2:color-mix(in srgb,#0E0E10 66%,#EDE6D8
 .desk .k.acc{color:var(--acc)}
 .desk .stage{position:relative;height:100svh;overflow:hidden;background:radial-gradient(120% 90% at 55% 45%,var(--studio1),var(--studio2));perspective:1800px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .desk.live .stage{touch-action:none}
+.desk .world img{-webkit-user-drag:none}
 .desk .tilt{position:absolute;inset:0;transform-origin:50% 60%;transform-style:preserve-3d}
 .desk .world{position:absolute;left:0;top:0;width:3600px;height:2400px;transform-origin:0 0}
 .desk .mat{position:absolute;inset:0;border-radius:48px;background-color:var(--mat);
@@ -36,6 +37,7 @@ html.light .desk{color-scheme:light;--ink2:color-mix(in srgb,#0E0E10 66%,#EDE6D8
 .desk .e0 .uc b{background:#000;color:#ff0;padding:2px 10px;font:bold 15px 'Times New Roman',serif}
 .desk .e0 .mq{flex:none;overflow:hidden;white-space:nowrap;margin:8px 0;background:#000080;color:#ff0;font-weight:bold;padding:2px 0}
 .desk .e0 .mq span{display:inline-block;padding-left:100%;animation:desk-mq0 16s linear infinite}
+.desk .e0:not(.vis):not(.wipe) :is(.mq span,.new){animation-play-state:paused}
 @keyframes desk-mq0{to{transform:translateX(-100%)}}
 .desk .e0 .lay{flex:1;width:100%;border-collapse:separate;border-spacing:0}
 .desk .e0 .side{width:180px;vertical-align:top;padding:12px;background:#c0c0c0;border:2px outset #fff}
@@ -286,6 +288,7 @@ html.light .desk{color-scheme:light;--ink2:color-mix(in srgb,#0E0E10 66%,#EDE6D8
 .desk .item:focus-visible .in{outline:1.5px dashed var(--acc);outline-offset:10px}
 .desk .printer .cvp .for{display:block;margin:-6px 0 10px;text-transform:none;letter-spacing:0;font:italic 500 14px var(--font-cormorant),serif;color:#0E0E10;min-height:1em}
 .desk .tapenav{left:50%;bottom:16px;transform:translateX(-50%);max-width:min(860px,calc(100vw - 440px));border-radius:3px;background:#efe6d2;color:#0E0E10;box-shadow:0 1px 1px rgba(0,0,0,.3),0 14px 24px -12px rgba(0,0,0,.6);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+@media (pointer:fine){.desk .tapenav{scroll-snap-type:none}}
 .desk .tapenav::-webkit-scrollbar{display:none}
 .desk .tp-in{position:relative;display:flex;width:max-content;padding:0 16px 0 22px;background-image:repeating-linear-gradient(90deg,rgba(14,14,16,.5) 0 1px,transparent 1px 7px),repeating-linear-gradient(90deg,rgba(14,14,16,.5) 0 1px,transparent 1px 35px);background-size:100% 5px,100% 9px;background-repeat:no-repeat}
 .desk .tp-in::before{content:'';position:absolute;left:0;top:0;bottom:0;width:12px;background:linear-gradient(90deg,#8c7648,#c8ad74 55%,#a58b58);box-shadow:inset -1px 0 0 rgba(0,0,0,.2)}
@@ -307,7 +310,7 @@ html.light .desk{color-scheme:light;--ink2:color-mix(in srgb,#0E0E10 66%,#EDE6D8
 .desk .mini{position:relative;width:156px;height:104px;margin-top:8px;border-radius:4px;border:1px solid var(--line);overflow:hidden;cursor:pointer;background:var(--soft)}
 .desk .mini i{position:absolute;background:color-mix(in srgb,var(--ink) 35%,transparent);border-radius:1px}
 .desk .mini i.a{background:var(--acc)}
-.desk .mini .vp{position:absolute;border:1.5px solid var(--ink);border-radius:2px}
+.desk .mini .vp{position:absolute;left:0;top:0;border:1.5px solid var(--ink);border-radius:2px}
 .desk .lp-z{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
 .desk .lp-z button{width:32px;height:28px;padding:0;border:0;border-radius:4px;background:none;color:var(--ink);font:500 18px/1 var(--font-manrope),sans-serif;cursor:pointer}
 .desk .lp-z button:hover{background:var(--soft)}
@@ -484,7 +487,7 @@ body.cutting .desk .cutline { display: block; }
 
 /* phase 6.4: night lamp + lamp cord */
 .desk .lamp { position: absolute; inset: 0; z-index: 25; pointer-events: none; opacity: 0; transition: opacity 1s; overflow: hidden; contain: strict; }
-.desk .lamp i { position: absolute; left: 0; top: 0; width: 400vmax; height: 400vmax; margin: -200vmax 0 0 -200vmax; will-change: transform; background: radial-gradient(circle min(22vmax,300px) at 50% 50%, rgba(255,176,105,.1), transparent 70%), radial-gradient(circle min(48vmax,640px) at 50% 50%, rgba(255,214,160,.07) 0%, rgba(255,190,130,.03) 30%, rgba(6,5,4,.5) 64%, rgba(3,3,3,.8) 100%); }
+.desk .lamp i { position: absolute; left: 0; top: 0; width: 200%; height: 200%; margin: -100svh 0 0 -100%; will-change: transform; background: radial-gradient(circle min(22vmax,300px) at 50% 50%, rgba(255,176,105,.1), transparent 70%), radial-gradient(circle min(48vmax,640px) at 50% 50%, rgba(255,214,160,.07) 0%, rgba(255,190,130,.03) 30%, rgba(6,5,4,.5) 64%, rgba(3,3,3,.8) 100%); }
 .desk.live.night .lamp { opacity: 1; }
 @keyframes desk-sway { from { rotate: -3deg; } to { rotate: 3deg; } }
 .desk .cord { --pull: 0px; position: fixed; right: 24px; top: 0; z-index: 92; width: 28px; height: calc(76px + var(--pull)); padding: 0; border: 0; background: transparent; cursor: grab; touch-action: none; transform-origin: 50% 0; }
@@ -554,5 +557,5 @@ body:has(.desk) header::before { display: none; }
   .desk.p-open .tapenav { left: calc((100vw - 472px) / 2); max-width: calc(100vw - 504px); }
 }
 @keyframes desk-pulse { from { transform: scale(1); opacity: 1; } to { transform: scale(3); opacity: 0; } }
-.desk .trace .pulse-ring { transform-box: fill-box; transform-origin: center; animation: desk-pulse 1.6s ease-out infinite; }
+.desk .trace .pulse-ring { position: absolute; width: 14px; height: 14px; border: 2px solid #B86A47; border-radius: 50%; animation: desk-pulse 1.6s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) { .desk .trace .pulse-ring { animation: none; opacity: 0; } }

@@ -44,11 +44,15 @@ describe('GET /api/commit', () => {
     expect(list.map((x: { msg: string }) => x.msg)).toEqual(['mine', 'trails'])
   })
 
-  it('falls back to the deployed commit when GitHub is out of reach', async () => {
+  it('does not expose private deployment metadata or use credentials for the repository fallback', async () => {
     github({}, false)
+    process.env.GITHUB_TOKEN = 'test-token'
     process.env.VERCEL_GIT_COMMIT_SHA = 'cccccccccc'
     process.env.VERCEL_GIT_COMMIT_MESSAGE = 'feat: teasers\n\nbody'
-    expect(await (await GET()).json()).toMatchObject({ hash: 'ccccccc', msg: 'feat: teasers' })
+    expect(await (await GET()).json()).toEqual({ msg: null, list: [] })
+    const calls = (global.fetch as jest.Mock).mock.calls
+    expect(calls[0][1].headers.Authorization).toBe('Bearer test-token')
+    expect(calls[1][1].headers.Authorization).toBeUndefined()
   })
 
   it('invents nothing when it knows no commit', async () => {
