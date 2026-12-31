@@ -31,13 +31,14 @@ export type Item = {
 const polaroids: Record<ProjectSlug, Pick<Item, 'x' | 'y' | 'r'>> = {
   parity: { x: 2190, y: 500, r: -5 },
   'agent-island': { x: 2560, y: 585, r: 6 },
-  'fitcheck-model': { x: 2170, y: 888, r: 4 },
-  'zurich-invite': { x: 2550, y: 962, r: -4 },
+  'fitcheck-model': { x: 2920, y: 495, r: -4 },
+  'zurich-invite': { x: 2190, y: 902, r: 4 },
+  'after-effects-video': { x: 2560, y: 958, r: -4 },
 }
 
 export const ITEMS: Item[] = [
   { id: 'tape', x: 300, y: 2040, w: 1800, h: 46, r: -1.5, decor: true },
-  { id: 'ring', x: 3020, y: 560, w: 190, h: 190, r: 0, decor: true },
+  { id: 'ring', x: 3215, y: 306, w: 190, h: 190, r: 0, decor: true },
   { id: 'spool', x: 650, y: 330, w: 110, h: 138, r: 8, decor: true },
   { id: 'scissors', x: 1880, y: 300, w: 220, h: 110, r: -12, open: 'scissors' },
   { id: 'stamp', x: 1400, y: 860, w: 170, h: 170, r: 0, decor: true },
@@ -73,6 +74,7 @@ export const GROUPS: Record<OpenKey, string[]> = {
   'agent-island': ['agent-island'],
   'fitcheck-model': ['fitcheck-model'],
   'zurich-invite': ['zurich-invite'],
+  'after-effects-video': ['after-effects-video'],
   story: ['story'],
   talk: ['n1', 'n2', 'n3', 'n4', 'me'],
   skills: ['cloth', 'sklabel'],
@@ -100,13 +102,13 @@ export const NAV: [NavKey, number][] = [
 export const PNO: Record<PanelKey, string> = {
   sheet: '00',
   fc: '01',
-  work: '02–05',
-  story: '06',
-  talk: '07',
-  skills: '08',
-  ask: '09',
-  cv: '10',
-  contact: '11',
+  work: '02–06',
+  story: '07',
+  talk: '08',
+  skills: '09',
+  ask: '10',
+  cv: '11',
+  contact: '12',
 }
 
 /** Sticky-note colours for the four interview questions. */

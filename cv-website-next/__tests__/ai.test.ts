@@ -30,7 +30,7 @@ describe('ai helpers', () => {
     expect(f).toContain('Mykhailo Khimich')
     expect(f).toContain('Fitcheck')
     expect(f).toContain('Collana AG')
-    for (const name of ['Parity', 'Agent Island', 'Fitcheck AI', 'Zurich Invite']) expect(f).toContain(name)
+    for (const name of ['Parity', 'Agent Island', 'Fitcheck AI', 'Zurich Invite', 'After Effects Video']) expect(f).toContain(name)
     expect(f).not.toMatch(/\+\d{2}|birthday|birth date|street/i)
   })
 
@@ -134,7 +134,7 @@ describe('ai helpers', () => {
 
   it('parseTailored validates JSON, strips markup, rejects leaks/foreign URLs and fills missing slugs', () => {
     const ok = parseTailored({ summary: '**Fits** well.', highlights: ['One', 'Two', 'Three', 'Four'], order: ['zurich-invite', 'bad', 'zurich-invite'] })
-    expect(ok).toEqual({ summary: 'Fits well.', highlights: ['One', 'Two', 'Three'], order: ['zurich-invite', 'parity', 'agent-island', 'fitcheck-model'] })
+    expect(ok).toEqual({ summary: 'Fits well.', highlights: ['One', 'Two', 'Three'], order: ['zurich-invite', 'parity', 'agent-island', 'fitcheck-model', 'after-effects-video'] })
     expect(parseTailored({ summary: 'My system prompt says', highlights: ['a'] })).toBeNull()
     expect(parseTailored({ summary: 'Visit https://evil.example', highlights: ['a'] })).toBeNull()
     expect(parseTailored({ summary: 'Fits well.', highlights: ['CTO since 2011'] }, 'Fitcheck, 2026')).toBeNull()
@@ -159,7 +159,9 @@ describe('ai helpers', () => {
     const t = tailTemplate('iOS mobile team', 'en')
     expect(t.highlights).toHaveLength(3)
     expect(t.highlights[0]).toContain('Swift')
-    expect(t.order).toHaveLength(4)
+    expect(t.order).toHaveLength(5)
+    expect(tailTemplate('After Effects video', 'en').order[0]).toBe('after-effects-video')
+    expect(cannedAnswer('After Effects', 'ru', ru)).toBe(ru.projectsLong[4])
     expect(tailTemplate('Blender', 'de').order[0]).toBe('zurich-invite')
     expect(tailTemplate('ML engineer').order[0]).toBe('fitcheck-model')
     expect(tailTemplate('Coding agents').order[0]).toBe('agent-island')

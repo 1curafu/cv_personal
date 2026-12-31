@@ -14,12 +14,12 @@ const dicts = { en, de, ru, ua }
 describe.each(Object.entries(dicts))('CV in %s', (lang, t) => {
   const doc = cvDoc(t)
 
-  it('has every section, in order, with the four projects', () => {
+  it('has every section, in order, with the five projects', () => {
     const l = t.cvdoc.labels
     expect(doc.sections.map(s => s.label)).toEqual([
       l.profile, l.now, l.experience, l.projects, l.education, l.skills, l.languages, l.references,
     ])
-    expect(doc.sections[3].items.map(e => e.title)).toEqual(['Parity', 'Agent Island', 'Fitcheck AI', 'Zurich Invite'])
+    expect(doc.sections[3].items.map(e => e.title)).toEqual(['Parity', 'Agent Island', 'Fitcheck AI', 'Zurich Invite', 'After Effects Video'])
   })
 
   it('keeps private details off the page', () => {

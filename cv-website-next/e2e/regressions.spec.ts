@@ -33,20 +33,20 @@ test('the CV opens over another panel, and not after the visitor has moved on', 
   await page.goto('/de#desk')
   await expect(page.locator('.desk')).toHaveClass(/live/, { timeout: 15_000 })
   await nav(page, 'ask')
-  await expect(page.locator('#desk-pno')).toContainText('09')
+  await expect(page.locator('#desk-pno')).toContainText('10')
   await nav(page, 'cv')
-  await expect(page.locator('#desk-pno')).toContainText('10', { timeout: 6_000 })
+  await expect(page.locator('#desk-pno')).toContainText('11', { timeout: 6_000 })
 })
 
 test('a language switch keeps the open panel and the printed CV', async ({ page }) => {
   await desk(page)
   await nav(page, 'cv')
-  await expect(page.locator('#desk-pno')).toContainText('10', { timeout: 6_000 })
+  await expect(page.locator('#desk-pno')).toContainText('11', { timeout: 6_000 })
   await page.locator('.lm-btn[aria-haspopup]').evaluate(el => (el as HTMLElement).click())
   await page.locator('.lm-card button[lang="ru"]').evaluate(el => (el as HTMLElement).click())
   await page.waitForURL('**/ru')
   await expect(page.locator('.desk')).toHaveClass(/p-open/, { timeout: 6_000 })
-  await expect(page.locator('#desk-pno')).toContainText('10')
+  await expect(page.locator('#desk-pno')).toContainText('11')
 })
 
 test('Back works after opening the desk directly, and the address stays clean', async ({ page }) => {
@@ -245,7 +245,7 @@ test('the CV clears the desk before it prints, so the printer can be seen', asyn
   await nav(page, 'cv')
   await expect(page.locator('.desk')).not.toHaveClass(/p-open/, { timeout: 1_000 })
   await expect(page.locator('#it-printer .printer')).toHaveClass(/busy/)
-  await expect(page.locator('#desk-pno')).toContainText('10', { timeout: 6_000 })
+  await expect(page.locator('#desk-pno')).toContainText('11', { timeout: 6_000 })
   await expect(page.locator('.desk')).toHaveClass(/p-open/)
 })
 

@@ -143,22 +143,23 @@ const en = {
     ]
   },
   "work": {
-    "h": "Four <em>pieces</em>",
+    "h": "Five <em>pieces</em>",
     "p": "Each one has its own page with its own link. Pick a name, or click a polaroid on the desk."
   },
   "short": [
     "Compare a design with a running app on Mac.",
     "Answer coding agents’ requests at the top of your Mac screen.",
     "A small model learning my taste in outfits for Fitcheck.",
-    "A short 3D film about a flight from Warsaw to Zurich."
+    "A short 3D film about a flight from Warsaw to Zurich.",
+    "A Claude Code skill for making editable After Effects projects."
   ],
   "pjx": [
     [
       "Designers and developers",
       [
-        "Slide a divider across a Figma frame and a live app window to compare them.",
-        "A heatmap helps distinguish a misplaced element from a change in colour.",
-        "The command-line tool runs the same checks in CI and exports a report."
+        "Visual shows which parts moved and fades out everything that matches.",
+        "Engineer gives the exact offsets, colours and corner radii.",
+        "Motion compares two animations frame by frame to spot a delay."
       ]
     ],
     [
@@ -184,6 +185,14 @@ const en = {
         "The camera leaves the cabin, rises above the clouds to a map of Europe and returns to the window seat.",
         "The lights of the old town give way to sunrise and breakfast by the lake."
       ]
+    ],
+    [
+      "Motion designers and developers",
+      [
+        "The skill lays out the shots and turns the storyboard into compositions with editable layers and keyframes.",
+        "I animated the wing hinges and the winding mechanism in After Effects using generated artwork.",
+        "The clicks, wingbeats and music box are synthesized on separate tracks."
+      ]
     ]
   ],
   "pj": {
@@ -204,7 +213,22 @@ const en = {
     "experiment": "Local experiment",
     "film": "Short film · 1:39",
     "credits": "Film credits",
-    "video": "Play Zurich Invite with sound"
+    "video": "Play Zurich Invite with sound",
+    "media": {
+      "gallery": "Gallery",
+      "expand": "Expand image",
+      "close": "Close",
+      "demo": "Demo",
+      "command": "Command approval",
+      "diff": "Reviewing a code change",
+      "net": "Outfit scoring network",
+      "map": "Map of garments",
+      "taste": "Outfit ranking",
+      "neuron": "Inside a single neuron",
+      "silk": "Silk thread",
+      "mechanism": "The mechanism",
+      "flight": "In flight"
+    }
   },
   "story": {
     "h": "From a Python course <em>to founder</em>",
@@ -348,7 +372,8 @@ const en = {
     "Parity compares a design with a running macOS app and highlights differences in spacing, colour and motion. All comparisons run locally on the Mac.",
     "Agent Island brings permission requests from Claude Code and Codex to a panel at the top of the Mac screen. Developers can approve or deny an action without switching windows.",
     "I’m building a small AI model for Fitcheck. It learns from my choices between pairs of outfits and ranks combinations of clothes according to my taste.",
-    "I turned an invitation to Zurich into a short 3D film. I used Blender and Python to build the journey from a boarding pass in Warsaw to breakfast on the shore of Lake Zurich."
+    "I turned an invitation to Zurich into a short 3D film. I used Blender and Python to build the journey from a boarding pass in Warsaw to breakfast on the shore of Lake Zurich.",
+    "I built a skill that turns a brief into an editable After Effects project. In Nocturne, a clockwork moth has to mend its own silk thread before it can fly."
   ],
   "guide": {
     "tag": "Show me around",
@@ -363,13 +388,13 @@ const en = {
     ],
     "tour": [
       "Fitcheck: my own startup, an AI stylist for the clothes you already own.",
-      "Four projects. Each polaroid opens its own page.",
+      "Five pieces. Each polaroid opens its own page.",
       "The printer prints my CV. Download the PDF, or print it for your company.",
       "And the envelope: write me, I usually reply within a day."
     ],
     "nudge": {
       "fc": "my startup is here",
-      "work": "four projects, open one",
+      "work": "five pieces, open one",
       "cv": "my CV prints here",
       "contact": "write me a letter",
       "skills": "touch the fabric",
@@ -457,7 +482,7 @@ const en = {
     },
     "rail": {
       "head": "Selected <em>work</em>",
-      "count": "04 pieces · 2026",
+      "count": "05 pieces · 2026",
       "infoK": "The collection · 2026",
       "infoB": "Two Mac apps, <em>a model and a film.</em>",
       "infoP": "Open a tag to see how I made each piece. The last one plays the whole film.",

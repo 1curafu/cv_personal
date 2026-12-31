@@ -27,7 +27,7 @@ export const fitcheck = {
   linesOfCode: '400k',
 } as const
 
-export type ProjectSlug = 'parity' | 'agent-island' | 'fitcheck-model' | 'zurich-invite'
+export type ProjectSlug = 'parity' | 'agent-island' | 'fitcheck-model' | 'zurich-invite' | 'after-effects-video'
 
 export type Project = {
   slug: ProjectSlug
@@ -69,6 +69,14 @@ export const projects: Project[] = [
     year: 2026,
     stack: ['Blender', 'Python'],
     status: 'film',
+  },
+  {
+    slug: 'after-effects-video',
+    name: 'After Effects Video',
+    year: 2026,
+    stack: ['After Effects', 'Python', 'JavaScript'],
+    status: 'openSource',
+    code: 'https://github.com/1curafu/after-effects-video',
   },
 ]
 

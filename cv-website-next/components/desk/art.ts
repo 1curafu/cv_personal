@@ -25,6 +25,12 @@ export const SKETCH: Record<ProjectSlug, string> = {
     <g transform="rotate(6 290 150)"><rect x="222" y="45" width="136" height="210" rx="3"/>
     <path d="M267 74Q289 94 311 74L340 89L329 114L317 109V151H262V109L250 114L239 89ZM267 163H313L331 230H248ZM277 163L266 230M303 163L312 230"/></g>
     <circle cx="200" cy="150" r="15"/><path stroke="#b86a47" d="M204 143L196 150L204 157"/>`),
+  'after-effects-video': pencil(`
+    <path d="M192 128Q150 55 51 54Q34 114 98 146Q54 218 106 255Q171 237 194 168Z M208 128Q250 55 349 54Q366 114 302 146Q346 218 294 255Q229 237 206 168Z"/>
+    <path d="M193 155Q137 155 51 54M207 155Q263 155 349 54M98 146Q166 179 194 156M302 146Q234 179 206 156M106 255Q125 184 194 160M294 255Q275 184 206 160"/>
+    <ellipse cx="200" cy="159" rx="11" ry="52"/><path d="M196 108Q183 76 152 62M204 108Q217 76 248 62M191 134L209 139M191 145L209 150M191 156L209 161"/>
+    <g stroke="#b86a47"><circle cx="121" cy="100" r="18"/><circle cx="279" cy="100" r="18"/><circle cx="121" cy="100" r="8"/><circle cx="279" cy="100" r="8"/>
+    <path stroke-dasharray="4 4" d="M105 162Q88 199 105 234Q124 188 165 175M295 162Q312 199 295 234Q276 188 235 175"/></g>`),
   'zurich-invite': pencil(`
     <path d="M47 113C100 36 237 34 326 90" stroke-dasharray="4 7" stroke="#b86a47"/>
     <circle cx="47" cy="113" r="5"/><circle cx="326" cy="90" r="5"/>

@@ -2,14 +2,14 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import Header from '@/components/site/Header'
-import { ART } from '@/components/simple/drawings'
+import ProjectMedia from '@/components/work/ProjectMedia'
 import Rich from '@/components/ui/Rich'
 import ThreadLink from '@/components/ui/ThreadLink'
 import ProjectBack from '@/components/work/ProjectBack'
 import ProjectControls from '@/components/work/ProjectControls'
 import ProjectFlip from '@/components/work/ProjectFlip'
 import { fitcheck, projects } from '@/content/cv'
-import { getDictionary, htmlLang, isLocale, localeNames, locales } from '@/i18n'
+import { getDictionary, htmlLang, isLocale, locales } from '@/i18n'
 import '@/components/work/work.css'
 
 export const dynamicParams = false
@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/work/[slug
   }
 }
 
-const ROMAN = ['i', 'ii', 'iii', 'iv']
+const ROMAN = ['i', 'ii', 'iii', 'iv', 'v']
 
 /** Set everything after the first word in italic terracotta. */
 function splitName(name: string): [string, string] {
@@ -107,43 +107,8 @@ export default async function ProjectPage({ params }: PageProps<'/[lang]/work/[s
             </p>
           </div>
 
-          <figure className="pj-art">
-            {p.slug === 'zurich-invite' ? (
-              <video
-                data-flip-art=""
-                className="pj-img"
-                aria-label={t.pj.video}
-                controls
-                playsInline
-                preload="none"
-                poster="/work/zurich-invite.webp"
-                src="/work/zurich-invite.mp4"
-              >
-                {locales.map(l => (
-                  <track
-                    key={l}
-                    kind="captions"
-                    src={`/work/zurich-invite-${htmlLang(l)}.vtt`}
-                    srcLang={htmlLang(l)}
-                    label={localeNames[l]}
-                    default={lang === l && l !== 'ru'}
-                  />
-                ))}
-                <a href="/work/zurich-invite.mp4">{t.pj.video}</a>
-              </video>
-            ) : (
-              <div
-                data-flip-art=""
-                className="pj-img"
-                role="img"
-                aria-label={p.name}
-                dangerouslySetInnerHTML={{ __html: ART[p.slug] }}
-              />
-            )}
-            <figcaption>
-              {t.pj.plate} {ROMAN[i].toUpperCase()} · {p.name}, {p.year}
-            </figcaption>
-          </figure>
+          <ProjectMedia key={slug} slug={p.slug} lang={lang} labels={t.pj} title={p.name}
+            plate={`${t.pj.plate} ${ROMAN[i].toUpperCase()}`} />
 
           <p className="pj-lead">{t.projectsLong[i]}</p>
 

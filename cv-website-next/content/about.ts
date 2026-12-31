@@ -24,7 +24,7 @@ export const work: Record<string, string[]> = {
   ],
   Parity: [
     'A native macOS app and command-line tool for comparing a design or reference frame with a running app. Swift and Metal handle the comparison locally.',
-    'A sliding divider and a heatmap reveal changes in position, colour and contrast. The command-line tool exports reports for continuous integration.',
+    'Visual explains a change in words, Engineer shows measurements and Motion compares the timing of two animations. The command-line tool exports reports for continuous integration.',
   ],
   'Agent Island': [
     'An early-stage macOS app that brings permission requests from Claude Code and Codex to a panel at the top of the screen.',
@@ -37,6 +37,10 @@ export const work: Record<string, string[]> = {
   'Zurich Invite': [
     'A short 3D film made with Blender and Python. The camera follows a journey from Warsaw to Zurich, from a boarding pass to a lakeside cafe at sunrise.',
     'The full film with sound is on the project page.',
+  ],
+  'After Effects Video': [
+    'An open-source skill for Claude Code. A storyboard becomes an editable After Effects composition, with layers, keyframes, sound and frame checks before rendering.',
+    'The portfolio demo shows a mechanical moth assembled from sewing tools.',
   ],
   'This website': [
     'He made this portfolio, "Atelier Khimich": a desk you can touch, a magazine version, a plain CV and four languages.',

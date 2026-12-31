@@ -30,7 +30,7 @@ export default function ProjectControls({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null
-      if (document.fullscreenElement || t?.closest('input, textarea, select, video, [role="menu"]') || document.body.classList.contains('lm-open')) return
+      if (e.defaultPrevented || document.fullscreenElement || document.querySelector('.pj-lightbox[open]') || t?.closest('input, textarea, select, video, dialog, [role="menu"]') || document.body.classList.contains('lm-open')) return
       if (e.key === 'Escape') {
         e.preventDefault()
         const toSimple = isWorkFromSimple()

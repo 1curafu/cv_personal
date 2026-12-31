@@ -84,8 +84,9 @@ export default function ProjectFlip({ slug }: { slug: string }) {
       backgroundColor: '#1a1714',
       transformOrigin: 'center center',
     })
-    const svg = clone.querySelector('svg')
-    if (svg) Object.assign(svg.style, { display: 'block', width: '100%', height: '100%' })
+    const img = clone.querySelector('img')
+    if (img) img.style.objectFit = 'cover'
+    clone.querySelector('span')?.remove()
     document.body.appendChild(clone)
 
     gsap.set(art, { opacity: 0 })

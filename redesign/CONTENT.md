@@ -28,6 +28,7 @@ numbers and emails) are deliberately **not** stored here and must never be publi
 | Agent Island (coding agent requests) | 2026 | Swift · SwiftUI · AppKit | [In development](https://github.com/1curafu/agent-island) |
 | Fitcheck AI (personal outfit ranking) | 2026 | Python · scikit-learn · ONNX | Local experiment separate from the app |
 | Zurich Invite (short film) | 2026 | Blender · Python | Full film on the project page, with an anonymised boarding pass |
+| After Effects Video | 2026 | After Effects · Python · JavaScript | [Source](https://github.com/1curafu/after-effects-video) · Mechanical moth animation |
 
 ## Education
 

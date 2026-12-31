@@ -145,22 +145,23 @@ const de: Dict = {
     ]
   },
   "work": {
-    "h": "Vier <em>Stücke</em>",
+    "h": "Fünf <em>Stücke</em>",
     "p": "Jedes hat eine eigene Seite mit eigenem Link. Wähle einen Namen oder klicke auf ein Polaroid auf dem Tisch."
   },
   "short": [
     "Design und laufende App auf dem Mac vergleichen.",
     "Anfragen von KI-Agenten direkt am oberen Bildschirmrand beantworten.",
     "Ein kleines Modell für Fitcheck lernt meinen Modegeschmack.",
-    "Ein 3D-Kurzfilm über einen Flug von Warschau nach Zürich."
+    "Ein 3D-Kurzfilm über einen Flug von Warschau nach Zürich.",
+    "Ein Skill für Claude Code, der bearbeitbare After-Effects-Projekte erstellt."
   ],
   "pjx": [
     [
       "Design und Entwicklung",
       [
-        "Ein verschiebbarer Regler legt den Blick auf das Figma-Design oder das Fenster der laufenden App frei.",
-        "Eine Heatmap unterscheidet verschobene Elemente von Farbänderungen.",
-        "Über die Kommandozeile laufen die Prüfungen auch in der CI-Pipeline und liefern einen Bericht."
+        "Visual blendet Übereinstimmungen aus und beschreibt, was sich verschoben hat.",
+        "Engineer zeigt genaue Abstände, Farben und Eckenradien.",
+        "Motion vergleicht zwei Animationen Bild für Bild und macht Verzögerungen sichtbar."
       ]
     ],
     [
@@ -186,6 +187,14 @@ const de: Dict = {
         "Die Kamera verlässt die Kabine, steigt über die Wolken bis zur Europakarte auf und kehrt zum Fensterplatz zurück.",
         "Auf die Lichter der Altstadt folgen der Sonnenaufgang und das Frühstück am See."
       ]
+    ],
+    [
+      "Motion-Designer und Entwickler",
+      [
+        "Der Skill plant die Szenen und erstellt aus dem Storyboard Kompositionen mit Ebenen und Keyframes.",
+        "Die Flügelgelenke und die Spule habe ich in After Effects mit generierten Bildern animiert.",
+        "Klicken, Flügelschläge und Spieluhr liegen auf getrennten Tonspuren. Alle Klänge sind synthetisch erzeugt."
+      ]
     ]
   ],
   "pj": {
@@ -206,7 +215,22 @@ const de: Dict = {
     "experiment": "Lokales Experiment",
     "film": "Kurzfilm · 1:39",
     "credits": "Bild- und Tonnachweise",
-    "video": "Zurich Invite mit Ton abspielen"
+    "video": "Zurich Invite mit Ton abspielen",
+    "media": {
+      "gallery": "Galerie",
+      "expand": "Bild vergrössern",
+      "close": "Schliessen",
+      "demo": "Demo",
+      "command": "Befehl freigeben",
+      "diff": "Codeänderung prüfen",
+      "net": "Netz zur Bewertung von Outfits",
+      "map": "Karte der Kleidungsstücke",
+      "taste": "Rangfolge der Outfits",
+      "neuron": "Ein einzelnes Neuron",
+      "silk": "Der Seidenfaden",
+      "mechanism": "Das Uhrwerk",
+      "flight": "Im Flug"
+    }
   },
   "story": {
     "h": "Vom Python-Kurs <em>zum Gründer</em>",
@@ -350,7 +374,8 @@ const de: Dict = {
     "Parity vergleicht ein Design mit einer laufenden macOS-App und zeigt Abweichungen bei Abständen, Farben und Animationen. Der Vergleich läuft lokal auf dem Mac.",
     "Agent Island zeigt Anfragen von Claude Code und Codex am oberen Bildschirmrand des Mac an. So lässt sich eine Aktion erlauben oder ablehnen, ohne das Fenster zu wechseln.",
     "Für Fitcheck entwickle ich ein kleines KI-Modell. Es lernt aus meinen Entscheidungen zwischen jeweils zwei Outfits und sortiert Kombinationen nach meinem Geschmack.",
-    "Aus einer Einladung nach Zürich habe ich einen 3D-Kurzfilm gemacht. Mit Blender und Python habe ich die Reise von der Bordkarte in Warschau bis zum Frühstück am Zürichsee gestaltet."
+    "Aus einer Einladung nach Zürich habe ich einen 3D-Kurzfilm gemacht. Mit Blender und Python habe ich die Reise von der Bordkarte in Warschau bis zum Frühstück am Zürichsee gestaltet.",
+    "Mein Skill macht aus einer Idee ein bearbeitbares Projekt in After Effects. Im Kurzfilm Nocturne muss ein mechanischer Nachtfalter seinen Seidenfaden flicken, bevor er fliegen kann."
   ],
   "guide": {
     "tag": "Zeig mir den Tisch",
@@ -365,13 +390,13 @@ const de: Dict = {
     ],
     "tour": [
       "Fitcheck: mein eigenes Startup, ein KI-Stylist für die Kleider, die du schon hast.",
-      "Vier Projekte. Jedes Polaroid öffnet eine eigene Seite.",
+      "Fünf Projekte. Jedes Polaroid öffnet eine eigene Seite.",
       "Der Drucker druckt mein CV. Als PDF laden oder für deine Firma drucken.",
       "Und der Umschlag: schreib mir, ich antworte meist innerhalb eines Tages."
     ],
     "nudge": {
       "fc": "hier ist mein Startup",
-      "work": "vier Projekte, öffne eins",
+      "work": "fünf Projekte, öffne eins",
       "cv": "hier kommt mein CV raus",
       "contact": "schreib mir einen Brief",
       "skills": "fass den Stoff an",
@@ -459,7 +484,7 @@ const de: Dict = {
     },
     "rail": {
       "head": "Ausgewählte <em>Arbeiten</em>",
-      "count": "04 Stücke · 2026",
+      "count": "05 Stücke · 2026",
       "infoK": "Die Kollektion · 2026",
       "infoB": "Zwei Mac-Apps, <em>ein Modell und ein Film.</em>",
       "infoP": "Öffne ein Etikett und schau dir an, wie das Projekt entstanden ist. Beim letzten siehst du den ganzen Film.",

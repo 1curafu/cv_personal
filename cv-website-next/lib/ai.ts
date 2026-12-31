@@ -392,7 +392,8 @@ export function cannedAnswer(q: string, lang = 'en', t?: Dict): string {
       (p.slug === 'parity' && has('парити', 'паріті')) ||
       (p.slug === 'agent-island' && has('agentic island', 'агентик айленд')) ||
       (p.slug === 'fitcheck-model' && has('model', 'модел')) ||
-      (p.slug === 'zurich-invite' && has('blender', 'zürich', 'zurich', 'цюрих', 'блендер'))
+      (p.slug === 'zurich-invite' && has('blender', 'zürich', 'zurich', 'цюрих', 'блендер')) ||
+      (p.slug === 'after-effects-video' && has('after effects', 'афтер эффект', 'афтер ефект', 'афтер еффект'))
     )
     if (project >= 0) return t.projectsLong[project]
   }
@@ -476,13 +477,15 @@ export function tailTemplate(who: string, lang = 'en'): TailoredResult {
   for (const h of c.defaults) {
     if (H.length < 3 && !H.includes(h)) H.push(h)
   }
-  const first = has('blender', '3d', 'film', 'video', 'видео', 'відео', 'анимац', 'анімац')
-    ? 'zurich-invite'
-    : has('agent', 'codex', 'claude', 'агент')
-      ? 'agent-island'
-      : has('machine learning', 'python', 'data science', 'model', 'модел') || /(?<!\p{L})(ai|ml|ki|ии|ші)(?!\p{L})/u.test(s)
-        ? 'fitcheck-model'
-        : 'parity'
+  const first = has('after effects', 'motion design', 'motion graphics', 'афтер эффект', 'афтер еффект', 'афтер ефект')
+    ? 'after-effects-video'
+    : has('blender', '3d', 'film', 'video', 'видео', 'відео', 'анимац', 'анімац')
+      ? 'zurich-invite'
+      : has('agent', 'codex', 'claude', 'агент')
+        ? 'agent-island'
+        : has('machine learning', 'python', 'data science', 'model', 'модел') || /(?<!\p{L})(ai|ml|ki|ии|ші)(?!\p{L})/u.test(s)
+          ? 'fitcheck-model'
+          : 'parity'
   const order = projects.map(p => p.slug).sort((a, b) => Number(b === first) - Number(a === first))
   return {
     summary: c.summary(who),
