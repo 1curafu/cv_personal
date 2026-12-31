@@ -1,0 +1,34 @@
+Zurich Invite · 2026
+
+Maps and terrain
+swisstopo, Stadt Zürich OGD, Copernicus DEM, GUGiK, NOAA, NASA (VIIRS, Blue Marble)
+© OpenStreetMap contributors (ODbL) https://www.openstreetmap.org/copyright
+
+Materials and sky
+Poly Haven (CC0), Sapling, d3-celestial (© Olaf Frohn, BSD-3), HYG
+
+Music
+Piano score generated with Google Lyria 4
+
+Field recordings, edited, filtered and mixed
+CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/
+
+Wu,Tsan-Cheng — Makung Airport, Taiwan - In the cabin
+https://archive.org/details/aporee_26222_30308
+Wu,Tsan-Cheng — 琵琶湖,Taitung - Lake night
+https://archive.org/details/aporee_21236_24663
+Vincent Duseigne — Rixensart, Belgique - Lapping on the lake
+https://archive.org/details/aporee_33344_38351
+Vincent Duseigne — 7181 Seneffe, Belgium - Very quiet ambiance at the canal
+https://archive.org/details/aporee_38650_44166
+david.nmusic — Wil, Switzerland - Street sounds and 8am church bell
+https://archive.org/details/aporee_13640_15910
+byewokko — Lake Ekoln, near Morga, Knivsta, Sweden - windy lake Ekoln
+https://archive.org/details/aporee_47467_53939
+
+Sound effects (CC0)
+USC Cinema / Sunset Editorial Collection — Constant Jet Noise - Interior, Foley Saddle Leather and Chains, Set Cup Down on Table
+Nicholas A. Judy, The Designer's Choice — Cardboard, Assorted
+
+Type
+Golos Text, Martian Mono (OFL)

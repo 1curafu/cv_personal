@@ -1,0 +1,2187 @@
+diff --git a/cv-website-next/app/globals.css b/cv-website-next/app/globals.css
+index 7fb1405..389afaa 100644
+--- a/cv-website-next/app/globals.css
++++ b/cv-website-next/app/globals.css
+@@ -3,19 +3,24 @@
+ /* ── Dark mode: activate when .dark class is on <html> (set by next-themes) ── */
+ @custom-variant dark (&:where(.dark, .dark *));
+ 
+-/* ── Raw CSS color tokens — periwinkle, 2 modes ── */
+-/* These cascade normally; @theme inline below maps them to Tailwind utilities. */
++/* ── Colour tokens ── */
++/* Dark is the signature look; light mode keeps the same structure. */
+ :root {
+-  /* Periwinkle — light */
+-  --accent:    #405173;
++  --accent:    #4352E0;
++  --accent-2:  #5E7E00;
+   --on-accent: #FFFFFF;
+-  --bg:        #F1F4FC;
++  --bg:        #F4F5F9;
+   --bg-soft:   #FFFFFF;
+-  --ink:       #1B2236;
+-  --ink-2:     #4A5573;
+-  --line:      #DCE3F3;
++  --ink:       #0D1020;
++  --ink-2:     #565E78;
++  --line:      #E0E3EE;
+   --card:      #FFFFFF;
+ 
++  /* WebGL hero colours (read by HeroScene) */
++  --scene-a: #C9CFFF;
++  --scene-b: #4352E0;
++  --scene-c: #9FD400;
++
+   /* Console panel — always dark, never changes with mode */
+   --c-bg:   #0B0A12;
+   --c-line: rgba(255,255,255,.10);
+@@ -24,15 +29,19 @@
+ }
+ 
+ html.dark {
+-  /* Periwinkle — dark */
+-  --accent:    #D9E5FF;
+-  --on-accent: #1B2236;
+-  --bg:        #0B0E17;
+-  --bg-soft:   #121726;
+-  --ink:       #EEF2FC;
+-  --ink-2:     #9AA6C4;
+-  --line:      #232B40;
+-  --card:      #121726;
++  --accent:    #A8B4FF;
++  --accent-2:  #D4FF4F;
++  --on-accent: #0A0C14;
++  --bg:        #07080C;
++  --bg-soft:   #0E1017;
++  --ink:       #EEF0F7;
++  --ink-2:     #8D94AB;
++  --line:      #1C2030;
++  --card:      #10131C;
++
++  --scene-a: #141A46;
++  --scene-b: #7D8BFF;
++  --scene-c: #D4FF4F;
+ }
+ 
+ /* ── Map raw vars to Tailwind v4 utilities via @theme inline ── */
+@@ -46,10 +55,11 @@ html.dark {
+   --color-ink-2:     var(--ink-2);
+   --color-line:      var(--line);
+   --color-card:      var(--card);
++  --color-accent-2:  var(--accent-2);
+ 
+   /* Font families (populated by next/font CSS variables from layout.tsx) */
+-  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
+-  --font-body:    var(--font-plus-jakarta),  system-ui, sans-serif;
++  --font-display: var(--font-unbounded), system-ui, sans-serif;
++  --font-body:    var(--font-manrope),   system-ui, sans-serif;
+   --font-mono:    var(--font-jetbrains),     ui-monospace, monospace;
+ 
+   /* Max width / radius tokens */
+@@ -107,6 +117,8 @@ html.dark {
+    the hero "See my work" button inherit --ink instead of --on-accent. */
+ @layer base {
+   html { scroll-behavior: smooth; }
++  html.lenis, html.lenis body { height: auto; }
++  html.lenis { scroll-behavior: auto; }
+   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+ 
+   body {
+@@ -193,3 +205,40 @@ html.dark {
+   .text-c-dim { color: var(--c-dim); }
+   .border-c-line { border-color: var(--c-line); }
+ }
++
++/* ── Showcase helpers ── */
++@layer utilities {
++  .text-stroke {
++    -webkit-text-stroke: 1.5px var(--ink);
++    color: transparent;
++  }
++  .grain::after {
++    content: '';
++    position: absolute;
++    inset: 0;
++    pointer-events: none;
++    opacity: .06;
++    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
++  }
++  .glass {
++    background: color-mix(in srgb, var(--bg-soft) 60%, transparent);
++    backdrop-filter: blur(16px) saturate(1.4);
++    -webkit-backdrop-filter: blur(16px) saturate(1.4);
++  }
++}
++
++/* SplitText wrappers: lines clip so characters can rise into view. */
++.split-line { overflow: hidden; padding-bottom: .06em; margin-bottom: -.06em; }
++
++/* Elements GSAP animates in start hidden only when motion is allowed and
++   scripting is on; otherwise (reduced motion, no JS) everything is visible. */
++@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
++  [data-anim] { visibility: hidden; }
++}
++
++@keyframes scrollCue {
++  0%   { transform: scaleY(0); transform-origin: top; }
++  45%  { transform: scaleY(1); transform-origin: top; }
++  55%  { transform: scaleY(1); transform-origin: bottom; }
++  100% { transform: scaleY(0); transform-origin: bottom; }
++}
+diff --git a/cv-website-next/app/layout.tsx b/cv-website-next/app/layout.tsx
+index bf8fc94..40b3ffe 100644
+--- a/cv-website-next/app/layout.tsx
++++ b/cv-website-next/app/layout.tsx
+@@ -1,25 +1,26 @@
+ import type { Metadata } from 'next'
+-import { Space_Grotesk, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google'
++import { Unbounded, Manrope, JetBrains_Mono } from 'next/font/google'
+ import { ThemeProvider } from 'next-themes'
+ import { LangProvider } from '@/context/LangContext'
+ import './globals.css'
+ 
+-const spaceGrotesk = Space_Grotesk({
+-  subsets: ['latin'],
+-  weight: ['400', '500', '600', '700'],
+-  variable: '--font-space-grotesk',
++// All three families ship Cyrillic, so RU / UA text renders in the same type.
++const unbounded = Unbounded({
++  subsets: ['latin', 'cyrillic'],
++  weight: ['400', '500', '600', '700', '800'],
++  variable: '--font-unbounded',
+   display: 'swap',
+ })
+ 
+-const plusJakarta = Plus_Jakarta_Sans({
+-  subsets: ['latin'],
++const manrope = Manrope({
++  subsets: ['latin', 'cyrillic'],
+   weight: ['400', '500', '600', '700', '800'],
+-  variable: '--font-plus-jakarta',
++  variable: '--font-manrope',
+   display: 'swap',
+ })
+ 
+ const jetbrainsMono = JetBrains_Mono({
+-  subsets: ['latin'],
++  subsets: ['latin', 'cyrillic'],
+   weight: ['400', '500', '700'],
+   variable: '--font-jetbrains',
+   display: 'swap',
+@@ -27,7 +28,7 @@ const jetbrainsMono = JetBrains_Mono({
+ 
+ export const metadata: Metadata = {
+   title: 'Mykhailo Khimich — Dev Spot',
+-  description: 'Mykhailo Khimich — Fullstack Web Developer. Projects, timeline, skills and contact.',
++  description: 'Mykhailo Khimich — fullstack developer and founder of Fitcheck. Showcases, projects, timeline, skills and contact.',
+ }
+ 
+ export default function RootLayout({ children }: { children: React.ReactNode }) {
+@@ -35,10 +36,10 @@ export default function RootLayout({ children }: { children: React.ReactNode })
+     <html
+       lang="en"
+       suppressHydrationWarning
+-      className={`${spaceGrotesk.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
++      className={`${unbounded.variable} ${manrope.variable} ${jetbrainsMono.variable}`}
+     >
+       <body>
+-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
++        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+           <LangProvider>{children}</LangProvider>
+         </ThemeProvider>
+       </body>
+diff --git a/cv-website-next/components/About.tsx b/cv-website-next/components/About.tsx
+index f236b8d..d1f9528 100644
+--- a/cv-website-next/components/About.tsx
++++ b/cv-website-next/components/About.tsx
+@@ -1,13 +1,14 @@
+ 'use client'
+ 
++import { useRef } from 'react'
++import Image from 'next/image'
+ import { useLang } from '@/hooks/useLang'
+-import { useReveal } from '@/hooks/useReveal'
++import { gsap, SplitText, useGSAP, MQ } from '@/lib/gsap'
++import SectionHeading from './motion/SectionHeading'
+ 
+ export default function About() {
+-  const { t } = useLang()
+-  const headRef = useReveal()
+-  const leadRef = useReveal()
+-  const bodyRef = useReveal()
++  const { t, lang } = useLang()
++  const root = useRef<HTMLElement>(null)
+ 
+   const facts = [
+     { k: t('factLocationK'), v: 'Rapperswil-Jona, CH' },
+@@ -16,28 +17,82 @@ export default function About() {
+     { k: t('factLangK'),     v: 'EN · DE · RU · UA' },
+   ]
+ 
++  useGSAP(() => {
++    const mm = gsap.matchMedia()
++    mm.add(MQ.motion, () => {
++      const q = gsap.utils.selector(root)
++
++      // The lead sentence "lights up" word by word as you scroll through it.
++      const split = SplitText.create(q('[data-lead]'), { type: 'words', aria: 'auto' })
++      gsap.fromTo(split.words, { opacity: 0.14 }, {
++        opacity: 1, stagger: 0.08, ease: 'none',
++        scrollTrigger: { trigger: q('[data-lead]')[0], start: 'top 80%', end: 'bottom 45%', scrub: true },
++      })
++
++      // Portrait: wipes open, then drifts slower than the page.
++      gsap.set(q('[data-anim]'), { visibility: 'visible' })
++      gsap.fromTo(q('[data-portrait]'), { clipPath: 'inset(100% 0% 0% 0% round 28px)' }, {
++        clipPath: 'inset(0% 0% 0% 0% round 28px)', duration: 1.4, ease: 'expo.inOut',
++        scrollTrigger: { trigger: q('[data-portrait]')[0], start: 'top 85%', once: true },
++      })
++      gsap.fromTo(q('[data-portrait] img'), { scale: 1.25, yPercent: -6 }, {
++        scale: 1.05, yPercent: 6, ease: 'none',
++        scrollTrigger: { trigger: q('[data-portrait]')[0], start: 'top bottom', end: 'bottom top', scrub: true },
++      })
++
++      gsap.from(q('[data-fact]'), {
++        y: 24, autoAlpha: 0, stagger: 0.08, duration: 0.8,
++        scrollTrigger: { trigger: q('[data-facts]')[0], start: 'top 85%', once: true },
++      })
++      gsap.from(q('[data-body]'), {
++        y: 30, autoAlpha: 0, duration: 1,
++        scrollTrigger: { trigger: q('[data-body]')[0], start: 'top 85%', once: true },
++      })
++      return () => split.revert()
++    })
++    return () => mm.revert()
++  }, { scope: root, dependencies: [lang], revertOnUpdate: true })
++
+   return (
+-    <section id="about" className="py-[clamp(60px,9vw,130px)]">
+-      <div ref={headRef} className="reveal flex items-baseline gap-[18px] mb-12">
+-        <span className="font-display font-bold text-[15px] text-accent tracking-[.1em]">01</span>
+-        <h2 className="font-display font-bold text-[clamp(34px,6vw,64px)] tracking-tight">
+-          {t('aboutHeading')}
+-        </h2>
+-      </div>
++    <section ref={root} id="about" className="py-[clamp(80px,12vw,180px)]">
++      <SectionHeading index="01" title={t('aboutHeading')} />
++
++      <p data-lead
++         className="font-display font-medium text-[clamp(24px,3.6vw,52px)] leading-[1.12] tracking-[-0.03em]
++                    max-w-[22ch] mb-[clamp(48px,7vw,100px)]">
++        {t('aboutLead')}
++      </p>
+ 
+-      <div className="grid grid-cols-1 md:grid-cols-[1.1fr_1fr] gap-[clamp(28px,5vw,70px)]">
+-        <p ref={leadRef} className="reveal font-display font-medium
+-                                    text-[clamp(24px,3.4vw,40px)] leading-[1.18] tracking-tight">
+-          {t('aboutLead')}
+-        </p>
++      <div className="grid grid-cols-1 md:grid-cols-[.85fr_1.15fr] gap-[clamp(32px,6vw,90px)] items-start">
++        <figure className="relative">
++          <div data-anim data-portrait
++               className="relative aspect-[4/5] w-full max-w-[440px] overflow-hidden rounded-[28px] bg-bg-soft">
++            <Image
++              src="/assets/IMG_7178.webp"
++              alt="Mykhailo Khimich"
++              fill
++              className="object-cover object-[center_22%]"
++              sizes="(max-width: 768px) 90vw, 440px"
++            />
++            <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
++            <figcaption className="absolute left-4 bottom-4 right-4 flex items-center justify-between
++                                   font-mono text-[11px] uppercase tracking-[.16em] text-white/85">
++              <span>Mykhailo Khimich</span>
++              <span>{t('chipYears')}</span>
++            </figcaption>
++          </div>
++        </figure>
+ 
+-        <div ref={bodyRef} className="reveal">
+-          <p className="text-ink-2 text-[17px]">{t('aboutText')}</p>
+-          <ul className="mt-7 border-t border-line">
++        <div>
++          <p data-body className="text-ink-2 text-[clamp(16px,1.4vw,19px)] leading-relaxed max-w-[58ch]">
++            {t('aboutText')}
++          </p>
++          <ul data-facts className="mt-10 grid sm:grid-cols-2 gap-3">
+             {facts.map(f => (
+-              <li key={f.k} className="flex justify-between gap-[18px] py-3.5 border-b border-line">
+-                <span className="text-ink-2 text-[14px]">{f.k}</span>
+-                <span className="font-display font-semibold text-[15px] text-right">{f.v}</span>
++              <li key={f.k} data-fact
++                  className="rounded-2xl border border-line bg-card/60 p-5 hover:border-accent transition-colors duration-300">
++                <span className="block font-mono text-[11px] uppercase tracking-[.16em] text-ink-2 mb-2">{f.k}</span>
++                <span className="block font-display font-medium text-[clamp(15px,1.4vw,18px)] tracking-[-0.01em]">{f.v}</span>
+               </li>
+             ))}
+           </ul>
+diff --git a/cv-website-next/components/Contact.tsx b/cv-website-next/components/Contact.tsx
+index 562abc9..ef14840 100644
+--- a/cv-website-next/components/Contact.tsx
++++ b/cv-website-next/components/Contact.tsx
+@@ -3,10 +3,10 @@
+ import { useState } from 'react'
+ import { useLang } from '@/hooks/useLang'
+ import { useReveal } from '@/hooks/useReveal'
++import SectionHeading from './motion/SectionHeading'
+ 
+ export default function Contact() {
+   const { t } = useLang()
+-  const headRef  = useReveal()
+   const asideRef = useReveal()
+   const formRef  = useReveal<HTMLFormElement>()
+ 
+@@ -64,13 +64,8 @@ export default function Contact() {
+   }
+ 
+   return (
+-    <section id="contact" className="py-[clamp(60px,9vw,130px)]">
+-      <div ref={headRef} className="reveal flex items-baseline gap-[18px] mb-12">
+-        <span className="font-display font-bold text-[15px] text-accent tracking-[.1em]">06</span>
+-        <h2 className="font-display font-bold text-[clamp(34px,6vw,64px)] tracking-tight">
+-          {t('contactHeading')}
+-        </h2>
+-      </div>
++    <section id="contact" className="py-[clamp(80px,12vw,180px)]">
++      <SectionHeading index="07" title={t('contactHeading')} />
+ 
+       <div className="grid grid-cols-1 md:grid-cols-[.9fr_1.1fr] gap-[clamp(30px,5vw,70px)]">
+         <div ref={asideRef} className="reveal">
+diff --git a/cv-website-next/components/Hero.tsx b/cv-website-next/components/Hero.tsx
+index 5ecceb9..d4a063a 100644
+--- a/cv-website-next/components/Hero.tsx
++++ b/cv-website-next/components/Hero.tsx
+@@ -1,142 +1,168 @@
+ 'use client'
+ 
+-import Image from 'next/image'
++import { useEffect, useRef, useState } from 'react'
++import dynamic from 'next/dynamic'
+ import { useLang } from '@/hooks/useLang'
+-import { useReveal } from '@/hooks/useReveal'
++import { gsap, SplitText, useGSAP, MQ } from '@/lib/gsap'
++
++// three.js is ~150 kB: load it in its own chunk, after the page is interactive.
++const HeroScene = dynamic(() => import('./motion/HeroScene'), { ssr: false })
++
++const SOCIALS = [
++  { href: 'https://github.com/1curafu', label: 'GitHub' },
++  // TODO(content): replace with the real LinkedIn profile URL.
++  { href: 'https://www.linkedin.com/', label: 'LinkedIn' },
++  { href: '#contact', label: 'Email' },
++]
+ 
+ export default function Hero() {
+   const { t } = useLang()
+-  const innerRef   = useReveal()
+-  const portraitRef = useReveal<HTMLDivElement>()
++  const root = useRef<HTMLElement>(null)
++  const roles = [t('heroRole1'), t('heroRole2'), t('heroRole3')]
++  const [roleIndex, setRoleIndex] = useState(0)
++
++  // Rotating role line under the name.
++  useEffect(() => {
++    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
++    const id = setInterval(() => setRoleIndex(i => (i + 1) % 3), 2600)
++    return () => clearInterval(id)
++  }, [])
++
++  // Intro: name letters fly up, then the rest of the hero settles in.
++  useGSAP(() => {
++    const mm = gsap.matchMedia()
++    mm.add(MQ.motion, () => {
++      const q = gsap.utils.selector(root)
++      const split = SplitText.create(q('[data-name]'), { type: 'chars', aria: 'auto' })
++      const tl = gsap.timeline({ delay: 0.15 })
++      tl.set(q('[data-anim]'), { visibility: 'visible' })
++        .from(split.chars, {
++          yPercent: 120, rotateX: -80, opacity: 0, transformOrigin: '50% 100%',
++          stagger: 0.035, duration: 1.2, ease: 'expo.out',
++        })
++        .from(q('[data-intro]'), { y: 26, autoAlpha: 0, stagger: 0.08, duration: 0.9 }, '-=0.8')
++
++      // On scroll, the name drifts apart and the hero recedes.
++      gsap.to(q('[data-name="first"]'), {
++        xPercent: -8, ease: 'none',
++        scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true },
++      })
++      gsap.to(q('[data-name="last"]'), {
++        xPercent: 8, ease: 'none',
++        scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true },
++      })
++      gsap.to(q('[data-fadeout]'), {
++        autoAlpha: 0, y: -40, ease: 'none',
++        scrollTrigger: { trigger: root.current, start: 'top top', end: '60% top', scrub: true },
++      })
++      return () => split.revert()
++    })
++    return () => mm.revert()
++  }, { scope: root })
+ 
+   return (
+     <section
+-      id="hero"
+-      className="grid grid-cols-1 md:grid-cols-[1.25fr_.9fr] gap-10 items-center
+-                 min-h-[88vh] relative pt-[clamp(40px,7vw,90px)]"
++      ref={root}
++      id="top"
++      className="relative min-h-[100svh] flex flex-col justify-end overflow-hidden
++                 pb-[clamp(28px,5vw,56px)] pt-28"
+     >
+-      {/* Text */}
+-      <div ref={innerRef} className="reveal">
+-        <p className="inline-flex items-center gap-2 font-bold text-[13px] tracking-[.04em]
+-                      uppercase text-ink-2 mb-[22px]">
+-          <span className="w-2 h-2 rounded-full bg-accent animate-glow-pulse" />
++      {/* Backdrop: soft gradient (also the no-WebGL fallback) + the 3D orb */}
++      <div aria-hidden="true" className="absolute inset-0 -z-10">
++        <div
++          className="absolute inset-0"
++          style={{
++            background:
++              'radial-gradient(60% 55% at 70% 40%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%)',
++          }}
++        />
++        <HeroScene className="absolute inset-0 md:left-[18%] md:-top-[6%]" />
++        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-bg" />
++      </div>
++
++      <div className="w-[min(1320px,calc(100%-32px))] mx-auto">
++        <p data-anim data-intro data-fadeout
++           className="inline-flex items-center gap-2.5 glass border border-line rounded-full
++                      px-3.5 py-2 font-mono text-[11.5px] uppercase tracking-[.14em] text-ink-2 mb-6">
++          <span className="relative flex w-2 h-2">
++            <span className="absolute inset-0 rounded-full bg-accent-2 animate-ping opacity-60 motion-reduce:hidden" />
++            <span className="relative w-2 h-2 rounded-full bg-accent-2" />
++          </span>
+           {t('heroEyebrow')}
+         </p>
+ 
+-        <h1 className="font-display font-bold leading-[1.02] tracking-[-0.04em]
+-                       text-[clamp(56px,12vw,138px)]">
+-          <span className="block overflow-hidden">Mykhailo</span>
+-          <span className="block overflow-hidden">
+-            <span className="text-accent">Khimich</span>
++        <h1 data-anim className="font-display font-bold uppercase leading-[.86] tracking-[-0.055em]
++                                 text-[clamp(52px,13.5vw,220px)] [perspective:800px]">
++          <span data-name="first" className="block will-change-transform">Mykhailo</span>
++          <span data-name="last" className="block will-change-transform md:pl-[8vw]">
++            <span className="text-stroke">Khimich</span>
+           </span>
+         </h1>
+ 
+-        <p className="text-[clamp(17px,2.1vw,22px)] text-ink-2 max-w-[30ch] mt-[26px] mb-[30px]">
+-          {t('heroTagline')}
+-        </p>
+-
+-        <div className="flex flex-wrap gap-3 mb-[26px] justify-center md:justify-start">
+-          <a
+-            href="#work"
+-            className="inline-flex items-center justify-center font-body font-bold text-[15px]
+-                       px-[26px] py-[14px] rounded-full bg-accent text-on-accent
+-                       accent-shadow hover:-translate-y-0.5 hover:accent-shadow-lg
+-                       active:translate-y-0 active:scale-[.97] transition-all duration-200"
+-          >
+-            {t('heroCtaWork')}
+-          </a>
+-          <a
+-            href="#contact"
+-            className="inline-flex items-center justify-center font-body font-bold text-[15px]
+-                       px-[26px] py-[14px] rounded-full bg-transparent text-ink border border-line
+-                       hover:border-accent hover:text-accent hover:-translate-y-0.5
+-                       active:translate-y-0 active:scale-[.97] transition-all duration-200"
+-          >
+-            {t('heroCtaContact')}
+-          </a>
+-        </div>
++        <div className="mt-[clamp(22px,3.5vw,44px)] grid gap-8 md:grid-cols-[1fr_auto] md:items-end">
++          <div data-fadeout>
++            <p data-anim data-intro
++               className="font-display font-medium uppercase text-[clamp(15px,1.6vw,20px)] tracking-[-0.01em]
++                          h-[1.3em] overflow-hidden relative mb-4" aria-live="off">
++              {roles.map((r, i) => (
++                <span
++                  key={r}
++                  className={`absolute inset-x-0 top-0 transition-all duration-700 ease-[cubic-bezier(.2,.8,.2,1)]
++                              ${i === roleIndex ? 'translate-y-0 opacity-100' : i === (roleIndex + 2) % 3 ? '-translate-y-full opacity-0' : 'translate-y-full opacity-0'}`}
++                  aria-hidden={i !== roleIndex}
++                >
++                  <span className="text-accent">→</span> {r}
++                </span>
++              ))}
++            </p>
++            <p data-anim data-intro className="text-ink-2 text-[clamp(16px,1.5vw,19px)] max-w-[44ch]">
++              {t('heroTagline')}
++            </p>
++          </div>
+ 
+-        <div className="flex gap-2.5 justify-center md:justify-start">
+-          {[
+-            {
+-              href: 'https://github.com/1curafu',
+-              label: 'GitHub',
+-              icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.5v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.7.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.6.8.5 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>,
+-            },
+-            {
+-              href: 'https://www.linkedin.com/',
+-              label: 'LinkedIn',
+-              icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.55V9h3.57v11.45zM22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.46c.98 0 1.77-.77 1.77-1.73V1.73C24 .77 23.21 0 22.23 0z"/></svg>,
+-            },
+-            {
+-              href: '#contact',
+-              label: 'Email',
+-              icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="M3 6.5l9 6 9-6"/></svg>,
+-            },
+-          ].map(s => (
++          <div data-anim data-intro data-fadeout className="flex flex-wrap items-center gap-3">
++            <a
++              href="#showcase"
++              className="group inline-flex items-center gap-2.5 font-bold text-[15px] pl-6 pr-2 py-2
++                         rounded-full bg-ink text-bg hover:bg-accent hover:text-on-accent transition-colors duration-300"
++            >
++              {t('heroCtaWork')}
++              <span className="grid place-items-center w-9 h-9 rounded-full bg-bg text-ink
++                               group-hover:rotate-[-45deg] transition-transform duration-300">→</span>
++            </a>
+             <a
+-              key={s.href}
+-              href={s.href}
+-              target={s.href.startsWith('http') ? '_blank' : undefined}
+-              rel={s.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+-              aria-label={s.label}
+-              className="grid place-items-center w-11 h-11 rounded-full border border-line text-ink
+-                         hover:bg-ink hover:text-bg hover:-translate-y-[3px] transition-all duration-200"
++              href="#contact"
++              className="inline-flex items-center font-bold text-[15px] px-6 py-[15px] rounded-full
++                         border border-line glass hover:border-accent hover:text-accent transition-colors duration-300"
+             >
+-              {s.icon}
++              {t('heroCtaContact')}
+             </a>
+-          ))}
++          </div>
+         </div>
+-      </div>
+ 
+-      {/* Portrait */}
+-      <div
+-        ref={portraitRef}
+-        className="reveal relative justify-self-center w-[min(340px,80vw)] aspect-square
+-                   order-first md:order-none"
+-      >
+-        <div className="absolute inset-0 rounded-full border-2 border-dashed border-accent animate-spin-slow" />
+-        <div className="absolute inset-[8%] rounded-full overflow-hidden border-4 border-bg-soft
+-                        shadow-[0_30px_60px_-24px_rgba(0,0,0,.5)]">
+-          <Image
+-            src="/assets/IMG_7178.webp"
+-            alt="Mykhailo Khimich"
+-            fill
+-            className="object-cover object-[center_22%]"
+-            priority
+-            sizes="(max-width: 768px) 80vw, 340px"
+-          />
++        <div data-anim data-intro data-fadeout
++             className="mt-[clamp(28px,4vw,52px)] pt-5 border-t border-line flex flex-wrap items-center
++                        justify-between gap-4 font-mono text-[12px] uppercase tracking-[.14em] text-ink-2">
++          <span className="hidden sm:inline">Rapperswil-Jona · CH</span>
++          <span className="flex gap-5">
++            {SOCIALS.map(s => (
++              <a
++                key={s.label}
++                href={s.href}
++                target={s.href.startsWith('http') ? '_blank' : undefined}
++                rel={s.href.startsWith('http') ? 'noopener noreferrer' : undefined}
++                className="hover:text-accent transition-colors"
++              >
++                {s.label} ↗
++              </a>
++            ))}
++          </span>
++          <span className="hidden md:inline-flex items-center gap-2">
++            {t('heroScrollCue')}
++            <span className="inline-block w-px h-5 bg-ink-2 origin-top animate-[scrollCue_1.8s_ease-in-out_infinite] motion-reduce:animate-none" />
++          </span>
+         </div>
+-        <span className="absolute top-[4%] -left-[6%] animate-bob-1 font-display font-semibold
+-                         text-[13px] px-3.5 py-2 rounded-full bg-bg-soft border border-line
+-                         shadow-[0_10px_24px_-12px_rgba(0,0,0,.4)]">
+-          {t('chipFullstack')}
+-        </span>
+-        <span className="absolute top-[42%] -right-[10%] animate-bob-2 font-display font-semibold
+-                         text-[13px] px-3.5 py-2 rounded-full bg-bg-soft border border-line
+-                         shadow-[0_10px_24px_-12px_rgba(0,0,0,.4)]">
+-          {t('chipYears')}
+-        </span>
+-        <span className="absolute bottom-[4%] left-[4%] animate-bob-3 font-display font-semibold
+-                         text-[13px] px-3.5 py-2 rounded-full bg-bg-soft border border-line
+-                         shadow-[0_10px_24px_-12px_rgba(0,0,0,.4)]">
+-          React · TS
+-        </span>
+       </div>
+-
+-      <a
+-        href="#about"
+-        aria-hidden="true"
+-        className="absolute bottom-2 left-1/2 -translate-x-1/2 hidden md:flex flex-col
+-                   items-center gap-1 text-[11px] tracking-[.12em] uppercase text-ink-2"
+-      >
+-        <span>{t('scrollHint')}</span>
+-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+-             stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
+-             className="animate-bob-1">
+-          <path d="M12 5v14M5 12l7 7 7-7"/>
+-        </svg>
+-      </a>
+     </section>
+   )
+ }
+diff --git a/cv-website-next/components/LiveWeather.tsx b/cv-website-next/components/LiveWeather.tsx
+index 93f8459..786b2db 100644
+--- a/cv-website-next/components/LiveWeather.tsx
++++ b/cv-website-next/components/LiveWeather.tsx
+@@ -3,6 +3,7 @@
+ import { useEffect, useRef, useState } from 'react'
+ import { useLang } from '@/hooks/useLang'
+ import { useReveal } from '@/hooks/useReveal'
++import SectionHeading from './motion/SectionHeading'
+ import type { TranslationKey } from '@/lib/translations'
+ 
+ type Weather = {
+@@ -53,7 +54,6 @@ const DEFAULT_CITY = 'Rapperswil'
+ 
+ export default function LiveWeather() {
+   const { t } = useLang()
+-  const headRef = useReveal()
+   const cardRef = useReveal()
+   const boxRef = useRef<HTMLDivElement>(null)
+ 
+@@ -225,13 +225,8 @@ export default function LiveWeather() {
+     : []
+ 
+   return (
+-    <section id="live" className="py-[clamp(60px,9vw,130px)]">
+-      <div ref={headRef} className="reveal flex items-baseline gap-[18px] mb-12">
+-        <span className="font-display font-bold text-[15px] text-accent tracking-[.1em]">03</span>
+-        <h2 className="font-display font-bold text-[clamp(34px,6vw,64px)] tracking-tight">
+-          {t('liveHeading')}
+-        </h2>
+-      </div>
++    <section id="live" className="py-[clamp(80px,12vw,180px)]">
++      <SectionHeading index="04" title={t('liveHeading')} />
+ 
+       <div ref={cardRef} className="reveal max-w-[560px] mx-auto">
+         <p className="font-display font-medium text-[clamp(19px,2.4vw,26px)] leading-[1.3] text-center mb-7">
+diff --git a/cv-website-next/components/Marquee.tsx b/cv-website-next/components/Marquee.tsx
+index 755fcae..c8ee08a 100644
+--- a/cv-website-next/components/Marquee.tsx
++++ b/cv-website-next/components/Marquee.tsx
+@@ -1,24 +1,82 @@
+-const ITEMS = ['React', 'TypeScript', 'JavaScript', 'Tailwind', 'Python', 'HTML', 'CSS', 'REST APIs']
++'use client'
+ 
++import { useRef } from 'react'
++import { gsap, ScrollTrigger, useGSAP, MQ } from '@/lib/gsap'
++
++const ROW_A = ['React', 'TypeScript', 'Next.js', 'Supabase', 'Tailwind', 'Node', 'REST APIs']
++const ROW_B = ['iOS', 'Android', 'Web', 'Desktop', 'Swift', 'Flutter', 'React Native']
++
++function Row({ items, outline }: { items: string[]; outline?: boolean }) {
++  const all = [...items, ...items]
++  return (
++    <div data-row className="flex w-max items-center gap-[clamp(18px,3vw,40px)] whitespace-nowrap will-change-transform">
++      {all.map((item, i) => (
++        <span key={i} className="flex items-center gap-[clamp(18px,3vw,40px)]">
++          <span className={`font-display font-semibold uppercase tracking-[-0.03em] text-[clamp(30px,6vw,84px)]
++                            ${outline ? 'text-stroke' : ''}`}>
++            {item}
++          </span>
++          <span className="text-accent text-[clamp(18px,2.6vw,34px)]">✦</span>
++        </span>
++      ))}
++    </div>
++  )
++}
++
++/**
++ * Two counter-moving rows of type. They loop on their own and speed up (and
++ * flip direction) with the scroll velocity, which makes the page feel alive.
++ */
+ export default function Marquee() {
+-  const all = [...ITEMS, ...ITEMS]
++  const root = useRef<HTMLDivElement>(null)
++
++  useGSAP(() => {
++    const mm = gsap.matchMedia()
++    mm.add(MQ.motion, () => {
++      const rows = gsap.utils.toArray<HTMLElement>('[data-row]', root.current)
++      const loops = rows.map((row, i) =>
++        gsap.fromTo(row, { xPercent: i % 2 ? -50 : 0 }, { xPercent: i % 2 ? 0 : -50, duration: 38, ease: 'none', repeat: -1 })
++          // Start deep inside the infinite repeat so a negative timeScale
++          // (scrolling up) can run backwards without hitting time 0.
++          .totalTime(38 * 500),
++      )
++      const skew = gsap.quickTo(rows, 'skewX', { duration: 0.5, ease: 'power3' })
++      let settle: gsap.core.Tween | undefined
++
++      ScrollTrigger.create({
++        trigger: root.current,
++        start: 'top bottom',
++        end: 'bottom top',
++        onUpdate(self) {
++          const v = self.getVelocity()
++          const dir = self.direction
++          const boost = 1 + Math.min(Math.abs(v) / 300, 6)
++          loops.forEach(l => gsap.to(l, { timeScale: boost * dir, duration: 0.2, overwrite: true }))
++          skew(gsap.utils.clamp(-8, 8, v / -220))
++          // Ease back to cruising speed once scrolling stops.
++          settle?.kill()
++          settle = gsap.delayedCall(0.18, () => {
++            loops.forEach(l => gsap.to(l, { timeScale: dir, duration: 1.2, overwrite: true }))
++            skew(0)
++          })
++        },
++        onLeave: () => skew(0),
++        onLeaveBack: () => skew(0),
++      })
++    })
++    return () => mm.revert()
++  }, { scope: root })
+ 
+   return (
+     <div
++      ref={root}
+       aria-hidden="true"
+-      className="overflow-hidden border-y border-line py-[18px]
++      className="relative py-[clamp(24px,4vw,48px)] overflow-hidden border-y border-line
+                  [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]"
+     >
+-      <div className="inline-flex items-center gap-[26px] whitespace-nowrap animate-marquee">
+-        {all.map((item, i) => (
+-          <span key={i} className="font-display font-bold text-[clamp(22px,3.4vw,38px)]">
+-            {item}
+-            {i < all.length - 1 && (
+-              <i className="not-italic text-accent text-[20px] ml-[26px]">✳</i>
+-            )}
+-          </span>
+-        ))}
+-      </div>
++      <Row items={ROW_A} />
++      <div className="h-[clamp(6px,1vw,14px)]" />
++      <Row items={ROW_B} outline />
+     </div>
+   )
+ }
+diff --git a/cv-website-next/components/Showcase.tsx b/cv-website-next/components/Showcase.tsx
+new file mode 100644
+index 0000000..7ce6bf4
+--- /dev/null
++++ b/cv-website-next/components/Showcase.tsx
+@@ -0,0 +1,180 @@
++'use client'
++
++import { useRef } from 'react'
++import { useLang } from '@/hooks/useLang'
++import { gsap, useGSAP, MQ } from '@/lib/gsap'
++import SectionHeading from './motion/SectionHeading'
++import { Laptop, Phone, Tablet } from './showcase/Devices'
++import FitcheckScreen from './showcase/FitcheckScreen'
++
++/*
++ * TODO(content): drop real Fitcheck screenshots into public/assets/fitcheck/
++ * and set the paths here. While a value is null, an abstract placeholder
++ * screen marked "Screens coming soon" is shown instead.
++ */
++const FITCHECK_SCREENS: Record<'phone' | 'tablet' | 'desktop', string | null> = {
++  phone: null,   // e.g. '/assets/fitcheck/phone.webp'   (1170×2532)
++  tablet: null,  // e.g. '/assets/fitcheck/tablet.webp'  (1536×2048)
++  desktop: null, // e.g. '/assets/fitcheck/desktop.webp' (2880×1800)
++}
++
++export default function Showcase() {
++  const { t, lang } = useLang()
++  const root = useRef<HTMLElement>(null)
++  const soon = t('showcaseSoon')
++
++  const steps = [t('showcaseStepPhone'), t('showcaseStepTablet'), t('showcaseStepDesktop')]
++  const facts = [
++    { k: t('showcasePlatformsK'), v: t('showcasePlatformsV') },
++    { k: t('showcaseRoleK'),      v: t('showcaseRoleV') },
++    { k: t('showcaseStatusK'),    v: t('showcaseStatusV'), live: true },
++  ]
++
++  useGSAP(() => {
++    const mm = gsap.matchMedia()
++    const q = gsap.utils.selector(root)
++
++    mm.add(MQ.motion, () => {
++      gsap.set(q('[data-anim]'), { visibility: 'visible' })
++      gsap.from(q('[data-intro]'), {
++        y: 40, autoAlpha: 0, stagger: 0.1, duration: 1,
++        scrollTrigger: { trigger: q('[data-intro-wrap]')[0], start: 'top 80%', once: true },
++      })
++    })
++
++    // Desktop: the stage pins and the devices assemble one by one as you scroll.
++    mm.add(MQ.desktop, () => {
++      const tl = gsap.timeline({
++        defaults: { ease: 'power2.out', duration: 1 },
++        scrollTrigger: {
++          trigger: q('[data-stage]')[0],
++          start: 'top top',
++          end: '+=220%',
++          pin: true,
++          scrub: 0.8,
++          anticipatePin: 1,
++        },
++      })
++      const setStep = (i: number) => () => {
++        q('[data-step]').forEach((el, j) => el.classList.toggle('is-active', j <= i))
++      }
++
++      tl.fromTo(q('[data-bigword]'), { xPercent: 12 }, { xPercent: -28, ease: 'none', duration: 4 }, 0)
++        .from(q('[data-device="phone"]'), { yPercent: 70, rotateY: -35, rotateZ: 8, autoAlpha: 0 }, 0)
++        .call(setStep(0), [], 0.05)
++        .from(q('[data-device="tablet"]'), { yPercent: 60, rotateY: 30, rotateZ: -6, autoAlpha: 0 }, 1)
++        .call(setStep(1), [], 1.05)
++        .from(q('[data-device="desktop"]'), { yPercent: 45, scale: 0.8, rotateX: 25, autoAlpha: 0 }, 2)
++        .call(setStep(2), [], 2.05)
++        .to(q('[data-cluster]'), { scale: 0.94, duration: 1 }, 3)
++        .fromTo(q('[data-progress]'), { scaleX: 0 }, { scaleX: 1, ease: 'none', duration: 4 }, 0)
++
++      // Pointer tilt on the whole cluster.
++      const stage = q('[data-stage]')[0] as HTMLElement
++      const rx = gsap.quickTo(q('[data-tilt]'), 'rotateX', { duration: 0.8, ease: 'power3' })
++      const ry = gsap.quickTo(q('[data-tilt]'), 'rotateY', { duration: 0.8, ease: 'power3' })
++      function onMove(e: PointerEvent) {
++        const r = stage.getBoundingClientRect()
++        ry(((e.clientX - r.left) / r.width - 0.5) * 10)
++        rx(-((e.clientY - r.top) / r.height - 0.5) * 8)
++      }
++      stage.addEventListener('pointermove', onMove)
++      return () => stage.removeEventListener('pointermove', onMove)
++    })
++
++    // Mobile: no pinning, devices just float in.
++    mm.add(MQ.mobile, () => {
++      q('[data-step]').forEach(el => el.classList.add('is-active'))
++      gsap.from(q('[data-device]'), {
++        y: 60, autoAlpha: 0, stagger: 0.15, duration: 1,
++        scrollTrigger: { trigger: q('[data-cluster]')[0], start: 'top 85%', once: true },
++      })
++    })
++
++    mm.add(MQ.reduce, () => {
++      q('[data-step]').forEach(el => el.classList.add('is-active'))
++    })
++
++    return () => mm.revert()
++  }, { scope: root, dependencies: [lang], revertOnUpdate: true })
++
++  return (
++    <section ref={root} id="showcase" className="relative pt-[clamp(80px,12vw,180px)]">
++      <SectionHeading index="02" title="Fitcheck" eyebrow={t('showcaseEyebrow')} />
++
++      <div data-intro-wrap className="grid md:grid-cols-[1.1fr_1fr] gap-[clamp(28px,5vw,80px)] items-end">
++        <p data-anim data-intro
++           className="font-display font-medium text-[clamp(20px,2.4vw,34px)] leading-[1.2] tracking-[-0.02em]">
++          {t('showcaseLead')}
++        </p>
++        <div data-anim data-intro>
++          <dl className="grid gap-px rounded-2xl overflow-hidden border border-line bg-line">
++            {facts.map(f => (
++              <div key={f.k} className="flex justify-between gap-4 px-5 py-4 bg-bg-soft">
++                <dt className="font-mono text-[11px] uppercase tracking-[.16em] text-ink-2 pt-0.5">{f.k}</dt>
++                <dd className="font-display font-medium text-[14px] text-right flex items-center gap-2">
++                  {f.live && <span className="w-2 h-2 rounded-full bg-accent-2 animate-glow-pulse" />}
++                  {f.v}
++                </dd>
++              </div>
++            ))}
++          </dl>
++          <a href="#contact"
++             className="mt-4 inline-flex items-center gap-2 font-bold text-[15px] text-accent hover:gap-3 transition-all">
++            {t('showcaseCta')} <span aria-hidden>→</span>
++          </a>
++        </div>
++      </div>
++
++      {/* Stage */}
++      <div data-stage
++           className="relative md:h-[100svh] flex flex-col justify-center overflow-hidden
++                      mt-[clamp(40px,6vw,80px)] md:mt-0 md:-mx-[max(16px,calc((100vw-1180px)/2))]
++                      md:px-[max(16px,calc((100vw-1180px)/2))]">
++        <span data-bigword aria-hidden="true"
++              className="pointer-events-none select-none absolute left-0 top-1/2 -translate-y-1/2 whitespace-nowrap
++                         font-display font-bold uppercase tracking-[-0.06em] text-stroke opacity-[.18]
++                         text-[clamp(120px,24vw,420px)] leading-none hidden md:block">
++          Fitcheck · Fitcheck
++        </span>
++
++        <div data-cluster className="relative [perspective:1600px] w-full max-w-[1000px] mx-auto">
++          <div data-tilt className="relative [transform-style:preserve-3d]">
++            <div data-device="desktop" className="relative w-[100%] md:w-[76%] mx-auto">
++              <Laptop src={FITCHECK_SCREENS.desktop} alt="Fitcheck on desktop">
++                <FitcheckScreen variant="desktop" soon={soon} />
++              </Laptop>
++            </div>
++            <div data-device="tablet"
++                 className="absolute w-[30%] md:w-[24%] left-0 md:left-[2%] bottom-[-8%]">
++              <Tablet src={FITCHECK_SCREENS.tablet} alt="Fitcheck on tablet">
++                <FitcheckScreen variant="tablet" soon={soon} />
++              </Tablet>
++            </div>
++            <div data-device="phone"
++                 className="absolute w-[24%] md:w-[15%] right-0 md:right-[5%] bottom-[-12%]">
++              <Phone src={FITCHECK_SCREENS.phone} alt="Fitcheck on phone">
++                <FitcheckScreen variant="phone" soon={soon} />
++              </Phone>
++            </div>
++          </div>
++        </div>
++
++        <div className="relative mt-[clamp(70px,9vw,120px)] w-full max-w-[1000px] mx-auto">
++          <div className="h-px bg-line relative overflow-hidden hidden md:block">
++            <span data-progress className="absolute inset-0 bg-accent origin-left scale-x-0" />
++          </div>
++          <ol className="grid grid-cols-3 gap-4 pt-4">
++            {steps.map((s, i) => (
++              <li key={s} data-step
++                  className="group font-mono text-[11px] md:text-[12px] uppercase tracking-[.14em] text-ink-2/50
++                             transition-colors duration-500 [&.is-active]:text-ink">
++                <span className="text-accent mr-2">0{i + 1}</span>{s}
++              </li>
++            ))}
++          </ol>
++        </div>
++      </div>
++    </section>
++  )
++}
+diff --git a/cv-website-next/components/Skills.tsx b/cv-website-next/components/Skills.tsx
+index 40816ef..8c76b22 100644
+--- a/cv-website-next/components/Skills.tsx
++++ b/cv-website-next/components/Skills.tsx
+@@ -4,6 +4,7 @@ import { useState } from 'react'
+ import type { ReactNode } from 'react'
+ import { useLang } from '@/hooks/useLang'
+ import { useReveal } from '@/hooks/useReveal'
++import SectionHeading from './motion/SectionHeading'
+ import { SKILLS } from '@/lib/skills'
+ import SkillCard from './SkillCard'
+ import SkillTabs from './SkillTabs'
+@@ -19,19 +20,13 @@ function renderWithBold(str: string): ReactNode {
+ 
+ export default function Skills() {
+   const { t } = useLang()
+-  const headRef    = useReveal()
+   const consoleRef = useReveal()
+   const noteRef    = useReveal()
+   const [activeTab, setActiveTab] = useState('all')
+ 
+   return (
+-    <section id="skills" className="py-[clamp(60px,9vw,130px)]">
+-      <div ref={headRef} className="reveal flex items-baseline gap-[18px] mb-12">
+-        <span className="font-display font-bold text-[15px] text-accent tracking-[.1em]">05</span>
+-        <h2 className="font-display font-bold text-[clamp(34px,6vw,64px)] tracking-tight">
+-          {t('skillsHeading')}
+-        </h2>
+-      </div>
++    <section id="skills" className="py-[clamp(80px,12vw,180px)]">
++      <SectionHeading index="06" title={t('skillsHeading')} />
+ 
+       <div
+         ref={consoleRef}
+diff --git a/cv-website-next/components/Timeline.tsx b/cv-website-next/components/Timeline.tsx
+index 16414d5..fdf998e 100644
+--- a/cv-website-next/components/Timeline.tsx
++++ b/cv-website-next/components/Timeline.tsx
+@@ -3,11 +3,11 @@
+ import { useEffect, useRef } from 'react'
+ import { useLang } from '@/hooks/useLang'
+ import { useReveal } from '@/hooks/useReveal'
++import SectionHeading from './motion/SectionHeading'
+ import TimelineItem from './TimelineItem'
+ 
+ export default function Timeline() {
+   const { t } = useLang()
+-  const headRef = useReveal()
+   const lineRef = useRef<HTMLDivElement>(null)
+   const fillRef = useRef<HTMLSpanElement>(null)
+ 
+@@ -36,13 +36,8 @@ export default function Timeline() {
+   ]
+ 
+   return (
+-    <section id="timeline" className="py-[clamp(60px,9vw,130px)]">
+-      <div ref={headRef} className="reveal flex items-baseline gap-[18px] mb-12">
+-        <span className="font-display font-bold text-[15px] text-accent tracking-[.1em]">04</span>
+-        <h2 className="font-display font-bold text-[clamp(34px,6vw,64px)] tracking-tight">
+-          {t('timelineHeading')}
+-        </h2>
+-      </div>
++    <section id="timeline" className="py-[clamp(80px,12vw,180px)]">
++      <SectionHeading index="05" title={t('timelineHeading')} />
+ 
+       <div className="relative grid gap-1.5">
+         <div ref={lineRef} className="absolute left-[11px] top-1.5 bottom-1.5 w-[2px] bg-line">
+diff --git a/cv-website-next/components/Work.tsx b/cv-website-next/components/Work.tsx
+index 72dee98..7c1f6f0 100644
+--- a/cv-website-next/components/Work.tsx
++++ b/cv-website-next/components/Work.tsx
+@@ -1,9 +1,13 @@
+ 'use client'
+ 
++import { useRef, type ComponentType } from 'react'
++import Image from 'next/image'
+ import { useLang } from '@/hooks/useLang'
+-import { useReveal } from '@/hooks/useReveal'
++import { gsap, useGSAP, MQ } from '@/lib/gsap'
+ import type { TranslationKey } from '@/lib/translations'
+-import WorkRow from './WorkRow'
++import SectionHeading from './motion/SectionHeading'
++import { BrowserFrame } from './showcase/Devices'
++import { SkyliArt, TrailsArt, VelaArt } from './showcase/ProjectArt'
+ 
+ type Project = {
+   index: string
+@@ -12,40 +16,157 @@ type Project = {
+   tags: string[]
+   repoHref: string
+   liveHref?: string
++  /** TODO(content): real screenshot path, e.g. '/assets/work/vela.webp'. */
++  image?: string
++  Art: ComponentType
++  tone: string
+ }
+ 
+ const PROJECTS: Project[] = [
+-  { index: '01', nameKey: 'projectFirstName',  descKey: 'projectFirstDescription',  tags: ['React', 'TypeScript', 'Supabase'],   repoHref: 'https://github.com/bwz-imst24a-projects/trails-management-app-mykhailo', liveHref: 'https://trails-management-app.vercel.app' },
+-  { index: '02', nameKey: 'projectSecondName', descKey: 'projectSecondDescription', tags: ['JavaScript', 'Node', 'APIs'],         repoHref: 'https://github.com/1curafu/SkyLi-Weathercast', liveHref: 'https://skyli-weathercast.onrender.com/' },
+-  { index: '03', nameKey: 'projectThirdName',  descKey: 'projectThirdDescription',  tags: ['Next.js', 'TypeScript', 'Supabase'],  repoHref: 'https://github.com/1curafu/Task-Manager',      liveHref: 'https://www.vela.works/' },
++  { index: '01', nameKey: 'projectThirdName',  descKey: 'projectThirdDescription',  tags: ['Next.js', 'TypeScript', 'Supabase'],
++    repoHref: 'https://github.com/1curafu/Task-Manager', liveHref: 'https://www.vela.works/', Art: VelaArt, tone: '#A8B4FF' },
++  { index: '02', nameKey: 'projectFirstName',  descKey: 'projectFirstDescription',  tags: ['React', 'TypeScript', 'Supabase'],
++    repoHref: 'https://github.com/bwz-imst24a-projects/trails-management-app-mykhailo', liveHref: 'https://trails-management-app.vercel.app', Art: TrailsArt, tone: '#D4FF4F' },
++  { index: '03', nameKey: 'projectSecondName', descKey: 'projectSecondDescription', tags: ['JavaScript', 'Node', 'APIs'],
++    repoHref: 'https://github.com/1curafu/SkyLi-Weathercast', liveHref: 'https://skyli-weathercast.onrender.com/', Art: SkyliArt, tone: '#ffd66b' },
+ ]
+ 
+-export default function Work() {
++function hostOf(url?: string) {
++  if (!url) return ''
++  try { return new URL(url).host.replace(/^www\./, '') } catch { return url }
++}
++
++function Card({ p }: { p: Project }) {
+   const { t } = useLang()
+-  const headRef = useReveal()
++  const name = t(p.nameKey)
+ 
+   return (
+-    <section id="work" className="py-[clamp(60px,9vw,130px)]">
+-      <div ref={headRef} className="reveal flex items-baseline gap-[18px] mb-12">
+-        <span className="font-display font-bold text-[15px] text-accent tracking-[.1em]">02</span>
+-        <h2 className="font-display font-bold text-[clamp(34px,6vw,64px)] tracking-tight">
+-          {t('projectsHeading')}
+-        </h2>
++    <article data-card
++             className="group relative shrink-0 w-full md:w-[min(64vw,820px)] rounded-[28px] border border-line bg-bg-soft
++                        p-[clamp(14px,1.6vw,22px)] [transform-style:preserve-3d]">
++      <div data-media className="relative will-change-transform">
++        <BrowserFrame url={hostOf(p.liveHref) || hostOf(p.repoHref)}>
++          {p.image
++            ? <Image src={p.image} alt={`${name} screenshot`} fill className="object-cover object-top" sizes="(max-width: 768px) 92vw, 800px" />
++            : <p.Art />}
++          <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500
++                          bg-gradient-to-t from-black/60 via-transparent to-transparent" />
++        </BrowserFrame>
++      </div>
++
++      <div className="grid md:grid-cols-[auto_1fr_auto] gap-x-6 gap-y-3 items-start pt-6 px-1">
++        <span className="font-mono text-[12px] tracking-[.14em] pt-2" style={{ color: p.tone }}>{p.index}</span>
++        <div>
++          <h3 className="font-display font-semibold uppercase tracking-[-0.03em] text-[clamp(22px,2.6vw,36px)] leading-none">
++            {name}
++          </h3>
++          <p className="text-ink-2 text-[15px] mt-3 max-w-[56ch]">{t(p.descKey)}</p>
++          <ul className="flex flex-wrap gap-1.5 mt-4">
++            {p.tags.map(tag => (
++              <li key={tag} className="font-mono text-[11px] uppercase tracking-[.08em] px-2.5 py-1 rounded-full border border-line text-ink-2">
++                {tag}
++              </li>
++            ))}
++          </ul>
++        </div>
++        <div className="flex md:flex-col gap-2 md:items-end">
++          {p.liveHref && (
++            <a href={p.liveHref} target="_blank" rel="noopener noreferrer" aria-label={`${name} — live site`}
++               className="inline-flex items-center gap-2 rounded-full bg-ink text-bg px-4 py-2.5 text-[13px] font-bold
++                          hover:bg-accent hover:text-on-accent transition-colors">
++              Live ↗
++            </a>
++          )}
++          <a href={p.repoHref} target="_blank" rel="noopener noreferrer" aria-label={`${name} — source code on GitHub`}
++             className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2.5 text-[13px] font-bold
++                        hover:border-accent hover:text-accent transition-colors">
++            Code ↗
++          </a>
++        </div>
+       </div>
++    </article>
++  )
++}
++
++/**
++ * Selected work as a horizontal, scroll-driven gallery on desktop: the section
++ * pins and vertical scrolling slides the cards sideways, each card's preview
++ * parallaxing inside its frame. On phones and with reduced motion it is a
++ * plain vertical list.
++ */
++export default function Work() {
++  const { t, lang } = useLang()
++  const root = useRef<HTMLElement>(null)
++
++  useGSAP(() => {
++    const mm = gsap.matchMedia()
++    const q = gsap.utils.selector(root)
+ 
+-      <ul className="border-t border-line">
+-        {PROJECTS.map(p => (
+-          <WorkRow
+-            key={p.index}
+-            index={p.index}
+-            name={t(p.nameKey)}
+-            description={t(p.descKey)}
+-            tags={p.tags}
+-            repoHref={p.repoHref}
+-            liveHref={p.liveHref}
+-          />
+-        ))}
+-      </ul>
++    mm.add(MQ.desktop, () => {
++      const track = q('[data-track]')[0] as HTMLElement
++      const distance = () => track.scrollWidth - window.innerWidth + 48
++
++      const slide = gsap.to(track, {
++        x: () => -distance(),
++        ease: 'none',
++        scrollTrigger: {
++          trigger: q('[data-pin]')[0],
++          start: 'top top',
++          end: () => `+=${distance()}`,
++          pin: true,
++          scrub: 0.6,
++          invalidateOnRefresh: true,
++          anticipatePin: 1,
++        },
++      })
++
++      q('[data-card]').forEach(card => {
++        gsap.fromTo(card.querySelector('[data-media]'), { xPercent: 6 }, {
++          xPercent: -6, ease: 'none',
++          scrollTrigger: { trigger: card, containerAnimation: slide, start: 'left right', end: 'right left', scrub: true },
++        })
++        gsap.from(card, {
++          rotateY: -14, opacity: 0.4, transformOrigin: 'left center', ease: 'none',
++          scrollTrigger: { trigger: card, containerAnimation: slide, start: 'left 100%', end: 'left 55%', scrub: true },
++        })
++      })
++
++      gsap.to(q('[data-counter]'), {
++        width: '100%', ease: 'none',
++        scrollTrigger: { trigger: q('[data-pin]')[0], start: 'top top', end: () => `+=${distance()}`, scrub: true },
++      })
++    })
++
++    mm.add(MQ.mobile, () => {
++      q('[data-card]').forEach(card => {
++        gsap.from(card, { y: 60, autoAlpha: 0, duration: 1, scrollTrigger: { trigger: card, start: 'top 88%', once: true } })
++      })
++    })
++
++    return () => mm.revert()
++  }, { scope: root, dependencies: [lang], revertOnUpdate: true })
++
++  return (
++    <section ref={root} id="work" className="pt-[clamp(80px,12vw,180px)]">
++      <SectionHeading index="03" title={t('projectsHeading')} eyebrow={t('workFeatured')} />
++
++      <div data-pin className="md:h-[100svh] md:flex md:flex-col md:justify-center md:overflow-hidden
++                               md:-mx-[max(16px,calc((100vw-1180px)/2))]">
++        <div data-track
++             className="flex flex-col md:flex-row gap-6 md:gap-8 md:w-max md:pl-[max(16px,calc((100vw-1180px)/2))] md:pr-12
++                        [perspective:1400px]">
++          {PROJECTS.map(p => <Card key={p.index} p={p} />)}
++        </div>
++
++        <div className="hidden md:flex items-center gap-5 mt-8 px-[max(16px,calc((100vw-1180px)/2))]
++                        font-mono text-[11px] uppercase tracking-[.16em] text-ink-2">
++          <span>{t('workHint')} →</span>
++          <span className="relative h-px flex-1 bg-line overflow-hidden">
++            <span data-counter className="absolute left-0 inset-y-0 w-0 bg-accent" />
++          </span>
++          <span>0{PROJECTS.length}</span>
++        </div>
++      </div>
+     </section>
+   )
+ }
+diff --git a/cv-website-next/components/WorkRow.tsx b/cv-website-next/components/WorkRow.tsx
+deleted file mode 100644
+index 196265e..0000000
+--- a/cv-website-next/components/WorkRow.tsx
++++ /dev/null
+@@ -1,98 +0,0 @@
+-'use client'
+-
+-import { useReveal } from '@/hooks/useReveal'
+-
+-interface WorkRowProps {
+-  index: string
+-  name: string
+-  description: string
+-  tags: string[]
+-  repoHref: string
+-  liveHref?: string
+-}
+-
+-function Arrow() {
+-  return (
+-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+-         strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+-      <path d="M7 17L17 7M7 7h10v10" />
+-    </svg>
+-  )
+-}
+-
+-const linkClass =
+-  'inline-flex items-center gap-1.5 font-display font-semibold text-[13px] text-ink-2 ' +
+-  'group-hover:text-on-accent hover:underline underline-offset-4 transition-colors duration-300'
+-
+-export default function WorkRow({ index, name, description, tags, repoHref, liveHref }: WorkRowProps) {
+-  const ref = useReveal<HTMLLIElement>()
+-
+-  return (
+-    <li ref={ref} className="reveal border-b border-line group relative">
+-      <span
+-        className="absolute left-0 top-0 bottom-0 w-0 bg-accent -z-10
+-                   rounded-r-[18px] group-hover:w-full
+-                   transition-[width] duration-[400ms] ease-[cubic-bezier(.2,.7,.2,1)]"
+-      />
+-
+-      <div
+-        className="grid grid-cols-[auto_1fr_auto] md:grid-cols-[auto_1fr_auto_auto]
+-                   items-center gap-[clamp(16px,3vw,40px)] px-2
+-                   py-[clamp(20px,3vw,34px)]
+-                   group-hover:pl-7 group-hover:pr-5 transition-[padding] duration-300"
+-      >
+-        <span className="font-display font-semibold text-[14px] text-ink-2
+-                         group-hover:text-on-accent/75 transition-colors duration-300">
+-          {index}
+-        </span>
+-
+-        <span>
+-          <span className="block font-display font-bold tracking-tight
+-                           text-[clamp(24px,3.6vw,40px)]
+-                           group-hover:text-on-accent transition-colors duration-300">
+-            {name}
+-          </span>
+-          <span className="block text-ink-2 text-[15px] max-w-[52ch] mt-1.5
+-                           group-hover:text-on-accent/90 transition-colors duration-300">
+-            {description}
+-          </span>
+-        </span>
+-
+-        <span className="hidden md:flex gap-1.5 flex-wrap justify-end max-w-[220px]">
+-          {tags.map(tag => (
+-            <b key={tag}
+-               className="font-display font-semibold text-[12px] px-[11px] py-[5px]
+-                          rounded-full border border-line text-ink-2 whitespace-nowrap
+-                          group-hover:border-on-accent/50 group-hover:text-on-accent
+-                          transition-colors duration-300">
+-              {tag}
+-            </b>
+-          ))}
+-        </span>
+-
+-        <span className="flex items-center gap-3.5 md:gap-5 justify-self-end">
+-          <a
+-            href={repoHref}
+-            target="_blank"
+-            rel="noopener noreferrer"
+-            aria-label={`${name} — source code on GitHub`}
+-            className={linkClass}
+-          >
+-            Code <Arrow />
+-          </a>
+-          {liveHref && (
+-            <a
+-              href={liveHref}
+-              target="_blank"
+-              rel="noopener noreferrer"
+-              aria-label={`${name} — live site`}
+-              className={linkClass}
+-            >
+-              Live <Arrow />
+-            </a>
+-          )}
+-        </span>
+-      </div>
+-    </li>
+-  )
+-}
+diff --git a/cv-website-next/components/motion/HeroScene.tsx b/cv-website-next/components/motion/HeroScene.tsx
+new file mode 100644
+index 0000000..819fa06
+--- /dev/null
++++ b/cv-website-next/components/motion/HeroScene.tsx
+@@ -0,0 +1,314 @@
++'use client'
++
++import { useEffect, useRef } from 'react'
++import * as THREE from 'three'
++
++/*
++ * Hero WebGL scene: a slowly morphing, noise-displaced orb with a fresnel rim,
++ * wrapped in a field of drifting particles. It follows the pointer, reacts to
++ * scroll, and reads its colours from CSS variables so it matches the theme.
++ *
++ * Performance: pixel ratio is capped, geometry is lighter on small screens,
++ * rendering pauses when the hero is off screen or the tab is hidden, and with
++ * prefers-reduced-motion a single still frame is drawn.
++ */
++
++const NOISE = /* glsl */ `
++vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;}
++vec4 mod289(vec4 x){return x-floor(x*(1./289.))*289.;}
++vec4 permute(vec4 x){return mod289(((x*34.)+1.)*x);}
++vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-.85373472095314*r;}
++float snoise(vec3 v){
++  const vec2 C=vec2(1./6.,1./3.);const vec4 D=vec4(0.,.5,1.,2.);
++  vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);
++  vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);
++  vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;
++  i=mod289(i);
++  vec4 p=permute(permute(permute(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));
++  float n_=.142857142857;vec3 ns=n_*D.wyz-D.xzx;
++  vec4 j=p-49.*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.*x_);
++  vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.-abs(x)-abs(y);
++  vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);
++  vec4 s0=floor(b0)*2.+1.;vec4 s1=floor(b1)*2.+1.;vec4 sh=-step(h,vec4(0.));
++  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
++  vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);
++  vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
++  p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;
++  vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.);m=m*m;
++  return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
++}
++`
++
++const orbVertex = /* glsl */ `
++uniform float uTime;
++uniform float uAmp;
++uniform vec2 uPointer;
++varying vec3 vNormal;
++varying vec3 vView;
++varying float vNoise;
++${NOISE}
++void main(){
++  vec3 p = position;
++  float n = snoise(p * 1.1 + vec3(uTime * .18, uTime * .12, 0.));
++  float n2 = snoise(p * 2.6 - vec3(0., uTime * .25, uTime * .1)) * .35;
++  float pull = dot(normalize(p), normalize(vec3(uPointer, .9))) * .12;
++  float d = (n + n2) * uAmp + pull;
++  vNoise = n;
++  p += normal * d;
++  vec4 mv = modelViewMatrix * vec4(p, 1.);
++  vNormal = normalize(normalMatrix * normal);
++  vView = normalize(-mv.xyz);
++  gl_Position = projectionMatrix * mv;
++}
++`
++
++const orbFragment = /* glsl */ `
++uniform vec3 uColorA;
++uniform vec3 uColorB;
++uniform vec3 uColorC;
++uniform float uOpacity;
++varying vec3 vNormal;
++varying vec3 vView;
++varying float vNoise;
++void main(){
++  float fres = pow(1. - max(dot(vNormal, vView), 0.), 2.2);
++  vec3 col = mix(uColorA, uColorB, smoothstep(-.6, .7, vNoise));
++  col = mix(col, uColorC, fres * .9);
++  float bands = smoothstep(.0, .02, abs(fract(vNoise * 6.) - .5) - .46);
++  col += uColorC * bands * .12;
++  gl_FragColor = vec4(col, uOpacity * (.35 + fres * .9));
++}
++`
++
++const pointsVertex = /* glsl */ `
++uniform float uTime;
++uniform float uSize;
++attribute float aSeed;
++varying float vAlpha;
++void main(){
++  vec3 p = position;
++  float a = uTime * (.04 + aSeed * .05);
++  p.xz = mat2(cos(a), -sin(a), sin(a), cos(a)) * p.xz;
++  p.y += sin(uTime * .6 + aSeed * 12.) * .08;
++  vec4 mv = modelViewMatrix * vec4(p, 1.);
++  gl_PointSize = uSize * (.6 + aSeed) * (3. / -mv.z);
++  vAlpha = .25 + aSeed * .75;
++  gl_Position = projectionMatrix * mv;
++}
++`
++
++const pointsFragment = /* glsl */ `
++uniform vec3 uColor;
++uniform float uOpacity;
++varying float vAlpha;
++void main(){
++  float d = length(gl_PointCoord - .5);
++  float a = smoothstep(.5, .0, d);
++  gl_FragColor = vec4(uColor, a * vAlpha * uOpacity);
++}
++`
++
++function cssColor(name: string, fallback: string): THREE.Color {
++  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
++  try {
++    return new THREE.Color(v || fallback)
++  } catch {
++    return new THREE.Color(fallback)
++  }
++}
++
++export default function HeroScene({ className = '' }: { className?: string }) {
++  const hostRef = useRef<HTMLDivElement>(null)
++
++  useEffect(() => {
++    const host = hostRef.current
++    if (!host) return
++
++    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
++    const small = window.innerWidth < 768
++
++    let renderer: THREE.WebGLRenderer
++    try {
++      renderer = new THREE.WebGLRenderer({ antialias: !small, alpha: true, powerPreference: 'high-performance' })
++    } catch {
++      return // No WebGL: the CSS gradient behind the canvas stays as the backdrop.
++    }
++    renderer.setPixelRatio(Math.min(window.devicePixelRatio, small ? 1.25 : 1.6))
++    renderer.setClearColor(0x000000, 0)
++    host.appendChild(renderer.domElement)
++
++    const scene = new THREE.Scene()
++    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100)
++    camera.position.set(0, 0, 6.2)
++
++    const group = new THREE.Group()
++    scene.add(group)
++
++    // ── Orb ──
++    const orbUniforms = {
++      uTime: { value: 0 },
++      uAmp: { value: 0.32 },
++      uPointer: { value: new THREE.Vector2(0, 0) },
++      uColorA: { value: new THREE.Color() },
++      uColorB: { value: new THREE.Color() },
++      uColorC: { value: new THREE.Color() },
++      uOpacity: { value: 1 },
++    }
++    const orb = new THREE.Mesh(
++      new THREE.IcosahedronGeometry(1.45, small ? 40 : 96),
++      new THREE.ShaderMaterial({
++        vertexShader: orbVertex,
++        fragmentShader: orbFragment,
++        uniforms: orbUniforms,
++        transparent: true,
++        depthWrite: false,
++      }),
++    )
++    group.add(orb)
++
++    // Wireframe shell for a "technical" layer over the soft orb.
++    const shell = new THREE.LineSegments(
++      new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(2.05, 2)),
++      new THREE.LineBasicMaterial({ transparent: true, opacity: 0.08 }),
++    )
++    group.add(shell)
++
++    // ── Particles ──
++    const COUNT = small ? 700 : 1800
++    const pos = new Float32Array(COUNT * 3)
++    const seed = new Float32Array(COUNT)
++    for (let i = 0; i < COUNT; i++) {
++      const r = 2.3 + Math.pow(Math.random(), 1.6) * 3.2
++      const th = Math.random() * Math.PI * 2
++      const ph = Math.acos(2 * Math.random() - 1)
++      pos[i * 3] = r * Math.sin(ph) * Math.cos(th)
++      pos[i * 3 + 1] = r * Math.cos(ph) * 0.55
++      pos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th)
++      seed[i] = Math.random()
++    }
++    const pGeo = new THREE.BufferGeometry()
++    pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
++    pGeo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1))
++    const pointUniforms = {
++      uTime: { value: 0 },
++      uSize: { value: small ? 9 : 12 },
++      uColor: { value: new THREE.Color() },
++      uOpacity: { value: 1 },
++    }
++    const points = new THREE.Points(
++      pGeo,
++      new THREE.ShaderMaterial({
++        vertexShader: pointsVertex,
++        fragmentShader: pointsFragment,
++        uniforms: pointUniforms,
++        transparent: true,
++        depthWrite: false,
++        blending: THREE.AdditiveBlending,
++      }),
++    )
++    group.add(points)
++
++    function applyTheme() {
++      orbUniforms.uColorA.value.copy(cssColor('--scene-a', '#1b2150'))
++      orbUniforms.uColorB.value.copy(cssColor('--scene-b', '#7f8cff'))
++      orbUniforms.uColorC.value.copy(cssColor('--scene-c', '#d7ff5e'))
++      pointUniforms.uColor.value.copy(cssColor('--scene-b', '#7f8cff'))
++      ;(shell.material as THREE.LineBasicMaterial).color.copy(cssColor('--ink', '#ffffff'))
++      const light = !document.documentElement.classList.contains('dark')
++      points.material.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending
++      points.material.needsUpdate = true
++    }
++    applyTheme()
++    const themeObserver = new MutationObserver(() => {
++      applyTheme()
++      if (reduce) render(0)
++    })
++    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
++
++    function resize() {
++      const w = host!.clientWidth
++      const h = host!.clientHeight
++      renderer.setSize(w, h, false)
++      camera.aspect = w / h
++      // Keep the orb comfortably inside narrow, tall viewports.
++      camera.position.z = w / h < 0.8 ? 8.4 : 6.2
++      camera.updateProjectionMatrix()
++      if (reduce) render(0)
++    }
++    const ro = new ResizeObserver(resize)
++    ro.observe(host)
++
++    // ── Input ──
++    const pointer = new THREE.Vector2()
++    const target = new THREE.Vector2()
++    function onPointer(e: PointerEvent) {
++      target.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1)
++    }
++    window.addEventListener('pointermove', onPointer, { passive: true })
++
++    // ── Loop ──
++    const clock = new THREE.Clock()
++    let raf = 0
++    let visible = true
++
++    function render(t: number) {
++      const scroll = Math.min(window.scrollY / window.innerHeight, 1.2)
++      pointer.lerp(target, 0.05)
++      orbUniforms.uTime.value = t
++      orbUniforms.uPointer.value.copy(pointer)
++      orbUniforms.uAmp.value = 0.32 + scroll * 0.25
++      pointUniforms.uTime.value = t
++      group.rotation.y = t * 0.08 + pointer.x * 0.35
++      group.rotation.x = pointer.y * 0.2 + scroll * 0.4
++      group.position.y = scroll * 0.9
++      const fade = 1 - Math.min(scroll, 1) * 0.6
++      orbUniforms.uOpacity.value = fade
++      pointUniforms.uOpacity.value = fade
++      shell.rotation.y = -t * 0.05
++      renderer.render(scene, camera)
++    }
++
++    function loop() {
++      raf = requestAnimationFrame(loop)
++      if (!visible || document.hidden) return
++      render(clock.getElapsedTime())
++    }
++
++    const io = new IntersectionObserver(([entry]) => {
++      visible = entry.isIntersecting
++    })
++    io.observe(host)
++
++    resize()
++    if (reduce) render(2.5)
++    else loop()
++
++    // Fade the canvas in once the first frame is drawn.
++    requestAnimationFrame(() => host.classList.add('is-ready'))
++
++    return () => {
++      cancelAnimationFrame(raf)
++      io.disconnect()
++      ro.disconnect()
++      themeObserver.disconnect()
++      window.removeEventListener('pointermove', onPointer)
++      orb.geometry.dispose()
++      ;(orb.material as THREE.Material).dispose()
++      shell.geometry.dispose()
++      ;(shell.material as THREE.Material).dispose()
++      pGeo.dispose()
++      points.material.dispose()
++      renderer.dispose()
++      renderer.domElement.remove()
++    }
++  }, [])
++
++  return (
++    <div
++      ref={hostRef}
++      aria-hidden="true"
++      className={`hero-scene opacity-0 transition-opacity duration-[1.6s] [&.is-ready]:opacity-100
++                  [&>canvas]:w-full [&>canvas]:h-full [&>canvas]:block ${className}`}
++    />
++  )
++}
+diff --git a/cv-website-next/components/motion/SectionHeading.tsx b/cv-website-next/components/motion/SectionHeading.tsx
+new file mode 100644
+index 0000000..6904ed2
+--- /dev/null
++++ b/cv-website-next/components/motion/SectionHeading.tsx
+@@ -0,0 +1,46 @@
++'use client'
++
++import { useRef } from 'react'
++import { gsap, SplitText, useGSAP, MQ } from '@/lib/gsap'
++
++interface SectionHeadingProps {
++  index: string
++  title: string
++  eyebrow?: string
++  className?: string
++}
++
++/** Numbered section title whose letters rise into view as it scrolls in. */
++export default function SectionHeading({ index, title, eyebrow, className = '' }: SectionHeadingProps) {
++  const ref = useRef<HTMLDivElement>(null)
++
++  useGSAP(() => {
++    const mm = gsap.matchMedia()
++    mm.add(MQ.motion, () => {
++      const h = ref.current!.querySelector('h2')!
++      const split = SplitText.create(h, { type: 'lines,chars', linesClass: 'split-line', aria: 'auto' })
++      const tl = gsap.timeline({
++        scrollTrigger: { trigger: ref.current, start: 'top 85%', once: true },
++      })
++      tl.set(ref.current, { visibility: 'visible' })
++        .from(ref.current!.querySelectorAll('[data-meta]'), { autoAlpha: 0, x: -16, stagger: 0.08, duration: 0.6 })
++        .from(split.chars, { yPercent: 110, rotate: 6, duration: 0.9, stagger: 0.022, ease: 'expo.out' }, 0.05)
++      return () => split.revert()
++    })
++    return () => mm.revert()
++  }, { scope: ref, dependencies: [title], revertOnUpdate: true })
++
++  return (
++    <div ref={ref} data-anim className={`mb-[clamp(36px,5vw,64px)] ${className}`}>
++      <div className="flex items-center gap-3 mb-4 font-mono text-[12px] uppercase tracking-[.18em] text-ink-2">
++        <span data-meta className="text-accent">({index})</span>
++        {eyebrow && <span data-meta>{eyebrow}</span>}
++        <span data-meta className="h-px flex-1 max-w-[120px] bg-line" />
++      </div>
++      <h2 className="font-display font-semibold uppercase leading-[.95] tracking-[-0.03em]
++                     text-[clamp(34px,6.4vw,88px)]">
++        {title}
++      </h2>
++    </div>
++  )
++}
+diff --git a/cv-website-next/components/motion/SmoothScroll.tsx b/cv-website-next/components/motion/SmoothScroll.tsx
+new file mode 100644
+index 0000000..dfe4784
+--- /dev/null
++++ b/cv-website-next/components/motion/SmoothScroll.tsx
+@@ -0,0 +1,47 @@
++'use client'
++
++import { useEffect } from 'react'
++import Lenis from 'lenis'
++import { gsap, ScrollTrigger } from '@/lib/gsap'
++
++/**
++ * Inertia scrolling (Lenis) driven by GSAP's ticker so ScrollTrigger and the
++ * smooth scroll share one animation frame. Skipped entirely for visitors who
++ * prefer reduced motion, and on touch devices, where native scroll feels best.
++ */
++export default function SmoothScroll() {
++  useEffect(() => {
++    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
++    const coarse = window.matchMedia('(pointer: coarse)').matches
++    if (reduce || coarse) return
++
++    const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1 })
++    lenis.on('scroll', ScrollTrigger.update)
++
++    const tick = (time: number) => lenis.raf(time * 1000)
++    gsap.ticker.add(tick)
++    gsap.ticker.lagSmoothing(0)
++
++    // In-page anchor links go through Lenis so they glide instead of jump.
++    function onClick(e: MouseEvent) {
++      const a = (e.target as HTMLElement).closest('a[href^="#"]') as HTMLAnchorElement | null
++      if (!a) return
++      const id = a.getAttribute('href')!
++      const target = id === '#top' ? 0 : document.querySelector(id)
++      if (target === null) return
++      e.preventDefault()
++      lenis.scrollTo(target as HTMLElement | number, { offset: -20, duration: 1.4 })
++    }
++    document.addEventListener('click', onClick)
++
++    document.documentElement.classList.add('lenis')
++    return () => {
++      document.removeEventListener('click', onClick)
++      gsap.ticker.remove(tick)
++      lenis.destroy()
++      document.documentElement.classList.remove('lenis')
++    }
++  }, [])
++
++  return null
++}
+diff --git a/cv-website-next/components/showcase/Devices.tsx b/cv-website-next/components/showcase/Devices.tsx
+new file mode 100644
+index 0000000..05920dd
+--- /dev/null
++++ b/cv-website-next/components/showcase/Devices.tsx
+@@ -0,0 +1,74 @@
++import Image from 'next/image'
++import type { ReactNode } from 'react'
++
++/* Pure-CSS device frames. Pass a screenshot via `src`, or any JSX as children. */
++
++interface ScreenProps {
++  src?: string | null
++  alt?: string
++  children?: ReactNode
++  sizes: string
++}
++
++function Screen({ src, alt = '', children, sizes }: ScreenProps) {
++  if (src) return <Image src={src} alt={alt} fill className="object-cover object-top" sizes={sizes} />
++  return <>{children}</>
++}
++
++export function Laptop({ className = '', ...screen }: Omit<ScreenProps, 'sizes'> & { className?: string }) {
++  return (
++    <div className={`relative ${className}`}>
++      <div className="relative rounded-[14px] p-[1.4%] bg-[#0c0d12] border border-white/10
++                      shadow-[0_50px_100px_-40px_rgba(0,0,0,.8)]">
++        <div className="relative aspect-[16/10] rounded-[6px] overflow-hidden bg-[#0f1118]">
++          <Screen {...screen} sizes="(max-width: 768px) 90vw, 760px" />
++        </div>
++      </div>
++      <div className="relative mx-auto h-[10px] w-[116%] -ml-[8%] rounded-b-[14px]
++                      bg-gradient-to-b from-[#2a2d38] to-[#14161d] border-x border-b border-white/10">
++        <span className="absolute left-1/2 top-0 -translate-x-1/2 w-[14%] h-[4px] rounded-b-md bg-black/50" />
++      </div>
++    </div>
++  )
++}
++
++export function Tablet({ className = '', ...screen }: Omit<ScreenProps, 'sizes'> & { className?: string }) {
++  return (
++    <div className={`relative rounded-[26px] p-[3%] bg-[#0c0d12] border border-white/10
++                     shadow-[0_40px_80px_-30px_rgba(0,0,0,.8)] ${className}`}>
++      <div className="relative aspect-[3/4] rounded-[16px] overflow-hidden bg-[#0f1118]">
++        <Screen {...screen} sizes="(max-width: 768px) 50vw, 320px" />
++      </div>
++    </div>
++  )
++}
++
++export function Phone({ className = '', ...screen }: Omit<ScreenProps, 'sizes'> & { className?: string }) {
++  return (
++    <div className={`relative rounded-[34px] p-[4.5%] bg-[#0c0d12] border border-white/10
++                     shadow-[0_40px_80px_-24px_rgba(0,0,0,.85)] ${className}`}>
++      <div className="relative aspect-[9/19.5] rounded-[26px] overflow-hidden bg-[#0f1118]">
++        <Screen {...screen} sizes="(max-width: 768px) 40vw, 220px" />
++        <span className="absolute top-[2.2%] left-1/2 -translate-x-1/2 w-[30%] h-[3.2%] rounded-full bg-black z-10" />
++      </div>
++    </div>
++  )
++}
++
++export function BrowserFrame({ url, children, className = '' }: { url: string; children: ReactNode; className?: string }) {
++  return (
++    <div className={`rounded-[18px] overflow-hidden border border-line bg-card ${className}`}>
++      <div className="flex items-center gap-3 px-4 h-10 border-b border-line">
++        <span className="flex gap-1.5">
++          <i className="w-2.5 h-2.5 rounded-full bg-ink-2/30" />
++          <i className="w-2.5 h-2.5 rounded-full bg-ink-2/30" />
++          <i className="w-2.5 h-2.5 rounded-full bg-ink-2/30" />
++        </span>
++        <span className="flex-1 truncate text-center font-mono text-[11px] text-ink-2 bg-bg rounded-md px-3 py-1">
++          {url}
++        </span>
++      </div>
++      <div className="relative aspect-[16/10] overflow-hidden">{children}</div>
++    </div>
++  )
++}
+diff --git a/cv-website-next/components/showcase/FitcheckScreen.tsx b/cv-website-next/components/showcase/FitcheckScreen.tsx
+new file mode 100644
+index 0000000..e0f1372
+--- /dev/null
++++ b/cv-website-next/components/showcase/FitcheckScreen.tsx
+@@ -0,0 +1,69 @@
++/*
++ * PLACEHOLDER app screen for Fitcheck.
++ * It is an abstract skeleton UI, not a real screenshot: it shows the layout
++ * idea until real screens exist. Replace it by setting the paths in
++ * FITCHECK_SCREENS (components/Showcase.tsx).
++ */
++
++type Variant = 'phone' | 'tablet' | 'desktop'
++
++function Bar({ w, className = '' }: { w: string; className?: string }) {
++  return <span className={`block h-[6%] min-h-[5px] rounded-full bg-white/10 ${className}`} style={{ width: w }} />
++}
++
++export default function FitcheckScreen({ variant, soon }: { variant: Variant; soon: string }) {
++  const cols = variant === 'desktop' ? 4 : variant === 'tablet' ? 2 : 1
++  const cards = variant === 'desktop' ? 8 : variant === 'tablet' ? 6 : 3
++
++  return (
++    <div className="absolute inset-0 flex flex-col text-white overflow-hidden"
++         style={{ background: 'radial-gradient(120% 70% at 80% 0%, rgba(125,139,255,.35), transparent 60%), #0d0f17' }}>
++      {/* Top bar */}
++      <div className={`flex items-center justify-between ${variant === 'phone' ? 'px-[8%] pt-[16%] pb-[5%]' : 'px-[5%] py-[4%]'}`}>
++        <span className="font-display font-bold tracking-[-0.04em]"
++              style={{ fontSize: variant === 'phone' ? 'clamp(10px,1.4vw,15px)' : 'clamp(10px,1.3vw,17px)' }}>
++          fitcheck<span style={{ color: '#D4FF4F' }}>.</span>
++        </span>
++        <span className="w-[9%] max-w-6 aspect-square rounded-full bg-gradient-to-br from-[#a8b4ff] to-[#d4ff4f]" />
++      </div>
++
++      <div className={`flex flex-1 min-h-0 gap-[3%] ${variant === 'phone' ? 'px-[8%]' : 'px-[5%]'}`}>
++        {variant === 'desktop' && (
++          <div className="w-[18%] flex flex-col gap-[7%] pt-[1%]">
++            <Bar w="80%" className="bg-[#a8b4ff]/50" />
++            <Bar w="65%" />
++            <Bar w="72%" />
++            <Bar w="55%" />
++          </div>
++        )}
++        <div className="flex-1 min-w-0">
++          <div className="grid gap-[6px] md:gap-2" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))` }}>
++            {Array.from({ length: cards }).map((_, i) => (
++              <div key={i} className="rounded-[10%/14%] border border-white/10 bg-white/[.04] p-[7%] flex flex-col gap-[10%]"
++                   style={{ aspectRatio: variant === 'phone' ? '2.4 / 1' : '1.25 / 1' }}>
++                <span className="block flex-1 rounded-[8px]"
++                      style={{ background: `linear-gradient(135deg, rgba(168,180,255,${0.18 + (i % 3) * 0.1}), rgba(212,255,79,${i % 2 ? 0.16 : 0.05}))` }} />
++                <Bar w={`${60 + ((i * 17) % 30)}%`} />
++              </div>
++            ))}
++          </div>
++        </div>
++      </div>
++
++      {variant === 'phone' && (
++        <div className="mx-[8%] mb-[8%] mt-[4%] h-[7%] rounded-full border border-white/10 bg-white/[.06]
++                        flex items-center justify-around">
++          {[0, 1, 2, 3].map(i => (
++            <span key={i} className={`w-[9%] aspect-square rounded-full ${i === 0 ? 'bg-[#D4FF4F]' : 'bg-white/20'}`} />
++          ))}
++        </div>
++      )}
++
++      <span className="absolute left-1/2 bottom-[4%] -translate-x-1/2 whitespace-nowrap rounded-full
++                       border border-white/15 bg-black/40 px-2.5 py-1 font-mono uppercase tracking-[.14em] text-white/70"
++            style={{ fontSize: variant === 'phone' ? 8 : 10, bottom: variant === 'phone' ? '17%' : '4%' }}>
++        {soon}
++      </span>
++    </div>
++  )
++}
+diff --git a/cv-website-next/components/showcase/ProjectArt.tsx b/cv-website-next/components/showcase/ProjectArt.tsx
+new file mode 100644
+index 0000000..bbefbea
+--- /dev/null
++++ b/cv-website-next/components/showcase/ProjectArt.tsx
+@@ -0,0 +1,87 @@
++/*
++ * Abstract cover art for each project card. These are stylised illustrations
++ * of what each app does, NOT screenshots. To use real screenshots instead,
++ * set `image` on the project in components/Work.tsx.
++ */
++
++export function TrailsArt() {
++  return (
++    <svg viewBox="0 0 400 250" className="absolute inset-0 w-full h-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
++      <rect width="400" height="250" fill="#0f1a16" />
++      {Array.from({ length: 9 }).map((_, i) => (
++        <path key={i} d={`M-20 ${40 + i * 26} C 80 ${10 + i * 26}, 160 ${80 + i * 22}, 260 ${30 + i * 26} S 420 ${70 + i * 24}, 440 ${40 + i * 26}`}
++              fill="none" stroke="#2a4a3e" strokeWidth="1" />
++      ))}
++      <path d="M40 200 C 90 170, 110 120, 170 130 S 250 70, 300 90 S 350 50, 370 40"
++            fill="none" stroke="#D4FF4F" strokeWidth="3" strokeLinecap="round" strokeDasharray="1 9" />
++      <path d="M40 200 C 90 170, 110 120, 170 130 S 250 70, 300 90 S 350 50, 370 40"
++            fill="none" stroke="#D4FF4F" strokeWidth="2.5" strokeLinecap="round" className="trail-draw" />
++      <circle cx="40" cy="200" r="7" fill="#0f1a16" stroke="#D4FF4F" strokeWidth="3" />
++      <circle cx="370" cy="40" r="9" fill="#D4FF4F" />
++      <g transform="translate(270 160)">
++        <rect width="110" height="62" rx="10" fill="#0b1210" stroke="#2a4a3e" />
++        <text x="12" y="24" fill="#cfe9dc" fontSize="11" fontFamily="monospace">12.4 km · 640 m</text>
++        <text x="12" y="44" fill="#7fa394" fontSize="10" fontFamily="monospace">☀ 18°  GPX ↓</text>
++      </g>
++    </svg>
++  )
++}
++
++export function SkyliArt() {
++  return (
++    <svg viewBox="0 0 400 250" className="absolute inset-0 w-full h-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
++      <defs>
++        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
++          <stop offset="0" stopColor="#2b3a8f" />
++          <stop offset="1" stopColor="#0d1130" />
++        </linearGradient>
++      </defs>
++      <rect width="400" height="250" fill="url(#sky)" />
++      <circle cx="300" cy="80" r="38" fill="#ffd66b" opacity=".9" />
++      <circle cx="300" cy="80" r="60" fill="#ffd66b" opacity=".12" />
++      <g fill="#e9edff" opacity=".9">
++        <ellipse cx="250" cy="105" rx="46" ry="20" />
++        <ellipse cx="280" cy="98" rx="30" ry="22" />
++      </g>
++      <text x="32" y="92" fill="#fff" fontSize="56" fontWeight="700" fontFamily="sans-serif">21°</text>
++      <text x="34" y="118" fill="#b9c3ff" fontSize="12" fontFamily="monospace">RAPPERSWIL · PARTLY CLOUDY</text>
++      {[0, 1, 2, 3, 4].map(i => (
++        <g key={i} transform={`translate(${32 + i * 70} 160)`}>
++          <rect width="58" height="66" rx="12" fill="#ffffff" opacity=".08" />
++          <text x="29" y="26" textAnchor="middle" fill="#cdd5ff" fontSize="10" fontFamily="monospace">{['MO', 'TU', 'WE', 'TH', 'FR'][i]}</text>
++          <text x="29" y="50" textAnchor="middle" fill="#fff" fontSize="16" fontWeight="600" fontFamily="sans-serif">{[19, 22, 17, 15, 20][i]}°</text>
++        </g>
++      ))}
++    </svg>
++  )
++}
++
++export function VelaArt() {
++  const cols = [
++    { t: 'TO DO', n: 3 },
++    { t: 'IN PROGRESS', n: 2 },
++    { t: 'DONE', n: 3 },
++  ]
++  return (
++    <svg viewBox="0 0 400 250" className="absolute inset-0 w-full h-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
++      <rect width="400" height="250" fill="#111320" />
++      <rect x="0" y="0" width="60" height="250" fill="#0c0e18" />
++      {[0, 1, 2, 3].map(i => (
++        <rect key={i} x="16" y={40 + i * 26} width="28" height="8" rx="4" fill={i === 0 ? '#A8B4FF' : '#2a2f47'} />
++      ))}
++      {cols.map((c, ci) => (
++        <g key={c.t} transform={`translate(${76 + ci * 108} 28)`}>
++          <text x="0" y="0" fill="#7d84a8" fontSize="9" fontFamily="monospace">{c.t}</text>
++          {Array.from({ length: c.n }).map((_, i) => (
++            <g key={i} transform={`translate(0 ${12 + i * 62})`}>
++              <rect width="96" height="52" rx="8" fill="#1a1e31" stroke="#272c45" />
++              <rect x="10" y="12" width={50 + ((ci + i) * 13) % 30} height="6" rx="3" fill="#cdd3f5" opacity=".8" />
++              <rect x="10" y="26" width="40" height="5" rx="2.5" fill="#4b5275" />
++              <circle cx="82" cy="38" r="6" fill={['#A8B4FF', '#D4FF4F', '#ff9f7a'][(ci + i) % 3]} />
++            </g>
++          ))}
++        </g>
++      ))}
++    </svg>
++  )
++}
+diff --git a/cv-website-next/hooks/useReducedMotion.ts b/cv-website-next/hooks/useReducedMotion.ts
+new file mode 100644
+index 0000000..5f98e9f
+--- /dev/null
++++ b/cv-website-next/hooks/useReducedMotion.ts
+@@ -0,0 +1,18 @@
++'use client'
++
++import { useEffect, useState } from 'react'
++
++/** True when the visitor asked the OS for less motion. */
++export function useReducedMotion(): boolean {
++  const [reduced, setReduced] = useState(false)
++
++  useEffect(() => {
++    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
++    const update = () => setReduced(mq.matches)
++    update()
++    mq.addEventListener('change', update)
++    return () => mq.removeEventListener('change', update)
++  }, [])
++
++  return reduced
++}
+diff --git a/cv-website-next/lib/gsap.ts b/cv-website-next/lib/gsap.ts
+new file mode 100644
+index 0000000..d238484
+--- /dev/null
++++ b/cv-website-next/lib/gsap.ts
+@@ -0,0 +1,23 @@
++'use client'
++
++// Single place where GSAP plugins are registered, so every component imports
++// the same, already-configured instance.
++import { gsap } from 'gsap'
++import { ScrollTrigger } from 'gsap/ScrollTrigger'
++import { SplitText } from 'gsap/SplitText'
++import { useGSAP } from '@gsap/react'
++
++if (typeof window !== 'undefined') {
++  gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP)
++  gsap.defaults({ ease: 'power3.out', duration: 0.9 })
++}
++
++/** Media queries shared by every gsap.matchMedia() block. */
++export const MQ = {
++  motion: '(prefers-reduced-motion: no-preference)',
++  reduce: '(prefers-reduced-motion: reduce)',
++  desktop: '(min-width: 768px) and (prefers-reduced-motion: no-preference)',
++  mobile: '(max-width: 767px) and (prefers-reduced-motion: no-preference)',
++} as const
++
++export { gsap, ScrollTrigger, SplitText, useGSAP }
+diff --git a/cv-website-next/lib/translations.ts b/cv-website-next/lib/translations.ts
+index 62bbff1..0329286 100644
+--- a/cv-website-next/lib/translations.ts
++++ b/cv-website-next/lib/translations.ts
+@@ -29,6 +29,12 @@ export type TranslationKey =
+   | 'contactCopy' | 'contactCopied'
+   | 'contactStatusSuccess' | 'contactStatusError' | 'contactStatusNetwork'
+   | 'footerCta' | 'footerTop'
++  | 'navShowcase' | 'heroRole1' | 'heroRole2' | 'heroRole3' | 'heroScrollCue'
++  | 'showcaseEyebrow' | 'showcaseLead' | 'showcaseSoon'
++  | 'showcasePlatformsK' | 'showcasePlatformsV' | 'showcaseRoleK' | 'showcaseRoleV'
++  | 'showcaseStatusK' | 'showcaseStatusV' | 'showcaseCta'
++  | 'showcaseStepPhone' | 'showcaseStepTablet' | 'showcaseStepDesktop'
++  | 'workHint' | 'workFeatured' | 'contactBig'
+ 
+ export type Translations = Record<TranslationKey, string>
+ 
+@@ -88,6 +94,19 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
+     contactStatusSuccess: '✓ Thanks! Your message is on its way.',
+     contactStatusError: 'Something went wrong. Please try again.',
+     contactStatusNetwork: 'Network error. Please try again.',
++    navShowcase: 'Fitcheck',
++    heroRole1: 'Fullstack developer', heroRole2: 'Founder of Fitcheck', heroRole3: 'Web · iOS · Android',
++    heroScrollCue: 'Scroll to explore',
++    showcaseEyebrow: 'Flagship product · my startup',
++    showcaseLead: 'One product, every screen. Fitcheck is my own startup — a cross-platform app I’m building for phones, tablets, the web and desktop.',
++    showcaseSoon: 'Screens coming soon',
++    showcasePlatformsK: 'Platforms', showcasePlatformsV: 'iOS · Android · Web · Desktop',
++    showcaseRoleK: 'Role', showcaseRoleV: 'Founder & developer',
++    showcaseStatusK: 'Status', showcaseStatusV: 'In active development',
++    showcaseCta: 'Follow the launch',
++    showcaseStepPhone: 'In your pocket', showcaseStepTablet: 'On the couch', showcaseStepDesktop: 'At your desk',
++    workHint: 'Keep scrolling', workFeatured: 'Case study',
++    contactBig: "Let's talk",
+     footerCta: 'Thanks for scrolling all the way down.', footerTop: 'Back to top',
+   },
+   de: {
+@@ -145,6 +164,19 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
+     contactStatusSuccess: '✓ Danke! Deine Nachricht ist unterwegs.',
+     contactStatusError: 'Etwas ist schiefgelaufen. Bitte versuche es erneut.',
+     contactStatusNetwork: 'Netzwerkfehler. Bitte versuche es erneut.',
++    navShowcase: 'Fitcheck',
++    heroRole1: 'Fullstack-Entwickler', heroRole2: 'Gründer von Fitcheck', heroRole3: 'Web · iOS · Android',
++    heroScrollCue: 'Scrollen zum Entdecken',
++    showcaseEyebrow: 'Flaggschiff · mein Startup',
++    showcaseLead: 'Ein Produkt, jeder Bildschirm. Fitcheck ist mein eigenes Startup — eine plattformübergreifende App, die ich für Smartphone, Tablet, Web und Desktop baue.',
++    showcaseSoon: 'Screens folgen bald',
++    showcasePlatformsK: 'Plattformen', showcasePlatformsV: 'iOS · Android · Web · Desktop',
++    showcaseRoleK: 'Rolle', showcaseRoleV: 'Gründer & Entwickler',
++    showcaseStatusK: 'Status', showcaseStatusV: 'In aktiver Entwicklung',
++    showcaseCta: 'Launch verfolgen',
++    showcaseStepPhone: 'In der Tasche', showcaseStepTablet: 'Auf dem Sofa', showcaseStepDesktop: 'Am Schreibtisch',
++    workHint: 'Weiter scrollen', workFeatured: 'Fallstudie',
++    contactBig: 'Lass uns reden',
+     footerCta: 'Danke fürs Scrollen bis ganz nach unten.', footerTop: 'Nach oben',
+   },
+   ru: {
+@@ -202,6 +234,19 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
+     contactStatusSuccess: '✓ Спасибо! Ваше сообщение отправлено.',
+     contactStatusError: 'Что-то пошло не так. Попробуйте ещё раз.',
+     contactStatusNetwork: 'Ошибка сети. Попробуйте ещё раз.',
++    navShowcase: 'Fitcheck',
++    heroRole1: 'Fullstack-разработчик', heroRole2: 'Основатель Fitcheck', heroRole3: 'Web · iOS · Android',
++    heroScrollCue: 'Листайте дальше',
++    showcaseEyebrow: 'Главный продукт · мой стартап',
++    showcaseLead: 'Один продукт — на любом экране. Fitcheck — мой собственный стартап: кроссплатформенное приложение для телефона, планшета, веба и десктопа.',
++    showcaseSoon: 'Скриншоты скоро',
++    showcasePlatformsK: 'Платформы', showcasePlatformsV: 'iOS · Android · Web · Desktop',
++    showcaseRoleK: 'Роль', showcaseRoleV: 'Основатель и разработчик',
++    showcaseStatusK: 'Статус', showcaseStatusV: 'В активной разработке',
++    showcaseCta: 'Следить за запуском',
++    showcaseStepPhone: 'В кармане', showcaseStepTablet: 'На диване', showcaseStepDesktop: 'За рабочим столом',
++    workHint: 'Листайте дальше', workFeatured: 'Кейс',
++    contactBig: 'Давайте поговорим',
+     footerCta: 'Спасибо, что долистали до конца.', footerTop: 'Наверх',
+   },
+   ua: {
+@@ -259,6 +304,19 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
+     contactStatusSuccess: '✓ Дякую! Ваше повідомлення надіслано.',
+     contactStatusError: 'Щось пішло не так. Спробуйте ще раз.',
+     contactStatusNetwork: 'Помилка мережі. Спробуйте ще раз.',
++    navShowcase: 'Fitcheck',
++    heroRole1: 'Fullstack-розробник', heroRole2: 'Засновник Fitcheck', heroRole3: 'Web · iOS · Android',
++    heroScrollCue: 'Гортайте далі',
++    showcaseEyebrow: 'Головний продукт · мій стартап',
++    showcaseLead: 'Один продукт — на будь-якому екрані. Fitcheck — мій власний стартап: кросплатформний застосунок для телефона, планшета, вебу й десктопа.',
++    showcaseSoon: 'Скриншоти незабаром',
++    showcasePlatformsK: 'Платформи', showcasePlatformsV: 'iOS · Android · Web · Desktop',
++    showcaseRoleK: 'Роль', showcaseRoleV: 'Засновник і розробник',
++    showcaseStatusK: 'Статус', showcaseStatusV: 'В активній розробці',
++    showcaseCta: 'Стежити за запуском',
++    showcaseStepPhone: 'У кишені', showcaseStepTablet: 'На дивані', showcaseStepDesktop: 'За робочим столом',
++    workHint: 'Гортайте далі', workFeatured: 'Кейс',
++    contactBig: 'Поговорімо',
+     footerCta: 'Дякую, що догортали до кінця.', footerTop: 'Нагору',
+   },
+ }
+diff --git a/cv-website-next/package.json b/cv-website-next/package.json
+index 0c82d6f..d4eb350 100644
+--- a/cv-website-next/package.json
++++ b/cv-website-next/package.json
+@@ -11,14 +11,18 @@
+     "test:watch": "jest --watch"
+   },
+   "dependencies": {
++    "@gsap/react": "^2.1.2",
+     "@tailwindcss/postcss": "^4.3.0",
++    "gsap": "^3.15.1",
++    "lenis": "^1.3.30",
+     "next": "16.2.7",
+     "next-themes": "^0.4.6",
+     "postcss": "^8.5.15",
+     "react": "19.2.4",
+     "react-dom": "19.2.4",
+     "resend": "^6.12.4",
+-    "tailwindcss": "^4.3.0"
++    "tailwindcss": "^4.3.0",
++    "three": "^0.187.0"
+   },
+   "devDependencies": {
+     "@testing-library/jest-dom": "^6.9.1",
+@@ -28,6 +32,7 @@
+     "@types/node": "^22",
+     "@types/react": "^19",
+     "@types/react-dom": "^19",
++    "@types/three": "^0.187.0",
+     "eslint": "^9",
+     "eslint-config-next": "16.2.7",
+     "jest": "^30.4.2",
